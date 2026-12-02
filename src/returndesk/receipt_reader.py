@@ -13,12 +13,12 @@ from typing import Optional
 
 from pydantic import ValidationError
 
+from .pricing import cost_usd
 from .schemas import ReceiptExtraction, json_schema
 
 log = logging.getLogger("returndesk.reader")
 
 DEFAULT_MODEL = "claude-haiku-5-5"
-PRICE_PER_MTOK = {"claude-haiku-5-5": (0.10, 0.50)}  # (input, output) USD per million tokens
 MAX_ATTEMPTS = 2  # one try plus one retry
 
 SYSTEM_PROMPT = """You read photographed or scanned donation receipts. You are a reader, not a decision maker.
@@ -63,11 +63,6 @@ def make_client():
 
     load_dotenv(Path(__file__).resolve().parent.parent.parent / ".env.local")
     return anthropic.Anthropic()
-
-
-def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
-    price_in, price_out = PRICE_PER_MTOK.get(model, (0.0, 0.0))
-    return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
 
 
 def _request(model: str, image_b64: str, media_type: str) -> dict:
