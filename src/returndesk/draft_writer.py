@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 from .draft_checks import Brief, check_draft, fallback_draft
 from .pricing import cost_usd
 from .receipt_reader import make_client
+from .versions import prompt_version as _version
 
 log = logging.getLogger("returndesk.writer")
 
@@ -77,6 +78,11 @@ class DraftResult:
     output_tokens: int = 0
     cost_usd: float = 0.0
     model: str = ""
+
+
+def prompt_version() -> str:
+    """Fingerprint of the writer instructions, the must-include points and the answer schema."""
+    return _version(SYSTEM_PROMPT + json.dumps(MUST_INCLUDE, sort_keys=True), json_schema())
 
 
 def model_name() -> str:

@@ -15,6 +15,7 @@ from pydantic import ValidationError
 
 from .pricing import cost_usd
 from .schemas import ReceiptExtraction, json_schema
+from .versions import prompt_version as _version
 
 log = logging.getLogger("returndesk.reader")
 
@@ -50,6 +51,11 @@ class ReaderResult:
     output_tokens: int
     cost_usd: float
     model: str
+
+
+def prompt_version() -> str:
+    """Fingerprint of the reader instructions and answer schema (changes when either changes)."""
+    return _version(SYSTEM_PROMPT, json_schema())
 
 
 def model_name() -> str:

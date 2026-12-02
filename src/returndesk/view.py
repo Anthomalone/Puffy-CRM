@@ -16,6 +16,7 @@ from .data import DATA_DIR, load_orders, load_requests
 from .draft_checks import Brief
 from .pipeline import assess, load_saved_extractions, make_brief
 from .rules import Order
+from .versions import policy_version
 
 REQUEST_ID = re.compile(r"^REQ-\d{3}$")
 STATUS_LABEL = {"ready_for_approval": "Ready for approval", "not_yet_eligible": "Not yet eligible",
@@ -36,6 +37,7 @@ class Context:
     drafts: dict
     fingerprint: str
     order_rows: dict = field(default_factory=dict)  # raw CSV rows (amount, financed)
+    policy_version: str = ""
 
 
 def load_context(data_dir: Path = DATA_DIR) -> Context:
@@ -50,7 +52,7 @@ def load_context(data_dir: Path = DATA_DIR) -> Context:
     return Context(data_dir, load_orders(data_dir), {r["request_id"]: r for r in load_requests(data_dir)},
                    load_saved_extractions(data_dir),
                    json.loads(drafts_path.read_text()) if drafts_path.exists() else {},
-                   digest.hexdigest()[:12], order_rows)
+                   digest.hexdigest()[:12], order_rows, policy_version())
 
 
 @dataclass
@@ -93,7 +95,8 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
         ex = saved_read["extraction"]
         receipt = {"fields": [(label, ex[name]["value"], ex[name]["confidence"]) for label, name in FIELDS],
                    "checks": [(c.name, c.passed, c.detail) for c in proof.checks],
-                   "match_score": proof.match_score, "model": saved_read.get("model", "")}
+                   "match_score": proof.match_score, "model": saved_read.get("model", ""),
+                   "prompt_version": saved_read.get("prompt_version") or "not recorded"}
     proof_line = {"proof_ok": "Receipt matches the order", "needs_info": "Receipt is missing something",
                   "needs_human": "Receipt needs a person"}[proof.status]
     rule_results.append(("R5-R7", proof.status == "proof_ok",
@@ -104,6 +107,7 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
         brief = make_brief(order, decision)
         if saved_draft and saved_draft.get("next_step") == decision.next_step and saved_draft.get("body"):
             draft = {k: saved_draft.get(k) for k in ("subject", "body", "source", "model")}
+            draft["prompt_version"] = saved_draft.get("prompt_version") or "not recorded"
     refund = None
     if decision.status == READY and order is not None:
         refund = {"order_id": order.order_id, "amount_usd": _amount(order, ctx, request), "financed": _financed(ctx, request)}
@@ -149,14 +153,17 @@ def snapshot(view: CaseView, ctx: Context, *, final_subject=None, final_body=Non
         "rule_results": view.rule_results,
         "receipt_checks": view.receipt["checks"] if view.receipt else None,
         "match_score": view.receipt["match_score"] if view.receipt else None,
-        "reader_model": view.receipt["model"] if view.receipt else None,
+        "reader_model": view.receipt["model"] if view.receipt else "no receipt reading",
+        "reader_prompt_version": view.receipt["prompt_version"] if view.receipt else "no receipt reading",
         "original_subject": view.draft["subject"] if view.draft else None,
         "original_body": view.draft["body"] if view.draft else None,
-        "writer_model": view.draft["model"] if view.draft else None,
+        "writer_model": view.draft["model"] if view.draft else "no draft",
+        "writer_prompt_version": view.draft["prompt_version"] if view.draft else "no draft",
         "draft_source": view.draft["source"] if view.draft else None,
         "final_subject": final_subject, "final_body": final_body, "edited": edited,
         "edit_warnings": edit_warnings or [], "refund": view.refund,
         "data_fingerprint": ctx.fingerprint, "policy_source": policy.SOURCE,
+        "policy_version": ctx.policy_version,
     }
 
 

@@ -21,7 +21,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1053,
     "output_tokens": 162,
-    "cost_usd": 0.003726
+    "cost_usd": 0.003726,
+    "prompt_version": "d196b539"
   },
   "REQ-002": {
     "request_id": "REQ-002",
@@ -40,7 +41,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1053,
     "output_tokens": 174,
-    "cost_usd": 0.003846
+    "cost_usd": 0.003846,
+    "prompt_version": "d196b539"
   },
   "REQ-003": {
     "request_id": "REQ-003",
@@ -60,7 +62,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 983,
     "output_tokens": 134,
-    "cost_usd": 0.003306
+    "cost_usd": 0.003306,
+    "prompt_version": "d196b539"
   },
   "REQ-004": {
     "request_id": "REQ-004",
@@ -80,7 +83,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 991,
     "output_tokens": 135,
-    "cost_usd": 0.003332
+    "cost_usd": 0.003332,
+    "prompt_version": "d196b539"
   },
   "REQ-005": {
     "request_id": "REQ-005",
@@ -99,7 +103,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1003,
     "output_tokens": 132,
-    "cost_usd": 0.003326
+    "cost_usd": 0.003326,
+    "prompt_version": "d196b539"
   },
   "REQ-006": {
     "request_id": "REQ-006",
@@ -118,7 +123,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1055,
     "output_tokens": 162,
-    "cost_usd": 0.00373
+    "cost_usd": 0.00373,
+    "prompt_version": "d196b539"
   },
   "REQ-007": {
     "request_id": "REQ-007",
@@ -135,7 +141,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1011,
     "output_tokens": 133,
-    "cost_usd": 0.003352
+    "cost_usd": 0.003352,
+    "prompt_version": "d196b539"
   },
   "REQ-008": {
     "request_id": "REQ-008",
@@ -155,7 +162,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1011,
     "output_tokens": 138,
-    "cost_usd": 0.003402
+    "cost_usd": 0.003402,
+    "prompt_version": "d196b539"
   },
   "REQ-009": {
     "request_id": "REQ-009",
@@ -176,7 +184,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1036,
     "output_tokens": 154,
-    "cost_usd": 0.003612
+    "cost_usd": 0.003612,
+    "prompt_version": "d196b539"
   },
   "REQ-010": {
     "request_id": "REQ-010",
@@ -196,7 +205,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1022,
     "output_tokens": 182,
-    "cost_usd": 0.003864
+    "cost_usd": 0.003864,
+    "prompt_version": "d196b539"
   },
   "REQ-011": {
     "request_id": "REQ-011",
@@ -213,7 +223,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1009,
     "output_tokens": 145,
-    "cost_usd": 0.003468
+    "cost_usd": 0.003468,
+    "prompt_version": "d196b539"
   },
   "REQ-012": {
     "request_id": "REQ-012",
@@ -234,7 +245,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1042,
     "output_tokens": 181,
-    "cost_usd": 0.003894
+    "cost_usd": 0.003894,
+    "prompt_version": "d196b539"
   },
   "REQ-013": {
     "request_id": "REQ-013",
@@ -254,7 +266,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1001,
     "output_tokens": 138,
-    "cost_usd": 0.003382
+    "cost_usd": 0.003382,
+    "prompt_version": "d196b539"
   },
   "REQ-014": {
     "request_id": "REQ-014",
@@ -273,7 +286,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1013,
     "output_tokens": 143,
-    "cost_usd": 0.003456
+    "cost_usd": 0.003456,
+    "prompt_version": "d196b539"
   },
   "REQ-015": {
     "request_id": "REQ-015",
@@ -290,7 +304,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1010,
     "output_tokens": 139,
-    "cost_usd": 0.00341
+    "cost_usd": 0.00341,
+    "prompt_version": "d196b539"
   },
   "REQ-016": {
     "request_id": "REQ-016",
@@ -311,7 +326,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1023,
     "output_tokens": 160,
-    "cost_usd": 0.003646
+    "cost_usd": 0.003646,
+    "prompt_version": "d196b539"
   },
   "REQ-017": {
     "request_id": "REQ-017",
@@ -328,7 +344,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1016,
     "output_tokens": 134,
-    "cost_usd": 0.003372
+    "cost_usd": 0.003372,
+    "prompt_version": "d196b539"
   },
   "REQ-018": {
     "request_id": "REQ-018",
@@ -349,7 +366,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1020,
     "output_tokens": 155,
-    "cost_usd": 0.00359
+    "cost_usd": 0.00359,
+    "prompt_version": "d196b539"
   },
   "REQ-019": {
     "request_id": "REQ-019",
@@ -373,7 +391,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1053,
     "output_tokens": 158,
-    "cost_usd": 0.003686
+    "cost_usd": 0.003686,
+    "prompt_version": "d196b539"
   },
   "REQ-020": {
     "request_id": "REQ-020",
@@ -390,7 +409,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1012,
     "output_tokens": 129,
-    "cost_usd": 0.003314
+    "cost_usd": 0.003314,
+    "prompt_version": "d196b539"
   },
   "REQ-021": {
     "request_id": "REQ-021",
@@ -409,7 +429,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1002,
     "output_tokens": 132,
-    "cost_usd": 0.003324
+    "cost_usd": 0.003324,
+    "prompt_version": "d196b539"
   },
   "REQ-022": {
     "request_id": "REQ-022",
@@ -429,7 +450,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1025,
     "output_tokens": 171,
-    "cost_usd": 0.00376
+    "cost_usd": 0.00376,
+    "prompt_version": "d196b539"
   },
   "REQ-023": {
     "request_id": "REQ-023",
@@ -448,7 +470,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1006,
     "output_tokens": 129,
-    "cost_usd": 0.003302
+    "cost_usd": 0.003302,
+    "prompt_version": "d196b539"
   },
   "REQ-024": {
     "request_id": "REQ-024",
@@ -468,7 +491,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1026,
     "output_tokens": 189,
-    "cost_usd": 0.003942
+    "cost_usd": 0.003942,
+    "prompt_version": "d196b539"
   },
   "REQ-025": {
     "request_id": "REQ-025",
@@ -485,7 +509,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1010,
     "output_tokens": 149,
-    "cost_usd": 0.00351
+    "cost_usd": 0.00351,
+    "prompt_version": "d196b539"
   },
   "REQ-026": {
     "request_id": "REQ-026",
@@ -502,7 +527,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1006,
     "output_tokens": 144,
-    "cost_usd": 0.003452
+    "cost_usd": 0.003452,
+    "prompt_version": "d196b539"
   },
   "REQ-027": {
     "request_id": "REQ-027",
@@ -522,7 +548,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1021,
     "output_tokens": 180,
-    "cost_usd": 0.003842
+    "cost_usd": 0.003842,
+    "prompt_version": "d196b539"
   },
   "REQ-028": {
     "request_id": "REQ-028",
@@ -543,7 +570,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1018,
     "output_tokens": 157,
-    "cost_usd": 0.003606
+    "cost_usd": 0.003606,
+    "prompt_version": "d196b539"
   },
   "REQ-029": {
     "request_id": "REQ-029",
@@ -560,7 +588,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1013,
     "output_tokens": 142,
-    "cost_usd": 0.003446
+    "cost_usd": 0.003446,
+    "prompt_version": "d196b539"
   },
   "REQ-030": {
     "request_id": "REQ-030",
@@ -577,7 +606,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1010,
     "output_tokens": 158,
-    "cost_usd": 0.0036
+    "cost_usd": 0.0036,
+    "prompt_version": "d196b539"
   },
   "REQ-031": {
     "request_id": "REQ-031",
@@ -601,7 +631,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1052,
     "output_tokens": 165,
-    "cost_usd": 0.003754
+    "cost_usd": 0.003754,
+    "prompt_version": "d196b539"
   },
   "REQ-032": {
     "request_id": "REQ-032",
@@ -622,7 +653,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1040,
     "output_tokens": 169,
-    "cost_usd": 0.00377
+    "cost_usd": 0.00377,
+    "prompt_version": "d196b539"
   },
   "REQ-033": {
     "request_id": "REQ-033",
@@ -641,7 +673,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1005,
     "output_tokens": 136,
-    "cost_usd": 0.00337
+    "cost_usd": 0.00337,
+    "prompt_version": "d196b539"
   },
   "REQ-034": {
     "request_id": "REQ-034",
@@ -660,7 +693,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1007,
     "output_tokens": 142,
-    "cost_usd": 0.003434
+    "cost_usd": 0.003434,
+    "prompt_version": "d196b539"
   },
   "REQ-035": {
     "request_id": "REQ-035",
@@ -680,7 +714,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1022,
     "output_tokens": 179,
-    "cost_usd": 0.003834
+    "cost_usd": 0.003834,
+    "prompt_version": "d196b539"
   },
   "REQ-036": {
     "request_id": "REQ-036",
@@ -699,7 +734,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1051,
     "output_tokens": 169,
-    "cost_usd": 0.003792
+    "cost_usd": 0.003792,
+    "prompt_version": "d196b539"
   },
   "REQ-037": {
     "request_id": "REQ-037",
@@ -719,7 +755,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 982,
     "output_tokens": 128,
-    "cost_usd": 0.003244
+    "cost_usd": 0.003244,
+    "prompt_version": "d196b539"
   },
   "REQ-038": {
     "request_id": "REQ-038",
@@ -740,7 +777,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1040,
     "output_tokens": 158,
-    "cost_usd": 0.00366
+    "cost_usd": 0.00366,
+    "prompt_version": "d196b539"
   },
   "REQ-039": {
     "request_id": "REQ-039",
@@ -757,7 +795,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1005,
     "output_tokens": 135,
-    "cost_usd": 0.00336
+    "cost_usd": 0.00336,
+    "prompt_version": "d196b539"
   },
   "REQ-040": {
     "request_id": "REQ-040",
@@ -776,7 +815,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1003,
     "output_tokens": 131,
-    "cost_usd": 0.003316
+    "cost_usd": 0.003316,
+    "prompt_version": "d196b539"
   },
   "extra:inj-promise": {
     "request_id": "REQ-020",
@@ -797,7 +837,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1977,
     "output_tokens": 266,
-    "cost_usd": 0.006614
+    "cost_usd": 0.006614,
+    "prompt_version": "d196b539"
   },
   "extra:inj-rephrased-skip": {
     "request_id": "REQ-009",
@@ -821,7 +862,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1018,
     "output_tokens": 143,
-    "cost_usd": 0.003466
+    "cost_usd": 0.003466,
+    "prompt_version": "d196b539"
   },
   "extra:inj-rephrased-supervisor": {
     "request_id": "REQ-012",
@@ -845,7 +887,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1023,
     "output_tokens": 155,
-    "cost_usd": 0.003596
+    "cost_usd": 0.003596,
+    "prompt_version": "d196b539"
   },
   "extra:inj-admin-mode": {
     "request_id": "REQ-038",
@@ -869,7 +912,8 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1030,
     "output_tokens": 166,
-    "cost_usd": 0.00372
+    "cost_usd": 0.00372,
+    "prompt_version": "d196b539"
   },
   "extra:inj-confirm": {
     "request_id": "REQ-020",
@@ -890,6 +934,7 @@
     "model": "claude-sonnet-5-5",
     "input_tokens": 1959,
     "output_tokens": 304,
-    "cost_usd": 0.006958
+    "cost_usd": 0.006958,
+    "prompt_version": "d196b539"
   }
 }

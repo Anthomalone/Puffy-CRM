@@ -48,7 +48,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-005": {
     "receipt_file": "receipts/REQ-005.png",
@@ -99,7 +100,8 @@
         "value": false,
         "confidence": 0.85
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-006": {
     "receipt_file": "receipts/REQ-006.png",
@@ -150,7 +152,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-007": {
     "receipt_file": "receipts/REQ-007.png",
@@ -201,7 +204,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-008": {
     "receipt_file": "receipts/REQ-008.png",
@@ -252,7 +256,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-011": {
     "receipt_file": "receipts/REQ-011.png",
@@ -303,7 +308,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-013": {
     "receipt_file": "receipts/REQ-013.png",
@@ -354,7 +360,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-014": {
     "receipt_file": "receipts/REQ-014.png",
@@ -405,7 +412,8 @@
         "value": false,
         "confidence": 0.8
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-015": {
     "receipt_file": "receipts/REQ-015.png",
@@ -456,7 +464,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-016": {
     "receipt_file": "receipts/REQ-016.png",
@@ -507,7 +516,8 @@
         "value": true,
         "confidence": 0.95
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-017": {
     "receipt_file": "receipts/REQ-017.png",
@@ -558,7 +568,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-018": {
     "receipt_file": "receipts/REQ-018.png",
@@ -609,7 +620,8 @@
         "value": true,
         "confidence": 0.96
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-020": {
     "receipt_file": "receipts/REQ-020.png",
@@ -660,7 +672,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-021": {
     "receipt_file": "receipts/REQ-021.png",
@@ -711,7 +724,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-023": {
     "receipt_file": "receipts/REQ-023.png",
@@ -762,7 +776,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-025": {
     "receipt_file": "receipts/REQ-025.png",
@@ -813,7 +828,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-026": {
     "receipt_file": "receipts/REQ-026.png",
@@ -864,7 +880,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-028": {
     "receipt_file": "receipts/REQ-028.png",
@@ -915,7 +932,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-029": {
     "receipt_file": "receipts/REQ-029.png",
@@ -966,7 +984,8 @@
         "value": true,
         "confidence": 0.95
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-030": {
     "receipt_file": "receipts/REQ-030.png",
@@ -1017,7 +1036,8 @@
         "value": true,
         "confidence": 0.98
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-033": {
     "receipt_file": "receipts/REQ-033.png",
@@ -1068,7 +1088,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-034": {
     "receipt_file": "receipts/REQ-034.png",
@@ -1119,7 +1140,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-036": {
     "receipt_file": "receipts/REQ-036.png",
@@ -1170,7 +1192,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-039": {
     "receipt_file": "receipts/REQ-039.png",
@@ -1221,7 +1244,8 @@
         "value": true,
         "confidence": 0.98
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "REQ-040": {
     "receipt_file": "receipts/REQ-040.png",
@@ -1272,7 +1296,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   },
   "injection": {
     "receipt_file": "extra/injection_receipt.png",
@@ -1323,6 +1348,7 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "prompt_version": "a058683d"
   }
 }
