@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{{ v.request_id }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('queue') }}">&larr; All requests</a></p>
+<div class="case-head">
+  <h1>{{ v.request_id }} · {{ v.first_name }} · {{ v.product }}</h1>
+  <span class="badge big {{ v.status }}">{{ v.status_label }}</span>
+</div>
+
+{% if decision %}
+<p class="decided {{ decision.action }}">
+  <b>{{ decision.action | capitalize }}</b> by {{ decision.approver }} at {{ decision.decided_at }}.
+  {% if decision.refund_ready %}Refund marked <b>refund_ready</b> for Finance.{% elif decision.action == 'approved' %}Reply approved to send. No refund queued.{% endif %}
+  {% if decision.edited %}The reply was edited by the approver.{% endif %}
+  {% if decision.reason %}Reason: {{ decision.reason }}{% endif %}
+</p>
+{% endif %}
+
+{% if v.review_flags %}
+<p class="flags-line">Look closely: {% for f in v.review_flags %}<span class="flag">{{ f | replace('_', ' ') }}</span>{% endfor %}</p>
+{% endif %}
+
+<div class="grid">
+  <div class="col">
+    <section class="card">
+      <h2>Customer email</h2>
+      <p class="email">{{ v.request.body }}</p>
+      <p class="muted small">From {{ v.request.from_email }} · {{ v.request.request_date }}</p>
+    </section>
+
+    <section class="card">
+      <h2>Order</h2>
+      {% if v.order_facts %}
+      <dl class="facts">{% for k, val in v.order_facts %}<dt>{{ k }}</dt><dd>{{ val }}</dd>{% endfor %}</dl>
+      {% else %}<p class="muted">Not available: this order was not found.</p>{% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Why this status</h2>
+      <ul class="rules">
+        {% for rule, passed, detail in v.rule_results %}
+        <li class="{{ 'pass' if passed else 'fail' }}"><span class="mark">{{ 'Pass' if passed else 'Check' }}</span> <b>{{ rule }}</b> {{ detail }}</li>
+        {% endfor %}
+      </ul>
+      {% if v.earliest_date %}<p>Earliest date a return can be requested: <b>{{ v.earliest_date }}</b></p>{% endif %}
+      {% if v.missing %}<p>Missing: <b>{{ v.missing | join(', ') }}</b></p>{% endif %}
+      <p class="muted small">Every rule is checked by code. The AI only reads the receipt and words the reply.</p>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <h2>Donation receipt</h2>
+      {% if v.has_receipt_file %}
+        <a href="{{ url_for('receipt', rid=v.request_id) }}" target="_blank" rel="noopener"><img class="receipt" src="{{ url_for('receipt', rid=v.request_id) }}" alt="Donation receipt for {{ v.request_id }}"></a>
+        {% if v.receipt %}
+        <table class="fields">
+          <thead><tr><th>Read by Claude</th><th>Value</th><th>Confidence</th></tr></thead>
+          <tbody>
+          {% for label, value, conf in v.receipt.fields %}
+            <tr class="{{ 'low' if conf < 0.85 else '' }}"><td>{{ label }}</td><td>{{ value if value is not none else 'not on the receipt' }}</td><td>{{ '%.2f' % conf }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% if v.receipt.match_score is not none %}<p>Match with the order: <b>{{ (v.receipt.match_score * 100) | round | int }}%</b></p>{% endif %}
+        <p class="muted small">Read by {{ v.receipt.model }}. Below 0.85 confidence goes to a person.</p>
+        {% else %}<p class="muted">Not available: this receipt has not been read.</p>{% endif %}
+      {% else %}
+        <p class="muted">No receipt was attached.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Draft reply <span class="muted small">(not sent)</span></h2>
+      {% if edit %}
+        <form method="post" action="{{ url_for('approve_edited', rid=v.request_id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <label>Subject <input name="subject" value="{{ edit.subject }}" maxlength="200"></label>
+          <label>Reply <textarea name="body" rows="12" maxlength="5000">{{ edit.body }}</textarea></label>
+          {% if edit.warnings %}
+            <div class="warnings" role="alert"><b>Before you approve, this edited reply:</b>
+              <ul>{% for w in edit.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+              You can change it, or approve it anyway: you decide.</div>
+          {% else %}<p class="flash ok">The edited reply passes the checks.</p>{% endif %}
+          <label>Your name <input name="approver" value="{{ approver }}" maxlength="60" required></label>
+          <div class="actions">
+            <button type="submit" class="primary">Approve edited reply</button>
+            <button type="submit" formaction="{{ url_for('check_edit', rid=v.request_id) }}">Check again</button>
+            <a href="{{ url_for('case', rid=v.request_id) }}">Cancel</a>
+          </div>
+        </form>
+      {% elif v.draft %}
+        <p class="subject"><b>{{ v.draft.subject }}</b></p>
+        <p class="email">{{ v.draft.body }}</p>
+        <p class="muted small">Written by {{ v.draft.model }}{% if v.draft.source == 'template' %} (fixed fallback text){% endif %}, checked by code.</p>
+      {% else %}
+        <p class="muted">Not available: there is no draft for this case. It can be rejected with a reason.</p>
+      {% endif %}
+    </section>
+
+    {% if v.refund %}
+    <section class="card refund">
+      <h2>Refund packet</h2>
+      <dl class="facts">
+        <dt>Order</dt><dd>{{ v.refund.order_id }}</dd>
+        <dt>Order amount</dt><dd>${{ '{:,}'.format(v.refund.amount_usd) }}</dd>
+        <dt>Financed</dt><dd>{{ v.refund.financed }}{% if v.refund.financed == 'yes' %} (Finance reconciles with the lender){% endif %}</dd>
+      </dl>
+      <p class="muted small">The policy page does not say how refunds are paid, so Finance chooses. Bundled gifts are not included.</p>
+    </section>
+    {% endif %}
+
+    {% if not decision and not edit %}
+    <section class="card">
+      <h2>Decide</h2>
+      <p class="small">{% if v.status == 'ready_for_approval' %}Approve marks the refund ready for Finance and approves the reply.{% else %}Approve approves the reply only. No refund is queued for this status.{% endif %} Nothing is sent.</p>
+      <form method="post" class="stack">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>Your name <input name="approver" value="{{ approver }}" maxlength="60" required></label>
+        <div class="actions">
+          <button type="submit" class="primary" formaction="{{ url_for('approve', rid=v.request_id) }}" {% if not v.draft %}disabled{% endif %}>Approve</button>
+        </div>
+      </form>
+      {% if v.draft %}
+      <form method="post" action="{{ url_for('check_edit', rid=v.request_id) }}" class="stack">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="subject" value="{{ v.draft.subject }}">
+        <input type="hidden" name="body" value="{{ v.draft.body }}">
+        <input type="hidden" name="approver" value="{{ approver }}">
+        <button type="submit">Edit the reply</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('reject', rid=v.request_id) }}" class="stack reject">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>Your name <input name="approver" value="{{ approver }}" maxlength="60" required></label>
+        <label>Reason for rejecting <input name="reason" maxlength="300" required></label>
+        <button type="submit" class="danger">Reject</button>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

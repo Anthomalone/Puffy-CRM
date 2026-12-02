@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Queue{% endblock %}
+{% block content %}
+<h1>Return requests</h1>
+<p class="lead">Each request was checked against Puffy's trial rules and its donation receipt. Open one to approve, edit or reject the draft reply.</p>
+
+<nav class="filters" aria-label="Filter by status">
+  <a href="{{ url_for('queue') }}" class="chip {% if not wanted %}on{% endif %}">All <b>{{ total }}</b></a>
+  {% for s, label in status_label.items() %}
+    <a href="{{ url_for('queue', status=s) }}" class="chip {{ s }} {% if wanted == s %}on{% endif %}">{{ label }} <b>{{ counts[s] }}</b></a>
+  {% endfor %}
+</nav>
+
+{% if rows %}
+<div class="table-wrap">
+<table class="queue">
+  <thead><tr><th>Request</th><th>Customer</th><th>Product</th><th>Status</th><th>Flags</th><th>Decision</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    {% set d = decisions.get(r.request_id) %}
+    <tr>
+      <td><a href="{{ url_for('case', rid=r.request_id) }}">{{ r.request_id }}</a></td>
+      <td>{{ r.first_name }}</td>
+      <td>{{ r.product }}</td>
+      <td><span class="badge {{ r.status }}">{{ r.status_label }}</span></td>
+      <td>{% for f in r.flags %}<span class="flag">{{ f | replace('_', ' ') }}</span>{% endfor %}</td>
+      <td>{% if d %}<span class="done {{ d.action }}">{{ d.action | capitalize }}{% if d.refund_ready %} · refund ready{% endif %}</span>{% else %}<span class="muted">Waiting</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="card muted">No cases with this status.</p>
+{% endif %}
+{% endblock %}

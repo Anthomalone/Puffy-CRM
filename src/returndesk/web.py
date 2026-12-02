@@ -1,0 +1,179 @@
+"""The approval screen: a queue page and a case page with Approve, Edit and Reject.
+
+The server recomputes every status from the saved data; nothing from a form decides a status or a refund.
+Nothing is sent and no payment system is called: Approve only records a decision.
+"""
+import hmac
+import logging
+import os
+import secrets
+
+from flask import Flask, abort, flash, redirect, render_template, request, send_file, session, url_for
+
+from . import store
+from .data import DATA_DIR
+from .draft_checks import check_draft
+from .view import REQUEST_ID, STATUS_LABEL, case_view, load_context, queue_rows, snapshot
+
+log = logging.getLogger("returndesk.web")
+
+MAX_SUBJECT, MAX_BODY = 200, 5000
+WARNING_LABEL = {
+    "amount": "mentions an amount of money", "timing_promise": "promises a time or a day",
+    "refund_promise": "promises or confirms a refund", "denial": "reads like a denial",
+    "internal_code": "contains an internal code", "length": "is shorter than 30 or longer than 180 words",
+    "signature": "does not end with the Puffy Support Team signature",
+    "earliest_date": "does not give the earliest date", "retailer_pointer": "does not point to the retailer",
+    "review_wording": "does not say the support team will review the request",
+}
+
+
+def warning_text(code: str) -> str:
+    if code.startswith("missing_item:"):
+        return f"does not ask for the {code.split(':', 1)[1]}"
+    if code.startswith("extra_item:"):
+        return f"asks for the {code.split(':', 1)[1]}, which is not missing"
+    return WARNING_LABEL.get(code, code)
+
+
+def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
+    app = Flask(__name__)
+    app.config["SECRET_KEY"] = secret or os.environ.get("APP_SECRET") or secrets.token_hex(32)
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
+    ctx = ctx or load_context(data_dir or DATA_DIR)
+    db_file = db_path or ctx.data_dir / "app.sqlite"
+    app.config["CTX"] = ctx
+
+    def db():
+        return store.connect(db_file)
+
+    def csrf_token() -> str:
+        if "csrf" not in session:
+            session["csrf"] = secrets.token_urlsafe(32)
+        return session["csrf"]
+
+    def check_csrf():
+        sent, good = request.form.get("csrf", ""), session.get("csrf")
+        if not good or not hmac.compare_digest(sent, good):
+            abort(400)
+
+    app.jinja_env.globals.update(csrf_token=csrf_token, status_label=STATUS_LABEL)
+
+    @app.errorhandler(400)
+    def expired(_):
+        return render_template("message.html", title="Please reload the page",
+                               text="This form has expired or was not sent from this page. "
+                                    "Please go back, reload the page and try again. Nothing was saved."), 400
+
+    @app.errorhandler(404)
+    def not_found(_):
+        return render_template("message.html", title="Not found", text="There is no such case or file."), 404
+
+    def view_or_404(rid):
+        v = case_view(ctx, rid)
+        if v is None:
+            abort(404)
+        return v
+
+    @app.get("/")
+    def queue():
+        wanted = request.args.get("status", "")
+        conn = db()
+        decisions = store.all_decisions(conn)
+        conn.close()
+        rows = queue_rows(ctx)
+        counts = {s: sum(r["status"] == s for r in rows) for s in STATUS_LABEL}
+        shown = [r for r in rows if not wanted or r["status"] == wanted]
+        return render_template("queue.html", rows=shown, counts=counts, wanted=wanted, decisions=decisions,
+                               total=len(rows))
+
+    @app.get("/case/<rid>")
+    def case(rid):
+        v = view_or_404(rid)
+        conn = db()
+        decision = store.get_decision(conn, rid)
+        conn.close()
+        return render_template("case.html", v=v, decision=decision, edit=None,
+                               approver=session.get("approver", ""))
+
+    @app.get("/receipt/<rid>")
+    def receipt(rid):
+        if not REQUEST_ID.match(rid) or rid not in ctx.requests or not ctx.requests[rid].get("receipt_file"):
+            abort(404)
+        folder = (ctx.data_dir / "receipts").resolve()
+        path = (ctx.data_dir / ctx.requests[rid]["receipt_file"]).resolve()
+        if path.parent != folder or not path.is_file():
+            abort(404)
+        return send_file(path, mimetype="image/png")
+
+    def save(rid, v, action, *, final_subject=None, final_body=None, edited=False, warnings=None, reason=None):
+        approver = request.form.get("approver", "")
+        session["approver"] = approver.strip()[:store.MAX_NAME]
+        refund = v.refund if (action == "approved" and v.status == "ready_for_approval") else None
+        snap = snapshot(v, ctx, final_subject=final_subject, final_body=final_body, edited=edited,
+                        edit_warnings=warnings)
+        if action == "rejected":
+            snap["reject_reason"] = (reason or "").strip()
+        conn = db()
+        try:
+            d = store.decide(conn, rid, action, approver, v.status, snap, final_subject=final_subject,
+                             final_body=final_body, edited=edited, reason=reason, refund=refund)
+            log.info("decision request=%s action=%s status=%s refund_ready=%s", rid, action, v.status,
+                     d["refund_ready"])
+            if d["refund_ready"]:
+                flash("Approved. The refund is marked ready for Finance (nothing was paid or sent).", "ok")
+            elif action == "approved":
+                flash("Approved. The reply is approved to send (nothing was sent). No refund is queued.", "ok")
+            else:
+                flash("Rejected. Nothing is queued.", "ok")
+        except store.AlreadyDecided as err:
+            e = err.existing
+            flash(f"Already decided ({e['action']}) by {e['approver']} at {e['decided_at']}. Nothing changed.", "warn")
+        except store.InvalidDecision as err:
+            flash(str(err), "error")
+        finally:
+            conn.close()
+        return redirect(url_for("case", rid=rid))
+
+    @app.post("/case/<rid>/approve")
+    def approve(rid):
+        check_csrf()
+        v = view_or_404(rid)
+        if v.draft is None:
+            flash("There is no draft for this case, so it cannot be approved. Reject it with a reason instead.", "error")
+            return redirect(url_for("case", rid=rid))
+        return save(rid, v, "approved", final_subject=v.draft["subject"], final_body=v.draft["body"])
+
+    @app.post("/case/<rid>/reject")
+    def reject(rid):
+        check_csrf()
+        v = view_or_404(rid)
+        return save(rid, v, "rejected", reason=request.form.get("reason", ""))
+
+    def edited_text():
+        return (request.form.get("subject", "")[:MAX_SUBJECT], request.form.get("body", "")[:MAX_BODY])
+
+    @app.post("/case/<rid>/check-edit")
+    def check_edit(rid):
+        """Step one of an edit: show the warnings. Saves nothing and leaves the decision open."""
+        check_csrf()
+        v = view_or_404(rid)
+        subject, body = edited_text()
+        warnings = [warning_text(c) for c in check_draft(body, v.brief)] if v.brief else []
+        conn = db()
+        decision = store.get_decision(conn, rid)
+        conn.close()
+        return render_template("case.html", v=v, decision=decision, approver=request.form.get("approver", ""),
+                               edit={"subject": subject, "body": body, "warnings": warnings, "checked": True})
+
+    @app.post("/case/<rid>/approve-edited")
+    def approve_edited(rid):
+        """Step two of an edit: the person has seen the warnings and approves the edited reply."""
+        check_csrf()
+        v = view_or_404(rid)
+        subject, body = edited_text()
+        warnings = check_draft(body, v.brief) if v.brief else []
+        return save(rid, v, "approved", final_subject=subject, final_body=body, edited=True, warnings=warnings)
+
+    return app
