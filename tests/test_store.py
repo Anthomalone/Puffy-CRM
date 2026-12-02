@@ -1,0 +1,69 @@
+import sqlite3
+
+import pytest
+
+from returndesk import store
+
+REFUND = {"order_id": "ORD-1", "amount_usd": 1549, "financed": "no"}
+
+
+@pytest.fixture
+def conn(tmp_path):
+    return store.connect(tmp_path / "app.sqlite")
+
+
+def approve(conn, rid="REQ-020", status="ready_for_approval", refund=REFUND, **kw):
+    return store.decide(conn, rid, "approved", kw.pop("approver", "Sam"), status, {"status": status},
+                        final_subject="s", final_body="Hi", refund=refund, **kw)
+
+
+def test_R10_first_decision_wins_and_queues_one_refund(conn):
+    d = approve(conn)
+    assert d["refund_ready"] == 1 and d["snapshot"] == {"status": "ready_for_approval"}
+    with pytest.raises(store.AlreadyDecided) as err:
+        approve(conn, approver="Robin")
+    assert err.value.existing["approver"] == "Sam"
+    assert len(store.refund_rows(conn)) == 1
+
+
+def test_R10_a_reject_after_an_approve_is_refused(conn):
+    approve(conn)
+    with pytest.raises(store.AlreadyDecided):
+        store.decide(conn, "REQ-020", "rejected", "Robin", "ready_for_approval", {}, reason="no")
+
+
+def test_R9_approving_a_case_that_is_not_ready_queues_no_refund(conn):
+    d = approve(conn, "REQ-009", status="needs_info")
+    assert d["refund_ready"] == 0 and store.refund_rows(conn) == []
+
+
+def test_R9_the_database_refuses_a_refund_row_without_an_approved_ready_decision(conn):
+    approve(conn, "REQ-009", status="needs_info", refund=None)
+    for rid in ("REQ-009", "REQ-777"):
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute("INSERT INTO refund_queue VALUES (?, 'ORD-1', 10, 'no', 'now')", (rid,))
+
+
+def test_a_reject_needs_a_reason_and_queues_nothing(conn):
+    with pytest.raises(store.InvalidDecision):
+        store.decide(conn, "REQ-001", "rejected", "Sam", "needs_human", {}, reason="  ")
+    d = store.decide(conn, "REQ-001", "rejected", "Sam", "needs_human", {}, reason="Receipt looks edited")
+    assert d["action"] == "rejected" and store.refund_rows(conn) == []
+
+
+@pytest.mark.parametrize("name", ["", "   ", "x" * 61])
+def test_the_approver_name_is_required_and_short(conn, name):
+    with pytest.raises(store.InvalidDecision):
+        approve(conn, approver=name)
+    assert store.get_decision(conn, "REQ-020") is None
+
+
+def test_an_approve_needs_a_reply(conn):
+    with pytest.raises(store.InvalidDecision):
+        store.decide(conn, "REQ-020", "approved", "Sam", "ready_for_approval", {}, final_body=" ")
+
+
+def test_reset_clears_decisions_only(conn):
+    approve(conn)
+    store.reset(conn)
+    assert store.get_decision(conn, "REQ-020") is None and store.refund_rows(conn) == []

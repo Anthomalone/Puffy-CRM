@@ -3,3 +3,4 @@ pytest
 anthropic
 pydantic
 python-dotenv
+flask
