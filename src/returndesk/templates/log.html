@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<p class="lead">Every action on this screen, newest first. The screen and ordinary database commands cannot change or delete these rows; the log file on this computer is the trust boundary until it is stored elsewhere.</p>
+
+{% if not runs %}
+<p class="card muted">Nothing has been recorded yet. Approve, edit or reject a case and it appears here.</p>
+{% endif %}
+
+{% for run, events in runs %}
+<section class="run">
+  {% if run == current %}
+    <h2>Current demo run</h2>
+  {% else %}
+    <h2>Earlier demo run <span class="muted small">(ended by a demo reset at {{ resets.get(run, 'unknown') }})</span></h2>
+    <p class="muted small">Decisions in this run were cleared by the reset. A case approved here and again in a later run is two demo runs, not two refunds.</p>
+  {% endif %}
+  <div class="table-wrap">
+  <table class="log">
+    <thead><tr><th>Time</th><th>Event</th><th>Request</th><th>By</th><th>Status then</th><th>Refund ready</th><th>Versions</th></tr></thead>
+    <tbody>
+    {% for e in events %}
+      {% set d = e.detail %}{% set s = e.snapshot %}
+      <tr class="ev {{ e.event }}">
+        <td class="nowrap">{{ e.at }}</td>
+        <td><b>{{ labels.get(e.event, e.event) }}</b></td>
+        <td>{% if e.request_id %}<a href="{{ url_for('case', rid=e.request_id) }}" title="Opens the case as it is today">{{ e.request_id }}</a>{% else %}n/a{% endif %}</td>
+        <td>{{ e.approver or 'n/a' }}</td>
+        <td>{{ d.status | replace('_', ' ') if d.status else 'n/a' }}</td>
+        <td>{% if e.event in ('approved', 'rejected') %}{{ 'yes' if d.refund_ready else 'no' }}{% else %}n/a{% endif %}</td>
+        <td class="small">
+          Reader: {{ d.reader_model or 'n/a' }} · {{ d.reader_prompt_version or 'n/a' }}<br>
+          Writer: {{ d.writer_model or 'n/a' }} · {{ d.writer_prompt_version or 'n/a' }}<br>
+          Policy: {{ d.policy_version or 'n/a' }}
+        </td>
+      </tr>
+      <tr class="detail-row"><td colspan="7">
+        <details>
+          <summary>Details</summary>
+          <div class="detail">
+            {% if d.reason %}<p><b>Reason:</b> {{ d.reason }}</p>{% endif %}
+            {% if d.existing_action %}<p>Already {{ d.existing_action }} by {{ d.existing_approver or 'someone' }}{% if d.existing_at %} at {{ d.existing_at }}{% endif %}. Nothing changed.</p>{% endif %}
+            {% if d.warnings %}<p><b>Edit warnings:</b> {{ d.warnings | join(', ') }}</p>{% endif %}
+            {% if d.edited_length %}<p class="muted small">Edited reply length: {{ d.edited_length }} characters (the text of an edit that was not approved is not stored).</p>{% endif %}
+            {% if d.cleared_decisions is defined %}<p>Cleared {{ d.cleared_decisions }} decisions and the refund queue.</p>{% endif %}
+            {% if s %}
+              <p><b>Next step:</b> {{ s.next_step }}{% if s.reasons %} · <b>Reasons:</b> {{ s.reasons | join(', ') }}{% endif %}{% if s.missing %} · <b>Missing:</b> {{ s.missing | join(', ') }}{% endif %}</p>
+              <p><b>Rule results:</b></p>
+              <ul class="rules compact">{% for rule, passed, detail in s.rule_results %}<li class="{{ 'pass' if passed else 'fail' }}"><span class="mark">{{ 'Pass' if passed else 'Check' }}</span> <b>{{ rule }}</b> {{ detail }}</li>{% endfor %}</ul>
+              {% if s.receipt_checks %}<p><b>Receipt checks:</b> {% for name, passed, detail in s.receipt_checks %}{{ name }} {{ 'ok' if passed else 'failed' }}{% if not loop.last %}, {% endif %}{% endfor %}{% if s.match_score is not none %} · match {{ (s.match_score * 100) | round | int }}%{% endif %}</p>{% else %}<p><b>Receipt checks:</b> no receipt reading</p>{% endif %}
+              {% if s.refund %}<p><b>Refund packet:</b> {{ s.refund.order_id }}, ${{ '{:,}'.format(s.refund.amount_usd) }}, financed {{ s.refund.financed }}</p>{% endif %}
+              <div class="replies">
+                <div><p><b>Draft reply</b></p><p class="email">{{ s.original_body or 'no draft' }}</p></div>
+                {% if s.final_body and s.final_body != s.original_body %}<div><p><b>Final reply (edited by {{ e.approver }})</b></p><p class="email">{{ s.final_body }}</p></div>{% endif %}
+              </div>
+              <p class="muted small">Policy source: {{ s.policy_source }} · data fingerprint {{ s.data_fingerprint }}</p>
+            {% endif %}
+          </div>
+        </details>
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

@@ -141,6 +141,10 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         check_csrf()
         v = view_or_404(rid)
         if v.draft is None:
+            conn = db()
+            store.refuse(conn, rid, request.form.get("approver", ""), "There is no draft to approve.",
+                         dict(_versions(v, ctx), action="approved", status=v.status))
+            conn.close()
             flash("There is no draft for this case, so it cannot be approved. Reject it with a reason instead.", "error")
             return redirect(url_for("case", rid=rid))
         return save(rid, v, "approved", final_subject=v.draft["subject"], final_body=v.draft["body"])
@@ -160,9 +164,14 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         check_csrf()
         v = view_or_404(rid)
         subject, body = edited_text()
-        warnings = [warning_text(c) for c in check_draft(body, v.brief)] if v.brief else []
+        codes = check_draft(body, v.brief) if v.brief else []
+        warnings = [warning_text(c) for c in codes]
         conn = db()
         decision = store.get_decision(conn, rid)
+        conn.execute("BEGIN IMMEDIATE")  # the warning names and length only, never the edited text
+        store.record_event(conn, "edit_checked", rid, request.form.get("approver", ""),
+                           dict(_versions(v, ctx), status=v.status, warnings=codes, edited_length=len(body)))
+        conn.execute("COMMIT")
         conn.close()
         return render_template("case.html", v=v, decision=decision, approver=request.form.get("approver", ""),
                                edit={"subject": subject, "body": body, "warnings": warnings, "checked": True})
@@ -176,4 +185,30 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         warnings = check_draft(body, v.brief) if v.brief else []
         return save(rid, v, "approved", final_subject=subject, final_body=body, edited=True, warnings=warnings)
 
+    @app.get("/log")
+    def audit_log():
+        conn = db()
+        events = store.audit_events(conn)
+        run = store.current_run(conn)
+        conn.close()
+        runs = {}
+        for e in events:
+            runs.setdefault(e["run"], []).append(e)
+        resets = {e["run"]: e["at"] for e in events if e["event"] == "demo_reset"}
+        return render_template("log.html", runs=sorted(runs.items(), reverse=True), current=run, resets=resets,
+                               labels=EVENT_LABEL, total=len(events))
+
     return app
+
+
+EVENT_LABEL = {"approved": "Approved", "rejected": "Rejected", "refused_already_decided": "Refused: already decided",
+               "refused_invalid": "Refused: invalid", "edit_checked": "Edit checked", "demo_reset": "Demo reset"}
+
+
+def _versions(v, ctx) -> dict:
+    """Versions for an event on a case: taken from the saved reading and draft, like the model names."""
+    return {"reader_model": v.receipt["model"] if v.receipt else "no receipt reading",
+            "reader_prompt_version": v.receipt["prompt_version"] if v.receipt else "no receipt reading",
+            "writer_model": v.draft["model"] if v.draft else "no draft",
+            "writer_prompt_version": v.draft["prompt_version"] if v.draft else "no draft",
+            "policy_version": ctx.policy_version, "data_fingerprint": ctx.fingerprint}

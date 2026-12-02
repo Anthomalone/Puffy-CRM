@@ -83,3 +83,23 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   .queue td, .queue th { padding: 8px 6px; }
   .queue td:first-child { white-space: nowrap; }
 }
+.run { margin-bottom: 24px; }
+.log td { font-size: 14px; }
+.log .nowrap { white-space: nowrap; }
+.log tr.ev td { border-bottom: none; }
+.log tr.detail-row td { padding-top: 0; }
+.log tr.ev.approved td:nth-child(2) b { color: var(--ready); }
+.log tr.ev.rejected td:nth-child(2) b, .log tr.ev.refused_invalid td:nth-child(2) b,
+.log tr.ev.refused_already_decided td:nth-child(2) b { color: var(--human); }
+.log tr.ev.demo_reset td { background: var(--cream); }
+details summary { cursor: pointer; color: var(--navy); font-size: 13px; }
+.detail { padding: 8px 0 4px; font-size: 14px; }
+.detail p { margin: 4px 0; }
+.rules.compact li { padding: 2px 0; }
+.replies { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.replies .email { background: #fbfbfa; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 13px; }
+@media (max-width: 760px) {
+  .replies { grid-template-columns: 1fr; }
+  .log th:nth-child(5), .log td:nth-child(5), .log th:nth-child(7), .log td:nth-child(7) { display: none; }
+  .log .nowrap { white-space: normal; }
+}

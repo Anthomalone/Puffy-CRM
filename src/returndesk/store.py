@@ -11,6 +11,8 @@ from pathlib import Path
 
 MAX_NAME = 60
 MAX_REASON = 300
+VERSION_KEYS = ["reader_model", "reader_prompt_version", "writer_model", "writer_prompt_version",
+                "policy_version", "data_fingerprint"]
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS decisions (
@@ -40,6 +42,20 @@ BEGIN
   WHERE NOT EXISTS (SELECT 1 FROM decisions WHERE request_id = NEW.request_id
                     AND action = 'approved' AND status_at_decision = 'ready_for_approval');
 END;
+CREATE TABLE IF NOT EXISTS audit_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL,
+  run INTEGER NOT NULL,
+  event TEXT NOT NULL,
+  request_id TEXT,
+  approver TEXT,
+  detail TEXT NOT NULL,
+  snapshot TEXT
+);
+CREATE TRIGGER IF NOT EXISTS audit_events_no_update BEFORE UPDATE ON audit_events
+BEGIN SELECT RAISE(ABORT, 'the audit log is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS audit_events_no_delete BEFORE DELETE ON audit_events
+BEGIN SELECT RAISE(ABORT, 'the audit log is append-only'); END;
 """
 
 
@@ -64,6 +80,44 @@ def connect(path) -> sqlite3.Connection:
 
 def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def _cut(text, limit):
+    return (text or "").strip()[:limit] or None
+
+
+def current_run(conn) -> int:
+    """Demo runs are numbered: each demo reset closes a run and starts the next one."""
+    return conn.execute("SELECT COUNT(*) FROM audit_events WHERE event = 'demo_reset'").fetchone()[0] + 1
+
+
+def record_event(conn, event: str, request_id=None, approver=None, detail=None, snapshot=None) -> None:
+    """Append one row to the audit log. Names are cut to 60 characters and reasons to 300."""
+    detail = dict(detail or {})
+    if "reason" in detail:
+        detail["reason"] = _cut(detail["reason"], MAX_REASON)
+    conn.execute("INSERT INTO audit_events (at, run, event, request_id, approver, detail, snapshot)"
+                 " VALUES (?,?,?,?,?,?,?)",
+                 (_now(), current_run(conn), event, request_id, _cut(approver, MAX_NAME),
+                  json.dumps(detail, default=str), json.dumps(snapshot, default=str) if snapshot else None))
+
+
+def audit_events(conn) -> list:
+    rows = conn.execute("SELECT * FROM audit_events ORDER BY id DESC")
+    out = []
+    for r in rows:
+        e = dict(r)
+        e["detail"] = json.loads(e["detail"])
+        e["snapshot"] = json.loads(e["snapshot"]) if e["snapshot"] else None
+        out.append(e)
+    return out
+
+
+def refuse(conn, request_id: str, approver: str, reason: str, detail=None) -> None:
+    """Log a refused attempt (its own small transaction)."""
+    conn.execute("BEGIN IMMEDIATE")
+    record_event(conn, "refused_invalid", request_id, approver, dict(detail or {}, reason=reason))
+    conn.execute("COMMIT")
 
 
 def get_decision(conn, request_id: str):
@@ -92,29 +146,42 @@ def decide(conn, request_id: str, action: str, approver: str, status: str, snaps
     {"order_id", "amount_usd", "financed"} and is only used for an approved ready case.
     """
     approver = (approver or "").strip()
+    versions = {k: snapshot.get(k) for k in VERSION_KEYS if k in snapshot}
+    problem = None
     if not 1 <= len(approver) <= MAX_NAME:
-        raise InvalidDecision("Please type your name (1 to 60 characters).")
-    if action not in ("approved", "rejected"):
-        raise InvalidDecision("Unknown action.")
+        problem = "Please type your name (1 to 60 characters)."
+    elif action not in ("approved", "rejected"):
+        problem = "Unknown action."
+    elif action == "rejected" and not 1 <= len((reason or "").strip()) <= MAX_REASON:
+        problem = "Please give a reason for rejecting (1 to 300 characters)."
+    elif action == "approved" and not (final_body or "").strip():
+        problem = "There is no reply to approve."
+    if problem:  # logged with names of warnings and lengths only, never the edited text
+        refuse(conn, request_id, approver, problem, dict(versions, action=action, status=status, edited=bool(edited),
+                                                         edited_length=len(final_body or "") if edited else None,
+                                                         warnings=snapshot.get("edit_warnings")))
+        raise InvalidDecision(problem)
     if action == "rejected":
-        reason = (reason or "").strip()
-        if not 1 <= len(reason) <= MAX_REASON:
-            raise InvalidDecision("Please give a reason for rejecting (1 to 300 characters).")
-    if action == "approved" and not (final_body or "").strip():
-        raise InvalidDecision("There is no reply to approve.")
+        reason = reason.strip()
     refund_ready = action == "approved" and status == "ready_for_approval" and refund is not None
     now = _now()
     conn.execute("BEGIN IMMEDIATE")
     try:
         existing = get_decision(conn, request_id)
         if existing:
-            conn.execute("ROLLBACK")
+            record_event(conn, "refused_already_decided", request_id, approver,
+                         dict(versions, action=action, status=status, existing_action=existing["action"],
+                              existing_approver=existing["approver"], existing_at=existing["decided_at"]))
+            conn.execute("COMMIT")
             raise AlreadyDecided(existing)
         conn.execute(
             "INSERT INTO decisions (request_id, action, approver, reason, edited, final_subject, final_body,"
             " status_at_decision, refund_ready, snapshot, decided_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (request_id, action, approver, reason, int(bool(edited)), final_subject, final_body, status,
              int(refund_ready), json.dumps(snapshot, default=str), now))
+        record_event(conn, action, request_id, approver,
+                     dict(versions, status=status, refund_ready=refund_ready, edited=bool(edited), reason=reason),
+                     dict(snapshot, final_subject=final_subject, final_body=final_body))
         if refund_ready:
             conn.execute("INSERT INTO refund_queue (request_id, order_id, amount_usd, financed, queued_at)"
                          " VALUES (?,?,?,?,?)", (request_id, refund["order_id"], int(refund["amount_usd"]),
@@ -123,15 +190,23 @@ def decide(conn, request_id: str, action: str, approver: str, status: str, snaps
     except sqlite3.IntegrityError:
         conn.execute("ROLLBACK")
         existing = get_decision(conn, request_id)
-        if existing:
+        if existing:  # lost a race with another click: log it like any second click
+            conn.execute("BEGIN IMMEDIATE")
+            record_event(conn, "refused_already_decided", request_id, approver,
+                         dict(versions, action=action, status=status, existing_action=existing["action"]))
+            conn.execute("COMMIT")
             raise AlreadyDecided(existing)
         raise
     return get_decision(conn, request_id)
 
 
-def reset(conn) -> None:
-    """Clear decisions and the refund queue (demo reset; never touches the sample data)."""
+def reset(conn, versions=None) -> int:
+    """Clear decisions and the refund queue for a new demo run. The audit log is kept, with a
+    demo_reset row that closes the run. The sample data is never touched."""
     conn.execute("BEGIN IMMEDIATE")
+    cleared = conn.execute("SELECT COUNT(*) FROM decisions").fetchone()[0]
+    record_event(conn, "demo_reset", detail=dict(versions or {}, cleared_decisions=cleared))
     conn.execute("DELETE FROM refund_queue")
     conn.execute("DELETE FROM decisions")
     conn.execute("COMMIT")
+    return cleared
