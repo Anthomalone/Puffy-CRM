@@ -94,3 +94,17 @@ Three choices to confirm, because they shape the demo:
 2. The approver types a name instead of logging in (no accounts in this version).
 3. An edited reply is allowed even if it fails the draft checks: the screen warns first, then the person decides.
 Resetting the demo is a command I run (`scripts/reset_demo.py`), not a button, so a visitor cannot wipe the decisions.
+
+## Changes from the plan
+
+- Steps 3 to 5 (pages, Approve/Reject, Edit) were built in one file (`web.py`) and committed together, with their tests, instead of three commits.
+- A receipt that is attached but has not been read now gives `needs_human` (`R7_reader_failed`) instead of asking the customer for it again (`pipeline.assess`).
+- Added `templates/message.html` (the "please reload" and "not found" pages) and `.claude/launch.json` (starts the screen in the browser pane).
+- Phone width: the queue hides the customer and product columns and keeps request, status and decision, after the first look showed the decision column cut off.
+
+## Verification
+
+- `python -m pytest`: 188 passed, including 10 store tests (one decision per case, refund only with an approved ready decision, enforced by a database trigger), 14 view tests (each status and the missing-data cases) and 19 screen tests (escaping, image route, double click, forged form field, bad token, name and reason rules, no-draft case, two-step edit, and approving all 40 gives exactly 10 refund rows).
+- In the browser pane (desktop): the queue shows 40 cases (10 ready, 5 not yet, 7 needs information, 18 needs a person). REQ-020: approved, the page shows "refund_ready for Finance", the refund packet ($3,349, financed) and no more buttons. REQ-009: approved, "Reply approved to send. No refund queued". REQ-011: an edit adding "Your $100 refund arrives tomorrow" showed "mentions an amount of money" and "promises a time or a day" before anything was saved.
+- At phone width (375 px): the queue and the REQ-001 case page are readable; REQ-001 was rejected with a reason.
+- Server log: no errors. The demo decisions were then cleared with `scripts/reset_demo.py`.

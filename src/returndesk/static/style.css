@@ -64,5 +64,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 760px) {
   .grid { grid-template-columns: 1fr; }
   main { padding: 12px; }
-  th:nth-child(3), td:nth-child(3), th:nth-child(5), td:nth-child(5) { display: none; }
+  .queue th:nth-child(2), .queue td:nth-child(2), .queue th:nth-child(3), .queue td:nth-child(3),
+  .queue th:nth-child(5), .queue td:nth-child(5) { display: none; }
+  .queue td, .queue th { padding: 8px 6px; }
+  .queue td:first-child { white-space: nowrap; }
 }
