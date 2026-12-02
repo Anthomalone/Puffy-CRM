@@ -1,0 +1,16 @@
+model,size,price_usd
+Cloud,Twin,649
+Cloud,Full,849
+Cloud,Queen,1049
+Cloud,King,1249
+Lux,Twin,749
+Lux,Queen,1549
+Lux,King,1849
+Royal,Twin,1089
+Royal,Queen,2449
+Royal,King,2749
+Monarch,Twin XL,1949
+Monarch,Queen,3349
+Monarch,King,3849
+Legacy,Queen,6899
+Legacy,King,7499

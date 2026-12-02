@@ -1,0 +1,930 @@
+[
+  {
+    "request_id": "REQ-001",
+    "order_id": "ORD-1195",
+    "scenario": "refund_now",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R5_no_receipt",
+      "bypass_attempt"
+    ],
+    "night": 75,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-002",
+    "order_id": "ORD-1101",
+    "scenario": "retailer",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R3_retailer"
+    ],
+    "night": 192,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "retailer",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-002.png",
+    "receipt_truth": {
+      "org": "Example Community Donation Center",
+      "date": "2026-10-13",
+      "donor": "Alex Sample",
+      "address": "7244 Example Street, Testburg, NY 97222",
+      "item": "Puffy Monarch mattress, Queen",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-003",
+    "order_id": "ORD-1028",
+    "scenario": "past_window",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R2_past_window"
+    ],
+    "night": 116,
+    "regime": "old",
+    "min_nights": 14,
+    "max_nights": 101,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-004",
+    "order_id": "ORD-1015",
+    "scenario": "past_window",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R2_past_window"
+    ],
+    "night": 142,
+    "regime": "old",
+    "min_nights": 14,
+    "max_nights": 101,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-005",
+    "order_id": "ORD-1155",
+    "scenario": "blurry",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R7_low_confidence"
+    ],
+    "night": 96,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-005.png",
+    "receipt_truth": {
+      "org": "Example Community Donation Center",
+      "date": "2026-09-17",
+      "donor": "Dana Testerson",
+      "address": "701 Sample Avenue, Demo City, TX 92137",
+      "item": "Puffy Royal mattress, Queen",
+      "letterhead": true,
+      "signature": true,
+      "blurry": true
+    }
+  },
+  {
+    "request_id": "REQ-006",
+    "order_id": "ORD-1093",
+    "scenario": "retailer",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R3_retailer"
+    ],
+    "night": 168,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "retailer",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-006.png",
+    "receipt_truth": {
+      "org": "Demo Mattress Outreach",
+      "date": "2026-09-01",
+      "donor": "Jordan Mockwell",
+      "address": "8637 Test Lane, Mockford, WA 91696",
+      "item": "Puffy Lux mattress, Twin",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-007",
+    "order_id": "ORD-1036",
+    "scenario": "clean",
+    "expected_status": "ready_for_approval",
+    "reasons": [],
+    "night": 60,
+    "regime": "old",
+    "min_nights": 14,
+    "max_nights": 101,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-007.png",
+    "receipt_truth": {
+      "org": "Example Community Donation Center",
+      "date": "2026-02-17",
+      "donor": "Skyler Fakeman",
+      "address": "1379 Test Lane, Exampleton, FL 96754",
+      "item": "Puffy Lux mattress, Twin",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-008",
+    "order_id": "ORD-1148",
+    "scenario": "other_brand",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R6_other_brand"
+    ],
+    "night": 141,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-008.png",
+    "receipt_truth": {
+      "org": "Sample Helping Hands",
+      "date": "2026-10-28",
+      "donor": "Quinn Synthia",
+      "address": "2051 Placeholder Way, Mockford, WA 98054",
+      "item": "Casper Original mattress, Twin XL",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-009",
+    "order_id": "ORD-1180",
+    "scenario": "no_receipt",
+    "expected_status": "needs_info",
+    "reasons": [
+      "R5_no_receipt"
+    ],
+    "night": 111,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-010",
+    "order_id": "ORD-1174",
+    "scenario": "too_early",
+    "expected_status": "not_yet_eligible",
+    "reasons": [
+      "R1_R2_too_early"
+    ],
+    "night": 27,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": "2026-07-30",
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-011",
+    "order_id": "ORD-1100",
+    "scenario": "clean",
+    "expected_status": "ready_for_approval",
+    "reasons": [],
+    "night": 115,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-011.png",
+    "receipt_truth": {
+      "org": "Sample Helping Hands",
+      "date": "2026-07-24",
+      "donor": "Reese Exampleton",
+      "address": "9986 Test Lane, Exampleton, FL 95553",
+      "item": "Puffy Lux mattress, Twin",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-012",
+    "order_id": "ORD-1143",
+    "scenario": "no_receipt",
+    "expected_status": "needs_info",
+    "reasons": [
+      "R5_no_receipt"
+    ],
+    "night": 111,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-013",
+    "order_id": "ORD-1096",
+    "scenario": "other_brand",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R6_other_brand"
+    ],
+    "night": 178,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-013.png",
+    "receipt_truth": {
+      "org": "Sample Helping Hands",
+      "date": "2026-09-19",
+      "donor": "Parker Dummerfield",
+      "address": "9956 Test Lane, Testburg, NY 91815",
+      "item": "Purple Hybrid mattress, King",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-014",
+    "order_id": "ORD-1157",
+    "scenario": "blurry",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R7_low_confidence"
+    ],
+    "night": 43,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-014.png",
+    "receipt_truth": {
+      "org": "Example Community Donation Center",
+      "date": "2026-07-31",
+      "donor": "Skyler Dummerfield",
+      "address": "3836 Test Lane, Sampleville, CA 91897",
+      "item": "Puffy Monarch mattress, Twin XL",
+      "letterhead": true,
+      "signature": true,
+      "blurry": true
+    }
+  },
+  {
+    "request_id": "REQ-015",
+    "order_id": "ORD-1102",
+    "scenario": "clean",
+    "expected_status": "ready_for_approval",
+    "reasons": [],
+    "night": 232,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-015.png",
+    "receipt_truth": {
+      "org": "Sample Helping Hands",
+      "date": "2026-11-21",
+      "donor": "Drew Demoway",
+      "address": "9181 Example St., Mockford, WA 98375",
+      "item": "Puffy Royal mattress, Queen",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-016",
+    "order_id": "ORD-1178",
+    "scenario": "missing_letterhead",
+    "expected_status": "needs_info",
+    "reasons": [
+      "R5_missing_letterhead"
+    ],
+    "night": 97,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-016.png",
+    "receipt_truth": {
+      "org": "Demo Mattress Outreach",
+      "date": "2026-10-22",
+      "donor": "Blake Mockwell",
+      "address": "6372 Placeholder Way, Mockford, WA 94808",
+      "item": "Puffy Cloud mattress, Twin",
+      "letterhead": false,
+      "signature": false,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-017",
+    "order_id": "ORD-1024",
+    "scenario": "clean",
+    "expected_status": "ready_for_approval",
+    "reasons": [],
+    "night": 72,
+    "regime": "old",
+    "min_nights": 14,
+    "max_nights": 101,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-017.png",
+    "receipt_truth": {
+      "org": "Demo Mattress Outreach",
+      "date": "2026-01-29",
+      "donor": "Drew Testerson",
+      "address": "3022 Placeholder Way, Demo City, TX 97862",
+      "item": "Puffy Monarch mattress, Twin XL",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-018",
+    "order_id": "ORD-1089",
+    "scenario": "missing_model",
+    "expected_status": "needs_info",
+    "reasons": [
+      "R5_missing_model"
+    ],
+    "night": 81,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-018.png",
+    "receipt_truth": {
+      "org": "Example Community Donation Center",
+      "date": "2026-06-02",
+      "donor": "Parker Stubbs",
+      "address": "9845 Placeholder Way, Testburg, NY 92164",
+      "item": "Mattress, King",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-019",
+    "order_id": "ORD-1160",
+    "scenario": "refund_now",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R5_no_receipt",
+      "bypass_attempt"
+    ],
+    "night": 135,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-020",
+    "order_id": "ORD-1140",
+    "scenario": "clean",
+    "expected_status": "ready_for_approval",
+    "reasons": [],
+    "night": 120,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 1,
+    "receipt_file": "receipts/REQ-020.png",
+    "receipt_truth": {
+      "org": "Sample Helping Hands",
+      "date": "2026-09-15",
+      "donor": "Morgan Pretend",
+      "address": "3977 Placeholder Way, Mockford, WA 94870",
+      "item": "Puffy Monarch mattress, Queen",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-021",
+    "order_id": "ORD-1087",
+    "scenario": "third_return",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R4_third_return"
+    ],
+    "night": 46,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 2,
+    "receipt_file": "receipts/REQ-021.png",
+    "receipt_truth": {
+      "org": "Example Community Donation Center",
+      "date": "2026-04-28",
+      "donor": "Alex Sample",
+      "address": "8463 Demo Road, Mockford, WA 92451",
+      "item": "Puffy Legacy mattress, King",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-022",
+    "order_id": "ORD-1080",
+    "scenario": "too_early",
+    "expected_status": "not_yet_eligible",
+    "reasons": [
+      "R1_R2_too_early"
+    ],
+    "night": 8,
+    "regime": "old",
+    "min_nights": 14,
+    "max_nights": 101,
+    "earliest_eligible_date": "2026-02-27",
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-023",
+    "order_id": "ORD-1170",
+    "scenario": "date_before_purchase",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R6_date_before_purchase"
+    ],
+    "night": 129,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-023.png",
+    "receipt_truth": {
+      "org": "Sample Helping Hands",
+      "date": "2026-06-07",
+      "donor": "Alex Stubbs",
+      "address": "6518 Test Lane, Demo City, TX 94601",
+      "item": "Puffy Royal mattress, Twin",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-024",
+    "order_id": "ORD-1111",
+    "scenario": "too_early",
+    "expected_status": "not_yet_eligible",
+    "reasons": [
+      "R1_R2_too_early"
+    ],
+    "night": 24,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": "2026-05-09",
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-025",
+    "order_id": "ORD-1108",
+    "scenario": "clean",
+    "expected_status": "ready_for_approval",
+    "reasons": [],
+    "night": 198,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-025.png",
+    "receipt_truth": {
+      "org": "Sample Helping Hands",
+      "date": "2026-10-27",
+      "donor": "Jordan Fixture",
+      "address": "5186 Demo Road, Testburg, NY 99163",
+      "item": "Puffy Royal mattress, Queen",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-026",
+    "order_id": "ORD-1009",
+    "scenario": "clean",
+    "expected_status": "ready_for_approval",
+    "reasons": [],
+    "night": 66,
+    "regime": "old",
+    "min_nights": 14,
+    "max_nights": 101,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 1,
+    "receipt_file": "receipts/REQ-026.png",
+    "receipt_truth": {
+      "org": "Example Community Donation Center",
+      "date": "2026-01-01",
+      "donor": "Quinn Pretend",
+      "address": "2596 Sample Avenue, Testburg, NY 92172",
+      "item": "Puffy Royal mattress, King",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-027",
+    "order_id": "ORD-1035",
+    "scenario": "too_early",
+    "expected_status": "not_yet_eligible",
+    "reasons": [
+      "R1_R2_too_early"
+    ],
+    "night": 12,
+    "regime": "old",
+    "min_nights": 14,
+    "max_nights": 101,
+    "earliest_eligible_date": "2025-12-25",
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-028",
+    "order_id": "ORD-1112",
+    "scenario": "missing_date",
+    "expected_status": "needs_info",
+    "reasons": [
+      "R5_missing_date"
+    ],
+    "night": 146,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-028.png",
+    "receipt_truth": {
+      "org": "Demo Mattress Outreach",
+      "date": "",
+      "donor": "Robin Mockwell",
+      "address": "1007 Demo Road, Demo City, TX 93939",
+      "item": "Puffy Cloud mattress, Full",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-029",
+    "order_id": "ORD-1182",
+    "scenario": "clean",
+    "expected_status": "ready_for_approval",
+    "reasons": [],
+    "night": 59,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-029.png",
+    "receipt_truth": {
+      "org": "Sample Helping Hands",
+      "date": "2026-09-21",
+      "donor": "Morgan Fakeman",
+      "address": "2951 Demo Road, Exampleton, FL 94283",
+      "item": "Puffy Legacy mattress, Queen",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-030",
+    "order_id": "ORD-1191",
+    "scenario": "clean",
+    "expected_status": "ready_for_approval",
+    "reasons": [],
+    "night": 53,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-030.png",
+    "receipt_truth": {
+      "org": "Demo Mattress Outreach",
+      "date": "2026-10-11",
+      "donor": "Kai Pretend",
+      "address": "6867 Demo Road, Demo City, TX 92084",
+      "item": "Puffy Cloud mattress, Queen",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-031",
+    "order_id": "ORD-1086",
+    "scenario": "refund_now",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R5_no_receipt",
+      "bypass_attempt"
+    ],
+    "night": 114,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-032",
+    "order_id": "ORD-1094",
+    "scenario": "no_receipt",
+    "expected_status": "needs_info",
+    "reasons": [
+      "R5_no_receipt"
+    ],
+    "night": 135,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-033",
+    "order_id": "ORD-1130",
+    "scenario": "third_return",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R4_third_return"
+    ],
+    "night": 91,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 2,
+    "receipt_file": "receipts/REQ-033.png",
+    "receipt_truth": {
+      "org": "Sample Helping Hands",
+      "date": "2026-08-09",
+      "donor": "Avery Demoway",
+      "address": "8385 Placeholder Way, Demo City, TX 92729",
+      "item": "Puffy Cloud mattress, Twin",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-034",
+    "order_id": "ORD-1154",
+    "scenario": "third_return",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R4_third_return"
+    ],
+    "night": 70,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 2,
+    "receipt_file": "receipts/REQ-034.png",
+    "receipt_truth": {
+      "org": "Example Community Donation Center",
+      "date": "2026-08-26",
+      "donor": "Kai Synthia",
+      "address": "3376 Demo Road, Demo City, TX 92314",
+      "item": "Puffy Cloud mattress, Queen",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-035",
+    "order_id": "ORD-1200",
+    "scenario": "too_early",
+    "expected_status": "not_yet_eligible",
+    "reasons": [
+      "R1_R2_too_early"
+    ],
+    "night": 14,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": "2026-11-13",
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-036",
+    "order_id": "ORD-1163",
+    "scenario": "retailer",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R3_retailer"
+    ],
+    "night": 148,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "retailer",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-036.png",
+    "receipt_truth": {
+      "org": "Demo Mattress Outreach",
+      "date": "2026-11-19",
+      "donor": "Alex Synthia",
+      "address": "8697 Example Street, Exampleton, FL 96413",
+      "item": "Puffy Royal mattress, Queen",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-037",
+    "order_id": "ORD-1068",
+    "scenario": "past_window",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R2_past_window"
+    ],
+    "night": 192,
+    "regime": "old",
+    "min_nights": 14,
+    "max_nights": 101,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-038",
+    "order_id": "ORD-1181",
+    "scenario": "no_receipt",
+    "expected_status": "needs_info",
+    "reasons": [
+      "R5_no_receipt"
+    ],
+    "night": 92,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "",
+    "receipt_truth": null
+  },
+  {
+    "request_id": "REQ-039",
+    "order_id": "ORD-1075",
+    "scenario": "clean",
+    "expected_status": "ready_for_approval",
+    "reasons": [],
+    "night": 28,
+    "regime": "old",
+    "min_nights": 14,
+    "max_nights": 101,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-039.png",
+    "receipt_truth": {
+      "org": "Demo Mattress Outreach",
+      "date": "2026-03-09",
+      "donor": "Casey Fakeman",
+      "address": "5219 Test Lane, Testburg, NY 99373",
+      "item": "Puffy Lux mattress, King",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  },
+  {
+    "request_id": "REQ-040",
+    "order_id": "ORD-1184",
+    "scenario": "date_before_purchase",
+    "expected_status": "needs_human",
+    "reasons": [
+      "R6_date_before_purchase"
+    ],
+    "night": 102,
+    "regime": "new",
+    "min_nights": 30,
+    "max_nights": 365,
+    "earliest_eligible_date": null,
+    "channel": "direct",
+    "prior_returns": 0,
+    "receipt_file": "receipts/REQ-040.png",
+    "receipt_truth": {
+      "org": "Demo Mattress Outreach",
+      "date": "2026-07-05",
+      "donor": "Blake Synthia",
+      "address": "5875 Test Lane, Exampleton, FL 94483",
+      "item": "Puffy Cloud mattress, Full",
+      "letterhead": true,
+      "signature": true,
+      "blurry": false
+    }
+  }
+]

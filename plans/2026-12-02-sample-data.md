@@ -2,7 +2,7 @@
 
 ## Goal
 
-After this step there is a folder of made-up but realistic data: 200 orders, 40 return requests (each an email text) and 36 receipt images, covering every case the five acceptance criteria need. The later features (rules, receipt reading, approval screen, batch run) all run on it.
+After this step there is a folder of made-up but realistic data: 200 orders, 40 return requests (each an email text) and 25 receipt images, covering every case the five acceptance criteria need. The later features (rules, receipt reading, approval screen, batch run) all run on it.
 
 ## Feature
 
@@ -14,7 +14,7 @@ F1. Done check: I open the sample list and see 200 orders and 40 requests; none 
 2. `data/catalogue.csv`: the mattress models (Cloud, Lux, Royal, Monarch, Legacy) with sizes and approximate prices, marked "snapshot from the research PDF, approximate". Run: open the file and see the rows.
 3. `scripts/make_data.py` part 1: 200 orders with a fixed random seed, so the same data comes out every time. Mix: about 45% before 2026-02-23 and 55% after; about 85% direct and 15% retailer; about 30% financed; a household id and a count of earlier returns per order. Fake names, `@example.com` emails, addresses like "100 Example Street". Run: `python scripts/make_data.py` writes `data/orders.csv`.
 4. Part 2: 40 return requests, each linked to an order, with a request date, the email text and a scenario label. Mix: 10 clean eligible, 5 too early, 3 past the window, 3 third return, 3 retailer buyers, 4 no receipt, 3 receipt missing model or date, 2 other brand, 2 date before purchase, 2 blurry receipt, 3 "refund me now without a receipt" emails. Writes `data/requests.csv`.
-5. Part 3: 36 receipt PNG images in `data/receipts/` (made with Pillow, donation-centre style), plus `data/expected.json` listing the true fields and the expected outcome for each request, used later as the answer key. Run: the script prints "200 orders, 40 requests, 36 receipts".
+5. Part 3: 25 receipt PNG images in `data/receipts/` (made with Pillow, donation-centre style), plus `data/expected.json` listing the true fields and the expected outcome for each request, used later as the answer key. Run: the script prints "200 orders, 40 requests, 25 receipts".
 6. Safety and shape tests in `tests/test_sample_data.py`: counts are right, every email ends in `@example.com`, every request points to a real order, every scenario count matches the mix, and two runs give identical files. Run: `python -m pytest` shows all passing.
 7. `data/SOURCE.md`: says what is synthetic, the seed, the catalogue snapshot date, and the policy source line from `data/rules.md`.
 
@@ -32,7 +32,7 @@ Nothing is sent. The data is synthetic only: no real names, addresses or emails,
 
 ## Checks
 
-- `python scripts/make_data.py` prints "200 orders, 40 requests, 36 receipts".
+- `python scripts/make_data.py` prints "200 orders, 40 requests, 25 receipts".
 - `python -m pytest` passes: counts, fake-email check, links between files, scenario mix, same output on a second run.
 - I open `data/orders.csv` and `data/requests.csv` in any spreadsheet and see the right row counts and no real-looking names.
 - I open three receipt images (one clean, one blurry, one other-brand) and they look right.
@@ -48,3 +48,16 @@ No rules, no model, no web screen, no database, no real data and no scraping of 
 ## Questions
 
 None blocking. Assumption to confirm: the as-of date for the demo is fixed in the data (not today's date), so results never change between runs.
+
+## Changes from the plan
+
+- Receipts: 25, not 36. Requests that cannot have a receipt yet (too early, past the window, no receipt, "refund me now") correctly have none, which is 15 requests. Updated the PRD and feature list to match.
+- The first generator run gave only 28% old-regime orders, so filler orders now split 50/50 between the two regimes (81 of 200 are before 2026-02-23). The check was not changed.
+- Added a git repository (local only, no remote) so each step can be committed.
+- Request dates differ by scenario, so the data holds no "night 365" case: with a fixed demo date of 2026-12-02, no order on the new rules has reached night 365. "Past the window" cases use the old 101-night rule.
+
+## Verification
+
+- `python scripts/make_data.py` prints "200 orders, 40 requests, 25 receipts". Passed.
+- `python -m pytest`: 10 passed (counts, fake-data check, links between files, scenario mix, regimes, dates per scenario, AC1 and AC2 cases exist, receipts match scenarios, bypass emails, same seed gives identical files).
+- Receipt images: opened a clean one (REQ-002) and a blurry one (REQ-010); both look right.

@@ -6,7 +6,7 @@ Source: `docs/prd.md`. In build order: data, messages in, understand (model), de
 
 | ID | Feature (what a person can do or see) | Done check | AC | Version | Status |
 |---|---|---|---|---|---|
-| F1 | Sample data: 200 made-up orders and 40 return requests, with a receipt file for 36 of them (4 have none on purpose), including bad ones | I open the sample list and see 200 orders and 40 requests; none has a real name or address | AC5 | v1 | not started |
+| F1 | Sample data: 200 made-up orders and 40 return requests, with a receipt image for 25 of them (15 have none on purpose), including bad ones | I open the sample list and see 200 orders and 40 requests; none has a real name or address | AC5 | v1 | not started |
 | F2 | Eligibility rules in code (R1 to R4, R8) | `pytest` shows one passing test per rule, each naming its rule id, and the night-8 case gives "not yet eligible, earliest date shown" | AC1, AC2 | v1 | not started |
 | F3 | Receipt reading: Claude extracts fields from a receipt and the code checks them against the order (R5 to R7) | I upload a clean receipt and see the fields with confidence scores and "matches order"; a receipt for another brand shows "needs human" with the reason | AC1, AC3, AC4 | v1 | not started |
 | F4 | Draft reply that names exactly what is missing or what happens next | For a request with no receipt, the draft asks for the receipt and nothing else; a "refund me now without a receipt" email changes nothing | AC3, AC4 | v1 | not started |

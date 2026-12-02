@@ -1,0 +1,201 @@
+order_id,household_id,customer_name,email,address,channel,retailer_name,order_date,delivery_date,model,size,amount_usd,financed,prior_returns
+ORD-1001,HH-2001,Skyler Trialson,skyler.trialson55@example.com,"5143 Sample Avenue, Exampleton, FL 93362",direct,,2025-10-02,2025-10-05,Royal,Twin,1089,no,0
+ORD-1002,HH-2002,Parker Demoway,parker.demoway196@example.com,"8240 Example Street, Mockford, WA 96225",direct,,2025-10-04,2025-10-09,Monarch,Queen,3349,yes,0
+ORD-1003,HH-2003,Alex Dummerfield,alex.dummerfield181@example.com,"1041 Example Street, Mockford, WA 94160",direct,,2025-10-06,2025-10-09,Lux,Queen,1549,yes,0
+ORD-1004,HH-2004,Dana Sample,dana.sample151@example.com,"3060 Sample Avenue, Testburg, NY 99833",direct,,2025-10-10,2025-10-15,Lux,Twin,749,no,0
+ORD-1005,HH-2005,Riley Exampleton,riley.exampleton88@example.com,"7681 Example Street, Exampleton, FL 98712",direct,,2025-10-15,2025-10-20,Monarch,Twin XL,1949,no,0
+ORD-1006,HH-2006,Taylor Exampleton,taylor.exampleton193@example.com,"156 Placeholder Way, Testburg, NY 98015",direct,,2025-10-17,2025-10-21,Royal,Queen,2449,no,0
+ORD-1007,HH-2007,Quinn Stubbs,quinn.stubbs44@example.com,"4795 Placeholder Way, Demo City, TX 92091",direct,,2025-10-19,2025-10-21,Lux,Twin,749,yes,2
+ORD-1008,HH-2008,Dana Fakeman,dana.fakeman188@example.com,"7287 Test Lane, Sampleville, CA 99136",direct,,2025-10-20,2025-10-22,Cloud,Twin,649,yes,2
+ORD-1009,HH-2009,Quinn Pretend,quinn.pretend7@example.com,"2596 Sample Avenue, Testburg, NY 92172",direct,,2025-10-20,2025-10-22,Royal,King,2749,no,1
+ORD-1010,HH-2010,Rowan Madeup,rowan.madeup76@example.com,"4632 Placeholder Way, Testburg, NY 97408",retailer,Demo Home Store,2025-10-21,2025-10-23,Cloud,Twin,649,yes,0
+ORD-1011,HH-2011,Sage Mockwell,sage.mockwell95@example.com,"3254 Sample Avenue, Demo City, TX 91860",direct,,2025-10-25,2025-10-29,Lux,Twin,749,yes,0
+ORD-1012,HH-2012,Morgan Mockwell,morgan.mockwell139@example.com,"8697 Test Lane, Exampleton, FL 94976",direct,,2025-10-26,2025-10-29,Royal,Twin,1089,no,0
+ORD-1013,HH-2013,Sam Notreal,sam.notreal63@example.com,"1141 Example Street, Sampleville, CA 95535",direct,,2025-10-26,2025-11-01,Lux,Queen,1549,no,1
+ORD-1014,HH-2014,Jamie Sample,jamie.sample158@example.com,"551 Test Lane, Testburg, NY 98555",direct,,2025-10-28,2025-10-31,Cloud,Full,849,yes,1
+ORD-1015,HH-2015,Rowan Pretend,rowan.pretend17@example.com,"3245 Example Street, Exampleton, FL 98900",direct,,2025-10-28,2025-11-01,Monarch,Twin XL,1949,no,0
+ORD-1016,HH-2016,Riley Mockwell,riley.mockwell78@example.com,"2059 Sample Avenue, Demo City, TX 99104",retailer,Demo Home Store,2025-10-31,2025-11-02,Lux,Queen,1549,yes,0
+ORD-1017,HH-2017,Blake Madeup,blake.madeup90@example.com,"5114 Placeholder Way, Sampleville, CA 97994",direct,,2025-11-01,2025-11-07,Cloud,King,1249,no,0
+ORD-1018,HH-2018,Sage Fakeman,sage.fakeman145@example.com,"3973 Sample Avenue, Mockford, WA 98964",direct,,2025-11-02,2025-11-05,Monarch,Twin XL,1949,yes,0
+ORD-1019,HH-2019,Drew Trialson,drew.trialson130@example.com,"9426 Placeholder Way, Exampleton, FL 95412",direct,,2025-11-03,2025-11-06,Lux,Queen,1549,no,0
+ORD-1020,HH-2020,Riley Synthia,riley.synthia82@example.com,"4435 Demo Road, Demo City, TX 94212",direct,,2025-11-03,2025-11-09,Lux,King,1849,no,0
+ORD-1021,HH-2021,Alex Exampleton,alex.exampleton172@example.com,"8093 Placeholder Way, Mockford, WA 98880",direct,,2025-11-05,2025-11-07,Royal,Queen,2449,no,2
+ORD-1022,HH-2022,Taylor Stubbs,taylor.stubbs177@example.com,"1784 Example Street, Demo City, TX 92557",direct,,2025-11-05,2025-11-09,Lux,Queen,1549,yes,0
+ORD-1023,HH-2023,Riley Pretend,riley.pretend152@example.com,"2785 Example Street, Exampleton, FL 92557",direct,,2025-11-11,2025-11-16,Lux,Queen,1549,no,0
+ORD-1024,HH-2024,Drew Testerson,drew.testerson10@example.com,"3022 Placeholder Way, Demo City, TX 97862",direct,,2025-11-12,2025-11-14,Monarch,Twin XL,1949,no,0
+ORD-1025,HH-2025,Skyler Stubbs,skyler.stubbs73@example.com,"3159 Placeholder Way, Sampleville, CA 95613",direct,,2025-11-12,2025-11-15,Cloud,Queen,1049,no,0
+ORD-1026,HH-2026,Jamie Pretend,jamie.pretend71@example.com,"9560 Example Street, Exampleton, FL 95658",direct,,2025-11-16,2025-11-20,Cloud,Full,849,no,0
+ORD-1027,HH-2027,Casey Synthia,casey.synthia198@example.com,"9909 Test Lane, Sampleville, CA 97768",direct,,2025-11-21,2025-11-24,Legacy,King,7499,no,0
+ORD-1028,HH-2028,Parker Madeup,parker.madeup16@example.com,"4583 Example Street, Sampleville, CA 97015",direct,,2025-11-27,2025-11-30,Lux,Twin,749,yes,0
+ORD-1029,HH-2029,Jordan Stubbs,jordan.stubbs123@example.com,"249 Placeholder Way, Exampleton, FL 97611",direct,,2025-12-02,2025-12-05,Cloud,Twin,649,no,2
+ORD-1030,HH-2030,Jordan Placeholder,jordan.placeholder197@example.com,"8436 Test Lane, Exampleton, FL 92916",direct,,2025-12-03,2025-12-08,Royal,Twin,1089,no,0
+ORD-1031,HH-2031,Sage Dummerfield,sage.dummerfield54@example.com,"6041 Demo Road, Sampleville, CA 95833",direct,,2025-12-03,2025-12-06,Legacy,King,7499,no,0
+ORD-1032,HH-2032,Kai Placeholder,kai.placeholder136@example.com,"4503 Example Street, Sampleville, CA 91025",direct,,2025-12-05,2025-12-11,Legacy,Queen,6899,no,0
+ORD-1033,HH-2033,Rowan Fakeman,rowan.fakeman118@example.com,"6414 Sample Avenue, Exampleton, FL 95773",retailer,Demo Home Store,2025-12-05,2025-12-07,Cloud,King,1249,yes,0
+ORD-1034,HH-2034,Taylor Testerson,taylor.testerson89@example.com,"1364 Example Street, Sampleville, CA 91006",direct,,2025-12-05,2025-12-11,Royal,Twin,1089,no,0
+ORD-1035,HH-2035,Rowan Fixture,rowan.fixture15@example.com,"4821 Sample Avenue, Demo City, TX 96410",direct,,2025-12-08,2025-12-11,Monarch,King,3849,no,0
+ORD-1036,HH-2036,Skyler Fakeman,skyler.fakeman9@example.com,"1379 Test Lane, Exampleton, FL 96754",direct,,2025-12-08,2025-12-10,Lux,Twin,749,no,0
+ORD-1037,HH-2037,Rowan Dummerfield,rowan.dummerfield72@example.com,"4265 Sample Avenue, Exampleton, FL 95932",retailer,Demo Home Store,2025-12-09,2025-12-13,Cloud,Twin,649,no,0
+ORD-1038,HH-2038,Drew Synthia,drew.synthia79@example.com,"4663 Placeholder Way, Testburg, NY 97200",direct,,2025-12-10,2025-12-14,Legacy,Queen,6899,yes,0
+ORD-1039,HH-2039,Skyler Sample,skyler.sample129@example.com,"7233 Test Lane, Testburg, NY 95721",direct,,2025-12-10,2025-12-16,Royal,Twin,1089,yes,0
+ORD-1040,HH-2040,Rowan Stubbs,rowan.stubbs165@example.com,"4645 Example Street, Testburg, NY 99219",direct,,2025-12-11,2025-12-17,Lux,Queen,1549,yes,0
+ORD-1041,HH-2041,Parker Madeup,parker.madeup74@example.com,"9021 Placeholder Way, Sampleville, CA 95190",direct,,2025-12-13,2025-12-15,Lux,Queen,1549,no,0
+ORD-1042,HH-2042,Blake Exampleton,blake.exampleton131@example.com,"1613 Placeholder Way, Testburg, NY 99511",direct,,2025-12-16,2025-12-19,Legacy,Queen,6899,no,0
+ORD-1043,HH-2043,Reese Synthia,reese.synthia96@example.com,"5237 Example Street, Exampleton, FL 91324",direct,,2025-12-17,2025-12-21,Royal,Queen,2449,no,0
+ORD-1044,HH-2044,Morgan Madeup,morgan.madeup150@example.com,"4745 Sample Avenue, Demo City, TX 91218",direct,,2025-12-19,2025-12-25,Monarch,King,3849,no,0
+ORD-1045,HH-2045,Quinn Sample,quinn.sample85@example.com,"6782 Placeholder Way, Sampleville, CA 99939",retailer,Example Furniture Co.,2025-12-19,2025-12-25,Monarch,King,3849,no,0
+ORD-1046,HH-2046,Sam Trialson,sam.trialson174@example.com,"4544 Sample Avenue, Sampleville, CA 97336",direct,,2025-12-19,2025-12-23,Royal,Twin,1089,no,0
+ORD-1047,HH-2047,Jordan Synthia,jordan.synthia48@example.com,"3908 Demo Road, Exampleton, FL 93775",direct,,2025-12-22,2025-12-24,Lux,Queen,1549,yes,0
+ORD-1048,HH-2048,Kai Testerson,kai.testerson105@example.com,"9821 Demo Road, Demo City, TX 96999",direct,,2025-12-22,2025-12-24,Royal,King,2749,yes,0
+ORD-1049,HH-2049,Morgan Demoway,morgan.demoway113@example.com,"7027 Test Lane, Exampleton, FL 97121",direct,,2025-12-22,2025-12-26,Legacy,Queen,6899,no,0
+ORD-1050,HH-2050,Morgan Fixture,morgan.fixture176@example.com,"4571 Placeholder Way, Demo City, TX 96576",direct,,2025-12-23,2025-12-27,Lux,King,1849,no,0
+ORD-1051,HH-2051,Sam Trialson,sam.trialson83@example.com,"9969 Test Lane, Exampleton, FL 99625",direct,,2025-12-24,2025-12-28,Royal,Twin,1089,no,0
+ORD-1052,HH-2052,Blake Trialson,blake.trialson125@example.com,"1806 Example Street, Testburg, NY 92960",direct,,2025-12-30,2026-01-02,Legacy,Queen,6899,no,1
+ORD-1053,HH-2053,Blake Exampleton,blake.exampleton91@example.com,"6248 Placeholder Way, Demo City, TX 93399",direct,,2025-12-31,2026-01-02,Legacy,King,7499,yes,0
+ORD-1054,HH-2054,Rowan Fakeman,rowan.fakeman133@example.com,"4466 Example Street, Sampleville, CA 91049",direct,,2025-12-31,2026-01-02,Royal,King,2749,no,0
+ORD-1055,HH-2055,Dana Placeholder,dana.placeholder107@example.com,"5630 Sample Avenue, Testburg, NY 95289",direct,,2026-01-02,2026-01-08,Cloud,Twin,649,yes,0
+ORD-1056,HH-2056,Alex Notreal,alex.notreal57@example.com,"5934 Sample Avenue, Mockford, WA 97793",direct,,2026-01-04,2026-01-09,Monarch,King,3849,no,0
+ORD-1057,HH-2057,Drew Pretend,drew.pretend157@example.com,"9045 Demo Road, Mockford, WA 99340",retailer,Demo Home Store,2026-01-04,2026-01-09,Monarch,Queen,3349,no,0
+ORD-1058,HH-2058,Casey Sample,casey.sample104@example.com,"1579 Placeholder Way, Demo City, TX 95253",direct,,2026-01-05,2026-01-08,Lux,Twin,749,no,0
+ORD-1059,HH-2059,Reese Notreal,reese.notreal161@example.com,"2521 Test Lane, Mockford, WA 96598",direct,,2026-01-05,2026-01-07,Monarch,Queen,3349,yes,0
+ORD-1060,HH-2060,Rowan Dummerfield,rowan.dummerfield86@example.com,"4590 Example Street, Sampleville, CA 98341",direct,,2026-01-05,2026-01-10,Cloud,Queen,1049,no,0
+ORD-1061,HH-2061,Reese Placeholder,reese.placeholder126@example.com,"6708 Placeholder Way, Demo City, TX 98630",direct,,2026-01-07,2026-01-10,Monarch,King,3849,yes,0
+ORD-1062,HH-2062,Avery Trialson,avery.trialson69@example.com,"2130 Sample Avenue, Sampleville, CA 94067",direct,,2026-01-10,2026-01-13,Cloud,King,1249,no,2
+ORD-1063,HH-2063,Jordan Fakeman,jordan.fakeman147@example.com,"6226 Example Street, Demo City, TX 93221",retailer,Sample Sleep Shop,2026-01-13,2026-01-15,Cloud,Queen,1049,no,0
+ORD-1064,HH-2064,Morgan Exampleton,morgan.exampleton186@example.com,"4293 Sample Avenue, Mockford, WA 95789",direct,,2026-01-15,2026-01-17,Monarch,Queen,3349,no,0
+ORD-1065,HH-2065,Riley Pretend,riley.pretend138@example.com,"1900 Test Lane, Testburg, NY 99908",retailer,Sample Sleep Shop,2026-01-15,2026-01-18,Legacy,King,7499,no,0
+ORD-1066,HH-2066,Alex Fakeman,alex.fakeman110@example.com,"9432 Sample Avenue, Mockford, WA 91205",direct,,2026-01-17,2026-01-23,Monarch,Twin XL,1949,no,1
+ORD-1067,HH-2067,Skyler Placeholder,skyler.placeholder164@example.com,"8717 Example Street, Testburg, NY 96839",direct,,2026-01-17,2026-01-23,Monarch,Queen,3349,no,0
+ORD-1068,HH-2068,Kai Mockwell,kai.mockwell18@example.com,"3941 Demo Road, Testburg, NY 99677",direct,,2026-01-19,2026-01-21,Legacy,King,7499,no,0
+ORD-1069,HH-2069,Taylor Mockwell,taylor.mockwell59@example.com,"876 Demo Road, Mockford, WA 92910",direct,,2026-01-22,2026-01-28,Cloud,Queen,1049,no,0
+ORD-1070,HH-2070,Avery Demoway,avery.demoway49@example.com,"3382 Demo Road, Testburg, NY 92591",direct,,2026-01-23,2026-01-29,Monarch,Twin XL,1949,yes,0
+ORD-1071,HH-2071,Morgan Synthia,morgan.synthia81@example.com,"7714 Test Lane, Demo City, TX 92423",retailer,Example Furniture Co.,2026-01-23,2026-01-29,Monarch,Queen,3349,no,0
+ORD-1072,HH-2072,Blake Trialson,blake.trialson117@example.com,"6800 Test Lane, Testburg, NY 98346",direct,,2026-01-24,2026-01-30,Monarch,Twin XL,1949,yes,0
+ORD-1073,HH-2073,Robin Mockwell,robin.mockwell111@example.com,"855 Example Street, Exampleton, FL 94447",retailer,Example Furniture Co.,2026-01-27,2026-02-02,Royal,Twin,1089,no,0
+ORD-1074,HH-2074,Sage Testerson,sage.testerson87@example.com,"5607 Test Lane, Testburg, NY 99144",direct,,2026-01-28,2026-01-31,Monarch,Twin XL,1949,no,0
+ORD-1075,HH-2075,Casey Fakeman,casey.fakeman8@example.com,"5219 Test Lane, Testburg, NY 99373",direct,,2026-01-29,2026-02-02,Lux,King,1849,no,0
+ORD-1076,HH-2076,Sam Pretend,sam.pretend53@example.com,"1428 Test Lane, Exampleton, FL 91923",direct,,2026-02-01,2026-02-06,Cloud,Full,849,no,0
+ORD-1077,HH-2077,Rowan Stubbs,rowan.stubbs143@example.com,"7704 Test Lane, Testburg, NY 97535",direct,,2026-02-02,2026-02-04,Lux,Queen,1549,no,0
+ORD-1078,HH-2078,Jordan Fakeman,jordan.fakeman99@example.com,"6862 Placeholder Way, Mockford, WA 95476",direct,,2026-02-05,2026-02-10,Cloud,Full,849,no,0
+ORD-1079,HH-2079,Casey Fixture,casey.fixture43@example.com,"4657 Example Street, Mockford, WA 92197",direct,,2026-02-07,2026-02-09,Royal,Queen,2449,no,1
+ORD-1080,HH-2080,Rowan Madeup,rowan.madeup14@example.com,"6122 Sample Avenue, Sampleville, CA 95025",direct,,2026-02-07,2026-02-13,Legacy,Queen,6899,yes,0
+ORD-1081,HH-2081,Skyler Mockwell,skyler.mockwell52@example.com,"3611 Example Street, Testburg, NY 99103",direct,,2026-02-12,2026-02-17,Lux,Queen,1549,no,0
+ORD-1082,HH-2082,Avery Exampleton,avery.exampleton144@example.com,"4885 Sample Avenue, Demo City, TX 93347",direct,,2026-02-24,2026-02-28,Monarch,King,3849,no,0
+ORD-1083,HH-2083,Jamie Dummerfield,jamie.dummerfield58@example.com,"7223 Placeholder Way, Exampleton, FL 99731",direct,,2026-02-24,2026-03-01,Lux,Twin,749,no,0
+ORD-1084,HH-2084,Blake Sample,blake.sample141@example.com,"910 Placeholder Way, Sampleville, CA 92155",direct,,2026-02-26,2026-03-02,Royal,King,2749,no,0
+ORD-1085,HH-2085,Rowan Stubbs,rowan.stubbs121@example.com,"7517 Test Lane, Sampleville, CA 95825",direct,,2026-03-01,2026-03-06,Cloud,Twin,649,yes,2
+ORD-1086,HH-2086,Rowan Mockwell,rowan.mockwell40@example.com,"5387 Demo Road, Demo City, TX 95558",direct,,2026-03-02,2026-03-08,Legacy,King,7499,yes,0
+ORD-1087,HH-2087,Alex Sample,alex.sample21@example.com,"8463 Demo Road, Mockford, WA 92451",direct,,2026-03-03,2026-03-08,Legacy,King,7499,no,2
+ORD-1088,HH-2088,Robin Sample,robin.sample45@example.com,"1515 Test Lane, Testburg, NY 94181",direct,,2026-03-03,2026-03-09,Royal,King,2749,yes,0
+ORD-1089,HH-2089,Parker Stubbs,parker.stubbs29@example.com,"9845 Placeholder Way, Testburg, NY 92164",direct,,2026-03-04,2026-03-10,Royal,King,2749,no,0
+ORD-1090,HH-2090,Sage Madeup,sage.madeup67@example.com,"2602 Demo Road, Demo City, TX 94265",direct,,2026-03-04,2026-03-07,Legacy,Queen,6899,no,2
+ORD-1091,HH-2091,Jamie Dummerfield,jamie.dummerfield155@example.com,"9361 Placeholder Way, Mockford, WA 93388",direct,,2026-03-05,2026-03-10,Cloud,Queen,1049,no,0
+ORD-1092,HH-2092,Sage Dummerfield,sage.dummerfield171@example.com,"9575 Test Lane, Demo City, TX 93685",retailer,Sample Sleep Shop,2026-03-05,2026-03-09,Monarch,King,3849,no,1
+ORD-1093,HH-2093,Jordan Mockwell,jordan.mockwell23@example.com,"8637 Test Lane, Mockford, WA 91696",retailer,Sample Sleep Shop,2026-03-06,2026-03-11,Lux,Twin,749,no,0
+ORD-1094,HH-2094,Quinn Pretend,quinn.pretend27@example.com,"5498 Test Lane, Testburg, NY 95063",direct,,2026-03-10,2026-03-13,Cloud,Full,849,yes,0
+ORD-1095,HH-2095,Taylor Stubbs,taylor.stubbs97@example.com,"9168 Example Street, Mockford, WA 92149",direct,,2026-03-11,2026-03-13,Royal,Twin,1089,yes,0
+ORD-1096,HH-2096,Parker Dummerfield,parker.dummerfield33@example.com,"9956 Test Lane, Testburg, NY 91815",direct,,2026-03-12,2026-03-18,Royal,King,2749,no,0
+ORD-1097,HH-2097,Parker Pretend,parker.pretend75@example.com,"8173 Placeholder Way, Mockford, WA 94315",direct,,2026-03-14,2026-03-16,Royal,King,2749,no,0
+ORD-1098,HH-2098,Alex Demoway,alex.demoway70@example.com,"7902 Test Lane, Exampleton, FL 93389",retailer,Sample Sleep Shop,2026-03-15,2026-03-21,Monarch,King,3849,no,0
+ORD-1099,HH-2099,Robin Fakeman,robin.fakeman183@example.com,"7757 Example Street, Sampleville, CA 95494",retailer,Sample Sleep Shop,2026-03-18,2026-03-20,Cloud,King,1249,yes,0
+ORD-1100,HH-2100,Reese Exampleton,reese.exampleton4@example.com,"9986 Test Lane, Exampleton, FL 95553",direct,,2026-03-20,2026-03-24,Lux,Twin,749,no,0
+ORD-1101,HH-2101,Alex Sample,alex.sample24@example.com,"7244 Example Street, Testburg, NY 97222",retailer,Sample Sleep Shop,2026-03-23,2026-03-29,Monarch,Queen,3349,yes,0
+ORD-1102,HH-2102,Drew Demoway,drew.demoway5@example.com,"9181 Example Street, Mockford, WA 98375",direct,,2026-03-23,2026-03-25,Royal,Queen,2449,no,0
+ORD-1103,HH-2103,Alex Fixture,alex.fixture179@example.com,"3356 Demo Road, Demo City, TX 93658",retailer,Sample Sleep Shop,2026-03-25,2026-03-30,Cloud,Queen,1049,yes,0
+ORD-1104,HH-2104,Quinn Madeup,quinn.madeup100@example.com,"9891 Placeholder Way, Demo City, TX 97429",retailer,Demo Home Store,2026-03-26,2026-03-30,Royal,King,2749,no,1
+ORD-1105,HH-2105,Sam Stubbs,sam.stubbs132@example.com,"7107 Sample Avenue, Mockford, WA 97758",direct,,2026-03-27,2026-03-29,Cloud,Twin,649,no,0
+ORD-1106,HH-2106,Reese Sample,reese.sample175@example.com,"6578 Placeholder Way, Exampleton, FL 95543",direct,,2026-03-29,2026-04-02,Royal,Twin,1089,no,0
+ORD-1107,HH-2107,Alex Sample,alex.sample185@example.com,"257 Sample Avenue, Demo City, TX 96596",direct,,2026-03-30,2026-04-01,Monarch,Queen,3349,no,0
+ORD-1108,HH-2108,Jordan Fixture,jordan.fixture2@example.com,"5186 Demo Road, Testburg, NY 99163",direct,,2026-04-03,2026-04-05,Royal,Queen,2449,no,0
+ORD-1109,HH-2109,Rowan Notreal,rowan.notreal102@example.com,"4565 Placeholder Way, Testburg, NY 97675",direct,,2026-04-03,2026-04-07,Legacy,King,7499,no,0
+ORD-1110,HH-2110,Morgan Madeup,morgan.madeup114@example.com,"823 Placeholder Way, Mockford, WA 96900",retailer,Demo Home Store,2026-04-04,2026-04-08,Legacy,King,7499,no,0
+ORD-1111,HH-2111,Skyler Mockwell,skyler.mockwell11@example.com,"4292 Example Street, Testburg, NY 92479",direct,,2026-04-04,2026-04-09,Legacy,Queen,6899,no,0
+ORD-1112,HH-2112,Robin Mockwell,robin.mockwell30@example.com,"1007 Demo Road, Demo City, TX 93939",direct,,2026-04-05,2026-04-11,Cloud,Full,849,yes,0
+ORD-1113,HH-2113,Blake Notreal,blake.notreal106@example.com,"2677 Example Street, Testburg, NY 94386",direct,,2026-04-06,2026-04-12,Monarch,King,3849,no,2
+ORD-1114,HH-2114,Riley Testerson,riley.testerson162@example.com,"355 Test Lane, Testburg, NY 99220",direct,,2026-04-06,2026-04-08,Legacy,King,7499,no,0
+ORD-1115,HH-2115,Blake Dummerfield,blake.dummerfield146@example.com,"3217 Demo Road, Exampleton, FL 94673",direct,,2026-04-08,2026-04-10,Monarch,Twin XL,1949,yes,2
+ORD-1116,HH-2116,Riley Exampleton,riley.exampleton200@example.com,"1767 Demo Road, Demo City, TX 93256",direct,,2026-04-09,2026-04-14,Legacy,King,7499,no,2
+ORD-1117,HH-2117,Riley Pretend,riley.pretend169@example.com,"3985 Sample Avenue, Mockford, WA 94894",direct,,2026-04-09,2026-04-15,Monarch,Twin XL,1949,no,0
+ORD-1118,HH-2118,Sam Stubbs,sam.stubbs66@example.com,"8698 Example Street, Mockford, WA 98102",direct,,2026-04-10,2026-04-13,Monarch,Queen,3349,no,0
+ORD-1119,HH-2119,Drew Trialson,drew.trialson184@example.com,"9305 Sample Avenue, Mockford, WA 92541",direct,,2026-04-12,2026-04-18,Cloud,Full,849,no,0
+ORD-1120,HH-2120,Morgan Trialson,morgan.trialson60@example.com,"1957 Sample Avenue, Demo City, TX 93973",direct,,2026-04-12,2026-04-18,Cloud,Full,849,no,0
+ORD-1121,HH-2121,Riley Stubbs,riley.stubbs194@example.com,"1917 Sample Avenue, Demo City, TX 97984",direct,,2026-04-15,2026-04-21,Cloud,King,1249,yes,0
+ORD-1122,HH-2122,Morgan Sample,morgan.sample195@example.com,"9457 Placeholder Way, Mockford, WA 91392",direct,,2026-04-17,2026-04-20,Legacy,King,7499,no,0
+ORD-1123,HH-2123,Quinn Placeholder,quinn.placeholder64@example.com,"5948 Sample Avenue, Mockford, WA 93916",direct,,2026-04-17,2026-04-20,Cloud,Twin,649,no,0
+ORD-1124,HH-2124,Taylor Demoway,taylor.demoway128@example.com,"5410 Placeholder Way, Demo City, TX 94897",direct,,2026-04-18,2026-04-23,Legacy,King,7499,yes,0
+ORD-1125,HH-2125,Morgan Mockwell,morgan.mockwell163@example.com,"566 Placeholder Way, Demo City, TX 96828",direct,,2026-04-20,2026-04-22,Monarch,King,3849,yes,0
+ORD-1126,HH-2126,Rowan Stubbs,rowan.stubbs148@example.com,"8022 Demo Road, Demo City, TX 97557",direct,,2026-04-24,2026-04-29,Royal,King,2749,no,0
+ORD-1127,HH-2127,Jamie Fixture,jamie.fixture178@example.com,"9349 Placeholder Way, Mockford, WA 97642",direct,,2026-04-25,2026-04-27,Monarch,Queen,3349,yes,0
+ORD-1128,HH-2128,Robin Pretend,robin.pretend116@example.com,"5682 Placeholder Way, Exampleton, FL 95394",direct,,2026-04-27,2026-05-02,Legacy,Queen,6899,no,0
+ORD-1129,HH-2129,Drew Synthia,drew.synthia173@example.com,"1953 Demo Road, Testburg, NY 92015",retailer,Demo Home Store,2026-04-28,2026-05-01,Royal,Twin,1089,no,2
+ORD-1130,HH-2130,Avery Demoway,avery.demoway19@example.com,"8385 Placeholder Way, Demo City, TX 92729",direct,,2026-05-01,2026-05-06,Cloud,Twin,649,no,2
+ORD-1131,HH-2131,Sam Fakeman,sam.fakeman108@example.com,"5942 Demo Road, Exampleton, FL 91885",direct,,2026-05-01,2026-05-03,Royal,Queen,2449,no,0
+ORD-1132,HH-2132,Quinn Stubbs,quinn.stubbs42@example.com,"9549 Placeholder Way, Sampleville, CA 98016",direct,,2026-05-04,2026-05-07,Monarch,Queen,3349,no,0
+ORD-1133,HH-2133,Rowan Notreal,rowan.notreal180@example.com,"8103 Placeholder Way, Exampleton, FL 91277",direct,,2026-05-05,2026-05-09,Royal,Twin,1089,no,0
+ORD-1134,HH-2134,Morgan Stubbs,morgan.stubbs92@example.com,"7914 Test Lane, Exampleton, FL 94565",direct,,2026-05-07,2026-05-13,Royal,King,2749,yes,0
+ORD-1135,HH-2135,Taylor Fakeman,taylor.fakeman62@example.com,"5403 Example Street, Demo City, TX 98685",direct,,2026-05-07,2026-05-13,Royal,Queen,2449,no,0
+ORD-1136,HH-2136,Skyler Trialson,skyler.trialson192@example.com,"8592 Test Lane, Mockford, WA 94384",direct,,2026-05-08,2026-05-13,Royal,Twin,1089,no,0
+ORD-1137,HH-2137,Alex Stubbs,alex.stubbs122@example.com,"8303 Sample Avenue, Exampleton, FL 92361",retailer,Example Furniture Co.,2026-05-09,2026-05-11,Royal,King,2749,no,2
+ORD-1138,HH-2138,Kai Pretend,kai.pretend156@example.com,"9648 Demo Road, Sampleville, CA 97488",direct,,2026-05-09,2026-05-15,Lux,King,1849,no,0
+ORD-1139,HH-2139,Blake Testerson,blake.testerson41@example.com,"5378 Example Street, Sampleville, CA 93436",retailer,Demo Home Store,2026-05-13,2026-05-15,Lux,King,1849,yes,1
+ORD-1140,HH-2140,Morgan Pretend,morgan.pretend1@example.com,"3977 Placeholder Way, Mockford, WA 94870",direct,,2026-05-13,2026-05-15,Monarch,Queen,3349,yes,1
+ORD-1141,HH-2141,Robin Exampleton,robin.exampleton119@example.com,"8480 Sample Avenue, Demo City, TX 93520",retailer,Example Furniture Co.,2026-05-14,2026-05-20,Lux,Queen,1549,no,0
+ORD-1142,HH-2142,Casey Synthia,casey.synthia120@example.com,"1745 Example Street, Testburg, NY 97555",direct,,2026-05-15,2026-05-19,Cloud,Queen,1049,yes,0
+ORD-1143,HH-2143,Dana Dummerfield,dana.dummerfield25@example.com,"6583 Placeholder Way, Testburg, NY 99620",direct,,2026-05-16,2026-05-20,Legacy,Queen,6899,yes,0
+ORD-1144,HH-2144,Casey Fakeman,casey.fakeman65@example.com,"6339 Placeholder Way, Mockford, WA 97212",direct,,2026-05-17,2026-05-23,Lux,Queen,1549,yes,1
+ORD-1145,HH-2145,Parker Synthia,parker.synthia166@example.com,"3179 Example Street, Demo City, TX 95808",retailer,Example Furniture Co.,2026-05-17,2026-05-19,Legacy,King,7499,no,0
+ORD-1146,HH-2146,Rowan Stubbs,rowan.stubbs98@example.com,"739 Demo Road, Exampleton, FL 95639",direct,,2026-05-21,2026-05-23,Lux,Twin,749,no,0
+ORD-1147,HH-2147,Morgan Placeholder,morgan.placeholder61@example.com,"6204 Example Street, Exampleton, FL 92412",direct,,2026-05-25,2026-05-29,Cloud,Full,849,no,0
+ORD-1148,HH-2148,Quinn Synthia,quinn.synthia32@example.com,"2051 Placeholder Way, Mockford, WA 98054",direct,,2026-05-26,2026-05-30,Monarch,Twin XL,1949,no,0
+ORD-1149,HH-2149,Dana Synthia,dana.synthia80@example.com,"8789 Test Lane, Mockford, WA 91931",direct,,2026-05-28,2026-06-02,Cloud,Full,849,no,0
+ORD-1150,HH-2150,Kai Stubbs,kai.stubbs142@example.com,"5262 Placeholder Way, Testburg, NY 93972",direct,,2026-05-28,2026-06-02,Legacy,King,7499,no,0
+ORD-1151,HH-2151,Quinn Fakeman,quinn.fakeman51@example.com,"8116 Sample Avenue, Demo City, TX 97781",retailer,Sample Sleep Shop,2026-05-28,2026-06-02,Royal,Queen,2449,yes,0
+ORD-1152,HH-2152,Alex Madeup,alex.madeup94@example.com,"9611 Test Lane, Exampleton, FL 98073",direct,,2026-05-31,2026-06-03,Cloud,King,1249,yes,0
+ORD-1153,HH-2153,Drew Sample,drew.sample149@example.com,"9137 Placeholder Way, Mockford, WA 98331",direct,,2026-06-03,2026-06-09,Cloud,Twin,649,no,0
+ORD-1154,HH-2154,Kai Synthia,kai.synthia20@example.com,"3376 Demo Road, Demo City, TX 92314",direct,,2026-06-03,2026-06-08,Cloud,Queen,1049,no,2
+ORD-1155,HH-2155,Dana Testerson,dana.testerson36@example.com,"701 Sample Avenue, Demo City, TX 92137",direct,,2026-06-04,2026-06-07,Royal,Queen,2449,no,0
+ORD-1156,HH-2156,Kai Dummerfield,kai.dummerfield140@example.com,"7905 Example Street, Exampleton, FL 92334",direct,,2026-06-05,2026-06-07,Lux,Twin,749,no,1
+ORD-1157,HH-2157,Skyler Dummerfield,skyler.dummerfield37@example.com,"3836 Test Lane, Sampleville, CA 91897",direct,,2026-06-05,2026-06-09,Monarch,Twin XL,1949,no,0
+ORD-1158,HH-2158,Robin Exampleton,robin.exampleton68@example.com,"8678 Example Street, Testburg, NY 94350",direct,,2026-06-07,2026-06-11,Monarch,King,3849,yes,0
+ORD-1159,HH-2159,Jordan Placeholder,jordan.placeholder187@example.com,"7431 Sample Avenue, Mockford, WA 97912",direct,,2026-06-10,2026-06-16,Royal,Twin,1089,yes,1
+ORD-1160,HH-2160,Reese Notreal,reese.notreal39@example.com,"3957 Placeholder Way, Mockford, WA 92444",direct,,2026-06-11,2026-06-16,Legacy,Queen,6899,no,0
+ORD-1161,HH-2161,Taylor Madeup,taylor.madeup199@example.com,"8508 Demo Road, Sampleville, CA 97293",retailer,Example Furniture Co.,2026-06-11,2026-06-14,Royal,Twin,1089,no,0
+ORD-1162,HH-2162,Quinn Dummerfield,quinn.dummerfield101@example.com,"104 Sample Avenue, Testburg, NY 91595",direct,,2026-06-13,2026-06-17,Lux,King,1849,yes,0
+ORD-1163,HH-2163,Alex Synthia,alex.synthia22@example.com,"8697 Example Street, Exampleton, FL 96413",retailer,Demo Home Store,2026-06-16,2026-06-18,Royal,Queen,2449,yes,0
+ORD-1164,HH-2164,Robin Placeholder,robin.placeholder77@example.com,"3559 Example Street, Sampleville, CA 92013",direct,,2026-06-17,2026-06-22,Royal,Twin,1089,no,1
+ORD-1165,HH-2165,Dana Placeholder,dana.placeholder112@example.com,"3726 Placeholder Way, Demo City, TX 99117",direct,,2026-06-18,2026-06-23,Lux,King,1849,no,0
+ORD-1166,HH-2166,Kai Demoway,kai.demoway115@example.com,"3204 Example Street, Mockford, WA 91546",direct,,2026-06-18,2026-06-24,Lux,Twin,749,yes,0
+ORD-1167,HH-2167,Morgan Exampleton,morgan.exampleton160@example.com,"5442 Test Lane, Exampleton, FL 92364",retailer,Sample Sleep Shop,2026-06-20,2026-06-25,Cloud,Twin,649,no,0
+ORD-1168,HH-2168,Jamie Notreal,jamie.notreal154@example.com,"950 Placeholder Way, Exampleton, FL 99549",direct,,2026-06-21,2026-06-27,Lux,King,1849,no,0
+ORD-1169,HH-2169,Kai Exampleton,kai.exampleton46@example.com,"8929 Placeholder Way, Mockford, WA 95120",direct,,2026-06-21,2026-06-23,Cloud,King,1249,no,0
+ORD-1170,HH-2170,Alex Stubbs,alex.stubbs35@example.com,"6518 Test Lane, Demo City, TX 94601",direct,,2026-06-22,2026-06-27,Royal,Twin,1089,no,0
+ORD-1171,HH-2171,Kai Sample,kai.sample190@example.com,"4687 Sample Avenue, Exampleton, FL 95598",retailer,Sample Sleep Shop,2026-06-23,2026-06-26,Legacy,King,7499,no,0
+ORD-1172,HH-2172,Dana Madeup,dana.madeup124@example.com,"415 Test Lane, Demo City, TX 97520",direct,,2026-06-25,2026-06-30,Monarch,Queen,3349,yes,2
+ORD-1173,HH-2173,Drew Mockwell,drew.mockwell189@example.com,"9416 Example Street, Mockford, WA 91998",direct,,2026-06-26,2026-06-28,Cloud,Twin,649,yes,0
+ORD-1174,HH-2174,Kai Sample,kai.sample13@example.com,"7835 Test Lane, Exampleton, FL 97730",direct,,2026-06-26,2026-06-30,Cloud,Twin,649,no,0
+ORD-1175,HH-2175,Avery Stubbs,avery.stubbs153@example.com,"5573 Example Street, Exampleton, FL 94587",direct,,2026-07-02,2026-07-04,Royal,Queen,2449,yes,1
+ORD-1176,HH-2176,Sage Demoway,sage.demoway127@example.com,"9659 Example Street, Demo City, TX 98997",direct,,2026-07-02,2026-07-08,Monarch,Twin XL,1949,no,1
+ORD-1177,HH-2177,Avery Madeup,avery.madeup47@example.com,"222 Placeholder Way, Demo City, TX 95607",direct,,2026-07-06,2026-07-11,Legacy,Queen,6899,no,0
+ORD-1178,HH-2178,Blake Mockwell,blake.mockwell31@example.com,"6372 Placeholder Way, Mockford, WA 94808",direct,,2026-07-07,2026-07-12,Cloud,Twin,649,no,0
+ORD-1179,HH-2179,Parker Placeholder,parker.placeholder134@example.com,"2274 Sample Avenue, Demo City, TX 96422",direct,,2026-07-09,2026-07-12,Legacy,Queen,6899,no,0
+ORD-1180,HH-2180,Alex Testerson,alex.testerson28@example.com,"1650 Placeholder Way, Testburg, NY 97682",direct,,2026-07-10,2026-07-16,Monarch,King,3849,no,0
+ORD-1181,HH-2181,Rowan Madeup,rowan.madeup26@example.com,"2014 Example Street, Demo City, TX 92408",direct,,2026-07-11,2026-07-14,Lux,Twin,749,no,0
+ORD-1182,HH-2182,Morgan Fakeman,morgan.fakeman3@example.com,"2951 Demo Road, Exampleton, FL 94283",direct,,2026-07-12,2026-07-18,Legacy,Queen,6899,yes,0
+ORD-1183,HH-2183,Sage Sample,sage.sample84@example.com,"7480 Sample Avenue, Mockford, WA 94583",direct,,2026-07-12,2026-07-17,Lux,Twin,749,no,2
+ORD-1184,HH-2184,Blake Synthia,blake.synthia34@example.com,"5875 Test Lane, Exampleton, FL 94483",direct,,2026-07-21,2026-07-26,Cloud,Full,849,no,0
+ORD-1185,HH-2185,Blake Pretend,blake.pretend56@example.com,"3842 Placeholder Way, Exampleton, FL 93890",direct,,2026-07-23,2026-07-26,Royal,King,2749,no,0
+ORD-1186,HH-2186,Alex Trialson,alex.trialson191@example.com,"6803 Test Lane, Mockford, WA 96082",retailer,Demo Home Store,2026-07-25,2026-07-31,Legacy,Queen,6899,no,0
+ORD-1187,HH-2187,Blake Exampleton,blake.exampleton50@example.com,"9394 Demo Road, Mockford, WA 91030",direct,,2026-07-27,2026-07-29,Cloud,King,1249,no,0
+ORD-1188,HH-2188,Quinn Dummerfield,quinn.dummerfield137@example.com,"4284 Test Lane, Mockford, WA 95196",direct,,2026-07-28,2026-07-30,Cloud,Queen,1049,no,0
+ORD-1189,HH-2189,Robin Notreal,robin.notreal135@example.com,"6653 Sample Avenue, Exampleton, FL 94727",direct,,2026-07-29,2026-08-01,Cloud,Queen,1049,no,0
+ORD-1190,HH-2190,Parker Trialson,parker.trialson109@example.com,"6229 Sample Avenue, Demo City, TX 95466",direct,,2026-07-31,2026-08-02,Lux,King,1849,yes,0
+ORD-1191,HH-2191,Kai Pretend,kai.pretend6@example.com,"6867 Demo Road, Demo City, TX 92084",direct,,2026-08-05,2026-08-10,Cloud,Queen,1049,no,0
+ORD-1192,HH-2192,Skyler Mockwell,skyler.mockwell93@example.com,"2618 Test Lane, Testburg, NY 97052",direct,,2026-08-13,2026-08-17,Cloud,Full,849,yes,0
+ORD-1193,HH-2193,Quinn Mockwell,quinn.mockwell168@example.com,"1219 Example Street, Sampleville, CA 92792",direct,,2026-08-16,2026-08-19,Lux,Queen,1549,no,0
+ORD-1194,HH-2194,Parker Stubbs,parker.stubbs159@example.com,"2076 Example Street, Mockford, WA 96858",direct,,2026-08-25,2026-08-29,Lux,Queen,1549,no,0
+ORD-1195,HH-2195,Blake Fixture,blake.fixture38@example.com,"4825 Placeholder Way, Exampleton, FL 99030",direct,,2026-08-27,2026-08-29,Legacy,Queen,6899,yes,0
+ORD-1196,HH-2196,Rowan Synthia,rowan.synthia182@example.com,"5247 Test Lane, Mockford, WA 93236",direct,,2026-08-28,2026-09-01,Monarch,Twin XL,1949,no,0
+ORD-1197,HH-2197,Rowan Exampleton,rowan.exampleton103@example.com,"3976 Demo Road, Exampleton, FL 97051",direct,,2026-09-06,2026-09-08,Monarch,Twin XL,1949,no,0
+ORD-1198,HH-2198,Skyler Testerson,skyler.testerson170@example.com,"4028 Test Lane, Mockford, WA 95471",direct,,2026-09-11,2026-09-14,Monarch,Twin XL,1949,yes,0
+ORD-1199,HH-2199,Sage Stubbs,sage.stubbs167@example.com,"8759 Test Lane, Exampleton, FL 94696",direct,,2026-09-23,2026-09-28,Monarch,King,3849,no,0
+ORD-1200,HH-2200,Taylor Exampleton,taylor.exampleton12@example.com,"5557 Placeholder Way, Exampleton, FL 92852",direct,,2026-10-08,2026-10-14,Monarch,King,3849,no,0

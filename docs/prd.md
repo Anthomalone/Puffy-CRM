@@ -67,7 +67,7 @@ Web screen reachable by a shared link, password-protected, with a small API spen
 
 ## Data
 
-Synthetic only: about 200 orders, 40 return requests, 40 receipts (some bad). Product names and prices come from the public catalogue. The audit log is SQLite. Never stored or logged: real customer names, addresses, emails or payment details.
+Synthetic only: about 200 orders, 40 return requests, 25 receipts (some bad; 15 requests have none on purpose). Product names and prices come from the public catalogue. The audit log is SQLite. Never stored or logged: real customer names, addresses, emails or payment details.
 
 ## Open questions
 
