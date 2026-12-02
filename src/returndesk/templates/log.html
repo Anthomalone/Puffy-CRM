@@ -39,6 +39,7 @@
         <details>
           <summary>Details</summary>
           <div class="detail">
+            <p class="small"><b>Versions:</b> reader {{ d.reader_model or 'n/a' }} ({{ d.reader_prompt_version or 'n/a' }}) · writer {{ d.writer_model or 'n/a' }} ({{ d.writer_prompt_version or 'n/a' }}) · policy {{ d.policy_version or 'n/a' }}</p>
             {% if d.reason %}<p><b>Reason:</b> {{ d.reason }}</p>{% endif %}
             {% if d.existing_action %}<p>Already {{ d.existing_action }} by {{ d.existing_approver or 'someone' }}{% if d.existing_at %} at {{ d.existing_at }}{% endif %}. Nothing changed.</p>{% endif %}
             {% if d.warnings %}<p><b>Edit warnings:</b> {{ d.warnings | join(', ') }}</p>{% endif %}
