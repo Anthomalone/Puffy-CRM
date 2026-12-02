@@ -83,9 +83,24 @@ def model_name() -> str:
     return os.environ.get("MODEL_WRITER") or DEFAULT_MODEL
 
 
+REVIEW = "Say that a member of the support team will review the request and reply."
+MUST_INCLUDE = {  # code-chosen points each reply must cover, per next step
+    "ready": ["Thank the customer for the receipt and say it matches the order.", REVIEW],
+    "not_yet": ["Give the earliest date and the minimum nights from the brief.",
+                "Invite the customer to write again from that date."],
+    "need_items": ["Ask for exactly the missing items listed, and nothing else.",
+                   "Say the support team will look at it once they reply."],
+    "retailer": ["Give the retailer policy line and tell the customer to contact the retailer they bought from.",
+                 REVIEW],
+    "holding_with_items": [REVIEW, "Also ask for exactly the missing items listed, and nothing else."],
+    "holding": [REVIEW, "Do not explain why and do not give any decision."],
+}
+
+
 def _brief_text(brief: Brief) -> dict:
     data = {"first_name": brief.first_name, "order_id": brief.order_id, "product": brief.product,
             "next_step": brief.next_step, "missing_items": brief.missing, "policy_lines": brief.policy_lines}
+    data["must_include"] = MUST_INCLUDE[brief.next_step]
     if brief.earliest_date:
         from .draft_checks import format_date
         data["earliest_date"] = format_date(brief.earliest_date)

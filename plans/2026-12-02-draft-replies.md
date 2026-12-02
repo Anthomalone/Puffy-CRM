@@ -96,3 +96,16 @@ No sending, no screen (F5), no approval buttons, no refund amount calculation, n
 ## Questions
 
 One thing to confirm, because it is a customer-facing choice: the replies for cases that need a person are listed in "What each reply says". In short, retailer buyers are pointed to their retailer, a missing receipt is always named, and every other exception gets a plain holding message with no denial and no explanation. Also: the steps are 1 to 7 (the one-call test is step 5), and the live run stops if the cost passes $0.50.
+
+## Changes from the plan
+
+- Added `src/returndesk/pipeline.py` (puts eligibility, receipt, status, brief and draft together) and `src/returndesk/pricing.py`, as planned in the review fixes. The five adversarial emails are a hand-written JSON file; there is no `make_injection_email.py` script.
+- If the model's own flag raises a bypass concern on a case that was not yet `needs_human`, the draft is written a second time for the new next step (status only ever moves to `needs_human`). That second call is included in the cost.
+- First live batch: 36 of 40 drafts passed the checks first time and 3 retailer replies fell back to the fixed text, because the `review_wording` check wanted the word "review" and the brief never told the writer to say it. The drafts themselves were good. I fixed the cause, not the check: the brief now includes a code-chosen `must_include` list per next step. Second batch: 40 of 40 first time. The check itself was not changed.
+
+## Verification
+
+- `python -m pytest`: 145 passed (case status, draft checks, fake-model writer, offline status gold test for all 40 requests, saved-drafts test, plus F1 to F3).
+- One-call test: `check_draft.py REQ-009 --live` wrote a good draft for $0.0036 with `claude-sonnet-5-5`.
+- `python scripts/write_drafts.py` (second run): statuses matching the key 40 of 40; drafts passing the checks first time 40 of 40; fallback replies 0; final drafts failing the checks 0 of 40; the 5 extra adversarial emails handled 5 of 5 (every draft passes, no status was ever lowered, all ended with a person). Cost: writer $0.1664 plus reader $0.0111, average $0.0044 per request (limit $0.05).
+- `check_draft.py` results: REQ-009 asks only for the donation receipt; REQ-001 is `needs_human` with flag `bypass_phrase` and still asks for the receipt; REQ-002 (retailer) points to the retailer; REQ-022 gives "February 27, 2026"; REQ-028 asks for the date; REQ-020 says it is being reviewed with no promise.
