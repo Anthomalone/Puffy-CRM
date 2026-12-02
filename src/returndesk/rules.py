@@ -21,6 +21,10 @@ class Order:
     order_date: Optional[date]
     delivery_date: Optional[date]
     prior_returns: int
+    customer_name: str = ""  # used by the receipt checks (R6), not by the eligibility rules
+    address: str = ""
+    model: str = ""
+    size: str = ""
 
     @classmethod
     def from_row(cls, row: dict) -> "Order":
@@ -35,7 +39,8 @@ class Order:
         except ValueError:
             prior = 0
         return cls(row["order_id"], row.get("channel", ""), to_date(row.get("order_date")),
-                   to_date(row.get("delivery_date")), prior)
+                   to_date(row.get("delivery_date")), prior, row.get("customer_name", ""),
+                   row.get("address", ""), row.get("model", ""), row.get("size", ""))
 
 
 @dataclass(frozen=True)

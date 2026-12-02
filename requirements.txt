@@ -1,2 +1,5 @@
 Pillow
 pytest
+anthropic
+pydantic
+python-dotenv
