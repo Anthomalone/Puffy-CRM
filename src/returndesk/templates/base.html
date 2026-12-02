@@ -8,9 +8,10 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="{{ url_for('queue') }}">Puffy Return Desk</a>
-    <span class="note">Demo · made-up data · nothing is sent or paid</span>
+    <a class="brand" href="{{ url_for('queue') }}">Puffy<span>Return Desk</span></a>
+    <nav><a href="{{ url_for('queue') }}">Requests</a>{% block lognav %}{% endblock %}</nav>
   </header>
+  <div class="subbar">Interview demo · <b>made-up data</b> · nothing is sent or paid</div>
   <main>
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for cat, msg in messages %}<p class="flash {{ cat }}" role="status">{{ msg }}</p>{% endfor %}
