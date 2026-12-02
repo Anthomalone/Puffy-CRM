@@ -28,8 +28,10 @@ def assess(request: dict, order: Optional[Order], saved: Optional[dict], data_di
     eligibility = check_eligibility(order, rdate)
     if order is None:
         return eligibility, ProofResult("needs_human", reasons=["R8_unknown_order"])
-    if not request.get("receipt_file") or saved is None:
+    if not request.get("receipt_file"):
         return eligibility, check_proof(order, rdate, None, receipt_attached=False)
+    if saved is None:  # a receipt is attached but has not been read: a person looks at it
+        return eligibility, check_proof(order, rdate, None, reader_failed=True)
     extraction = ReceiptExtraction.model_validate(saved["extraction"]) if saved["extraction"] else None
     sharp = is_sharp(data_dir / saved["receipt_file"])
     return eligibility, check_proof(order, rdate, extraction, reader_failed=saved["failed"], image_sharp=sharp)

@@ -1,0 +1,169 @@
+"""Everything the screen shows for one case, built from the saved data and the rules. No model call.
+
+The status is always recomputed here by code. A saved draft is only used if it was written for the same
+next step; otherwise the case shows "no draft available" and cannot be approved.
+"""
+import hashlib
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Optional
+
+from . import policy
+from .case import READY, decide_case
+from .data import DATA_DIR, load_orders, load_requests
+from .draft_checks import Brief
+from .pipeline import assess, load_saved_extractions, make_brief
+from .rules import Order
+
+REQUEST_ID = re.compile(r"^REQ-\d{3}$")
+STATUS_LABEL = {"ready_for_approval": "Ready for approval", "not_yet_eligible": "Not yet eligible",
+                "needs_info": "Needs information", "needs_human": "Needs a person"}
+FIELDS = [("Organisation", "organisation"), ("Date", "receipt_date"), ("Donor", "donor_name"),
+          ("Address", "address"), ("Brand", "item_brand"), ("Model", "item_model"), ("Size", "item_size"),
+          ("Letterhead", "letterhead_present"), ("Signature", "signature_present"), ("Legible", "legible")]
+DATA_FILES = ["orders.csv", "requests.csv", "extractions.json", "drafts.json"]
+
+
+@dataclass
+class Context:
+    """The saved data the screen reads. Plain dicts, so tests can remove pieces."""
+    data_dir: Path
+    orders: dict
+    requests: dict
+    extractions: dict
+    drafts: dict
+    fingerprint: str
+    order_rows: dict = field(default_factory=dict)  # raw CSV rows (amount, financed)
+
+
+def load_context(data_dir: Path = DATA_DIR) -> Context:
+    drafts_path = data_dir / "drafts.json"
+    digest = hashlib.sha256()
+    for name in DATA_FILES:
+        p = data_dir / name
+        digest.update(p.read_bytes() if p.exists() else b"")
+    import csv
+    with open(data_dir / "orders.csv", newline="") as f:
+        order_rows = {r["order_id"]: r for r in csv.DictReader(f)}
+    return Context(data_dir, load_orders(data_dir), {r["request_id"]: r for r in load_requests(data_dir)},
+                   load_saved_extractions(data_dir),
+                   json.loads(drafts_path.read_text()) if drafts_path.exists() else {},
+                   digest.hexdigest()[:12], order_rows)
+
+
+@dataclass
+class CaseView:
+    request_id: str
+    request: dict
+    order: Optional[Order]
+    status: str
+    status_label: str
+    next_step: str
+    reasons: list
+    missing: list
+    earliest_date: Optional[str]
+    review_flags: list
+    rule_results: list  # (rule, passed, detail)
+    receipt: Optional[dict]  # fields, checks, match score; None when no receipt reading
+    has_receipt_file: bool
+    draft: Optional[dict]  # subject, body, source, model; None when not available
+    brief: Optional[Brief]
+    refund: Optional[dict]  # order_id, amount_usd, financed; only for ready cases
+    order_facts: list = field(default_factory=list)
+    first_name: str = ""
+    product: str = ""
+
+
+def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
+    if not REQUEST_ID.match(request_id or "") or request_id not in ctx.requests:
+        return None
+    request = ctx.requests[request_id]
+    order = ctx.orders.get(request["order_id"])
+    saved_read = ctx.extractions.get(request_id)
+    eligibility, proof = assess(request, order, saved_read, ctx.data_dir)
+    saved_draft = ctx.drafts.get(request_id)
+    model_flag = bool(saved_draft and "bypass_flag" in saved_draft.get("review_flags", []))
+    decision = decide_case(eligibility, proof, request.get("body", ""), model_flag=model_flag)
+
+    rule_results = [(r.rule, r.passed, r.detail) for r in eligibility.rules]
+    receipt = None
+    if saved_read and saved_read.get("extraction"):
+        ex = saved_read["extraction"]
+        receipt = {"fields": [(label, ex[name]["value"], ex[name]["confidence"]) for label, name in FIELDS],
+                   "checks": [(c.name, c.passed, c.detail) for c in proof.checks],
+                   "match_score": proof.match_score, "model": saved_read.get("model", "")}
+    proof_line = {"proof_ok": "Receipt matches the order", "needs_info": "Receipt is missing something",
+                  "needs_human": "Receipt needs a person"}[proof.status]
+    rule_results.append(("R5-R7", proof.status == "proof_ok",
+                         proof_line + (": " + ", ".join(proof.missing + proof.reasons) if proof.reasons else "")))
+
+    draft = brief = None
+    if order is not None:
+        brief = make_brief(order, decision)
+        if saved_draft and saved_draft.get("next_step") == decision.next_step and saved_draft.get("body"):
+            draft = {k: saved_draft.get(k) for k in ("subject", "body", "source", "model")}
+    refund = None
+    if decision.status == READY and order is not None:
+        refund = {"order_id": order.order_id, "amount_usd": _amount(order, ctx, request), "financed": _financed(ctx, request)}
+
+    facts = []
+    if order is not None:
+        regime = policy.regime_for(order.order_date) if order.order_date else None
+        facts = [("Order", order.order_id), ("Product", f"{order.model} {order.size}"),
+                 ("Ordered", order.order_date.isoformat() if order.order_date else "not available"),
+                 ("Delivered", order.delivery_date.isoformat() if order.delivery_date else "not available"),
+                 ("Bought", "puffy.com (direct)" if order.channel == "direct" else "through a retailer"),
+                 ("Trial", "365 nights (from 30)" if regime == "new" else "101 nights (from 14)" if regime else "unknown"),
+                 ("Earlier returns", str(order.prior_returns)), ("Financed", _financed(ctx, request)),
+                 ("Request date", request.get("request_date", ""))]
+    return CaseView(
+        request_id=request_id, request=request, order=order, status=decision.status,
+        status_label=STATUS_LABEL[decision.status], next_step=decision.next_step, reasons=decision.reasons,
+        missing=decision.missing, earliest_date=decision.earliest_date.isoformat() if decision.earliest_date else None,
+        review_flags=sorted(set(decision.review_flags + (saved_draft or {}).get("review_flags", []))),
+        rule_results=rule_results, receipt=receipt, has_receipt_file=bool(request.get("receipt_file")),
+        draft=draft, brief=brief, refund=refund, order_facts=facts,
+        first_name=(order.customer_name.split()[0] if order and order.customer_name else "unknown"),
+        product=f"{order.model} {order.size}" if order else "unknown order")
+
+
+def _amount(order, ctx, request) -> int:
+    try:
+        return int(ctx.order_rows.get(request["order_id"], {}).get("amount_usd") or 0)
+    except ValueError:
+        return 0
+
+
+def _financed(ctx, request) -> str:
+    return ctx.order_rows.get(request["order_id"], {}).get("financed") or "unknown"
+
+
+def snapshot(view: CaseView, ctx: Context, *, final_subject=None, final_body=None, edited=False,
+             edit_warnings=None) -> dict:
+    """What the approver saw, saved with the decision so the audit log can show it later."""
+    return {
+        "status": view.status, "next_step": view.next_step, "reasons": view.reasons,
+        "missing": view.missing, "earliest_date": view.earliest_date, "review_flags": view.review_flags,
+        "rule_results": view.rule_results,
+        "receipt_checks": view.receipt["checks"] if view.receipt else None,
+        "match_score": view.receipt["match_score"] if view.receipt else None,
+        "reader_model": view.receipt["model"] if view.receipt else None,
+        "original_subject": view.draft["subject"] if view.draft else None,
+        "original_body": view.draft["body"] if view.draft else None,
+        "writer_model": view.draft["model"] if view.draft else None,
+        "draft_source": view.draft["source"] if view.draft else None,
+        "final_subject": final_subject, "final_body": final_body, "edited": edited,
+        "edit_warnings": edit_warnings or [], "refund": view.refund,
+        "data_fingerprint": ctx.fingerprint, "policy_source": policy.SOURCE,
+    }
+
+
+def queue_rows(ctx: Context) -> list:
+    rows = []
+    for rid in sorted(ctx.requests):
+        v = case_view(ctx, rid)
+        rows.append({"request_id": rid, "first_name": v.first_name, "product": v.product,
+                     "status": v.status, "status_label": v.status_label, "flags": v.review_flags})
+    return rows
