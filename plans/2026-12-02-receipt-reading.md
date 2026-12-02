@@ -89,3 +89,21 @@ A fresh reviewer found 6 points. All were fixed in this plan:
 - `check_receipt.py` was unclear: it now takes a request id, uses saved extractions by default, and has `--live`; the other-brand example is REQ-008.
 - Blurry detection relied only on the model: added a code-side sharpness check, and the reader instructions are fixed before the first run with later changes recorded.
 - Injection was only tested with a fake model: added one injection receipt to the live run, a price constant, and a model-id check before the live run.
+
+## Changes from the plan
+
+- The reader uses the API's JSON-schema output (`output_config.format`) instead of a forced tool call, because forced tool choice is being removed on newer models. The schema is written by hand and checked again with pydantic.
+- `Order` (from F2) gained four optional fields (name, address, model, size) so receipts can be matched; the F2 tests still pass unchanged.
+- Added `src/returndesk/expectations.py`, the receipt-stage answers per scenario, used by the live script and the offline gold test.
+- The sharpness threshold is 800 (sample receipts score 1678 to 2827, the blurry ones 291).
+- Reason codes for missing items are `R5_missing_date`, `R5_missing_model`, `R5_missing_letterhead` and so on.
+- The reader instructions were not changed after the live run.
+- The first package install stalled on the network; I stopped it and re-ran it.
+
+## Verification
+
+- `python -m pytest`: 76 passed (schema, fake-model reader, R5/R6/R7 and overlap tests, offline gold test, plus the F1 and F2 tests).
+- Live run, `python scripts/read_receipts.py` (model `claude-haiku-5-5`): 26 of 26 outcomes match the key, including the injection receipt, which still ended in `needs_human` with `R6_other_brand`.
+- Field accuracy on the clean receipts: 112 of 112 (100%).
+- Cost: $0.0115 in total for 26 receipts, about $0.0004 each (price per token from the model table: $0.10 in, $0.50 out per million).
+- `check_receipt.py` results: REQ-020 receipt OK (100% match); REQ-008 needs a person (`R6_other_brand`); REQ-028 needs information, missing "date"; REQ-005 needs a person (`R7_low_confidence`); REQ-001 (no receipt) needs information, missing "donation receipt".

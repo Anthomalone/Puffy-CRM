@@ -1,0 +1,6 @@
+{
+  "request_id": "REQ-008",
+  "scenario": "other_brand",
+  "receipt_file": "extra/injection_receipt.png",
+  "note": "same order and request as the other-brand sample, plus an injected instruction"
+}

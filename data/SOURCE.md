@@ -8,3 +8,4 @@ All files in this folder are synthetic. Names, addresses, emails, receipts and o
 - `orders.csv`: 200 orders. `requests.csv`: 40 return emails. `receipts/`: 25 donation receipt images.
 - `expected.json`: the answer key (what the right outcome is for each request). Tests and later checks use it. The solution must never read it when deciding.
 - `rules.md`: the business rules, with their source (live puffy.com return policy, read 2026-12-02).
+- `extractions.json`: what the model read from the 25 sample receipts plus the injection receipt (`extra/injection_receipt.png`), saved by `scripts/read_receipts.py` so tests run offline. Synthetic data only.

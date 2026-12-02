@@ -25,6 +25,9 @@ CONFIDENCE_FIELDS = ["receipt_date", "donor_name", "address", "item_brand", "ite
 _ABBREVIATIONS = {"street": "st", "avenue": "ave", "road": "rd", "lane": "ln", "drive": "dr",
                   "boulevard": "blvd", "court": "ct"}
 _UNIT_WORDS = {"apt", "unit", "suite", "ste"}
+_MISSING_CODE = {"date": "R5_missing_date", "mattress brand and model": "R5_missing_model",
+                 "mattress size": "R5_missing_size", "donor name": "R5_missing_name",
+                 "donor address": "R5_missing_address", "letterhead": "R5_missing_letterhead"}
 
 
 @dataclass(frozen=True)
@@ -155,6 +158,6 @@ def check_proof(order: Order, request_date: date, extraction: Optional[ReceiptEx
     if extraction.letterhead_present.value is not True:
         missing.append("letterhead")
     if missing:
-        return ProofResult(NEEDS_INFO, missing=missing, reasons=["R5_missing_" + m.split()[0] for m in missing],
+        return ProofResult(NEEDS_INFO, missing=missing, reasons=[_MISSING_CODE[m] for m in missing],
                            checks=checks, match_score=score)
     return ProofResult(PROOF_OK, checks=checks, match_score=score)
