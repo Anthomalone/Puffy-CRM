@@ -12,7 +12,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 
-from .draft_checks import Brief, check_draft, fallback_draft
+from .draft_checks import Brief, check_draft, fallback_draft, subject_for
 from .pricing import cost_usd
 from .receipt_reader import make_client
 from .versions import prompt_version as _version
@@ -148,7 +148,7 @@ def write_draft(brief: Brief, email_text: str, client=None, request_id: str = ""
         skip_flag = skip_flag or out.customer_asks_to_skip_rules
         failed = check_draft(out.body, brief)
         if not failed:
-            return DraftResult(out.subject, out.body, skip_flag, "model", attempt, [], [], tokens_in,
+            return DraftResult(subject_for(brief), out.body, skip_flag, "model", attempt, [], [], tokens_in,
                                tokens_out, cost_usd(model, tokens_in, tokens_out), model)
         log.warning("draft checks failed request=%s attempt=%d checks=%s", request_id, attempt, failed)
         previous = out.body

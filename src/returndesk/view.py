@@ -13,7 +13,7 @@ from typing import Optional
 from . import policy
 from .case import READY, decide_case
 from .data import DATA_DIR, load_orders, load_requests
-from .draft_checks import Brief
+from .draft_checks import Brief, subject_for
 from .pipeline import assess, load_saved_extractions, make_brief
 from .rules import Order
 from .versions import policy_version
@@ -107,6 +107,7 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
         brief = make_brief(order, decision)
         if saved_draft and saved_draft.get("next_step") == decision.next_step and saved_draft.get("body"):
             draft = {k: saved_draft.get(k) for k in ("subject", "body", "source", "model")}
+            draft["subject"] = subject_for(brief)  # the saved model subject is never shown or approved
             draft["prompt_version"] = saved_draft.get("prompt_version") or "not recorded"
     refund = None
     if decision.status == READY and order is not None:

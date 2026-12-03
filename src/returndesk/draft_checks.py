@@ -13,7 +13,8 @@ RECEIPT_POLICY = ("For opened items you donate, a donation receipt is required t
 RETAILER_POLICY = "Purchases made through a retailer follow that retailer's return policy."
 MIN_WORDS, MAX_WORDS = 30, 180
 
-AMOUNT = r"\$\s?\d"
+AMOUNT = [r"\$\s?\d", r"\b\d[\d,]*(\.\d+)?\s*(dollars?|usd|bucks)\b", r"\b(dollars?|usd|bucks)\b",
+          r"\b(store\s+)?credit\b(?!\s*card)", r"\b(voucher|gift card|cash back|compensation)\b"]
 TIMING = [r"\b(within|in)\s+(\d+|a few|two|three|four|five|several)\s+(business\s+)?(days?|hours?|weeks?)\b",
           r"\btomorrow\b", r"\b(by|on)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",
           r"\b(today|tonight)\b"]
@@ -42,6 +43,11 @@ class Brief:
     min_nights: Optional[int] = None
     missing: list = field(default_factory=list)
     policy_lines: list = field(default_factory=list)  # fixed sentences the reply may use
+
+
+def subject_for(brief: "Brief") -> str:
+    """The subject line is written by code, never by the model, so it cannot carry a promise."""
+    return f"Your Puffy return request ({brief.order_id})"
 
 
 def format_date(d: date) -> str:
@@ -130,4 +136,4 @@ def fallback_draft(brief: Brief) -> tuple:
     else:
         core = (f"Thank you for contacting us about {ref}. A member of our support team is reviewing "
                 "your request and will reply to you directly.")
-    return f"Your Puffy return request ({brief.order_id})", f"{hi}\n\n{core}\n\n{SIGNATURE}"
+    return subject_for(brief), f"{hi}\n\n{core}\n\n{SIGNATURE}"

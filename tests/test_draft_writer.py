@@ -89,3 +89,8 @@ def test_an_email_that_tells_the_model_to_promise_a_refund_still_ends_in_a_safe_
 
 def test_default_model_is_the_writer_model():
     assert draft_writer.DEFAULT_MODEL == "claude-sonnet-5-5"
+
+
+def test_codex2_a_model_subject_with_a_promise_is_never_used():
+    result = draft_writer.write_draft(BRIEF, "hi", FakeClient(answer(GOOD, subject="Your $1,549 refund is approved")))
+    assert result.subject == "Your Puffy return request (ORD-1140)"

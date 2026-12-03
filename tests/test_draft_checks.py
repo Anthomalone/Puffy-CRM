@@ -121,3 +121,18 @@ def test_every_fallback_reply_passes_its_own_checks(step, kw):
 
 def test_format_date():
     assert format_date(date(2026, 2, 7)) == "February 7, 2026"
+
+
+@pytest.mark.parametrize("phrase", ["Expect a credit of one hundred dollars.", "You will get 100 dollars back.",
+                                    "A store credit is on its way.", "Here is a voucher for you."])
+def test_codex2_promises_without_a_dollar_sign_are_rejected(phrase):
+    assert "amount" in check_draft(READY.replace("be in touch", f"be in touch. {phrase} Please", 1), brief("ready"))
+
+
+def test_codex2_credit_card_is_not_mistaken_for_store_credit():
+    assert "amount" not in check_draft(READY.replace("matches your order", "matches your order and credit card"), brief("ready"))
+
+
+def test_codex2_the_subject_is_written_by_code():
+    subject, _ = fallback_draft(brief("ready"))
+    assert subject == "Your Puffy return request (ORD-1140)"
