@@ -161,3 +161,14 @@ def test_overlap_no_receipt_beats_a_failed_reader():
 def test_overlap_wrong_name_and_missing_letterhead_gives_R6():
     result = check(donor_name="Pat Stranger", letterhead_present=False)
     assert result.status == NEEDS_HUMAN and result.reasons == ["R6_name_mismatch"]
+
+
+def test_codex2_8_a_blank_reading_counts_as_missing():
+    result = check(item_model="   ", item_brand="  ")
+    assert result.status == NEEDS_INFO and "mattress brand and model" in result.missing
+
+
+def test_codex2_8_a_blank_order_field_never_matches_a_blank_reading():
+    order = Order("O", "direct", date(2026, 4, 1), date(2026, 4, 5), 0, "Kai Sample", ORDER.address, "", "")
+    result = check_proof(order, REQUEST, extraction())
+    assert result.status == NEEDS_HUMAN and "R6_model_mismatch" in result.reasons

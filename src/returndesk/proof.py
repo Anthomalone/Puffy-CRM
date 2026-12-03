@@ -75,7 +75,18 @@ def addresses_match(a: str, b: str) -> bool:
 
 
 def _same(a: str, b: str) -> bool:
-    return " ".join(a.lower().split()) == " ".join(b.lower().split())
+    """Equal after case and spacing; a blank value never matches, not even another blank."""
+    a, b = " ".join((a or "").lower().split()), " ".join((b or "").lower().split())
+    return bool(a) and bool(b) and a == b
+
+
+def _text(field):
+    """A blank or whitespace-only reading counts as not on the receipt."""
+    value = field.value
+    if isinstance(value, str):
+        value = value.strip()
+        return value or None
+    return value
 
 
 def check_proof(order: Order, request_date: date, extraction: Optional[ReceiptExtraction], *,
@@ -101,9 +112,8 @@ def check_proof(order: Order, request_date: date, extraction: Optional[ReceiptEx
         if not ok and reason:
             reasons.append(reason)
 
-    brand, model, size = (extraction.item_brand.value, extraction.item_model.value,
-                          extraction.item_size.value)
-    name, address, rdate = extraction.donor_name.value, extraction.address.value, extraction.receipt_date.value
+    brand, model, size = _text(extraction.item_brand), _text(extraction.item_model), _text(extraction.item_size)
+    name, address, rdate = _text(extraction.donor_name), _text(extraction.address), _text(extraction.receipt_date)
 
     # R6: the receipt must match the order
     if brand is None:
