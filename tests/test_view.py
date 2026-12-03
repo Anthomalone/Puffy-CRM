@@ -145,3 +145,19 @@ def test_codex9_an_unexpected_error_shows_as_one_flagged_row(ctx, monkeypatch):
     monkeypatch.setattr(view, "case_view", lambda c, rid: (_ for _ in ()).throw(RuntimeError()) if rid == "REQ-020" else real(c, rid))
     rows = view.queue_rows(ctx)
     assert len(rows) == 40 and next(r for r in rows if r["request_id"] == "REQ-020")["flags"] == ["case_error"]
+
+
+@pytest.mark.parametrize("path", ["../.env.local", "/etc/passwd", "receipts/../../.env.local", "orders.csv",
+                                  "receipts/REQ-020.txt", "", None])
+def test_codex2_6_attachments_outside_the_receipt_folders_are_never_read(ctx, path):
+    from returndesk.image_check import resolve_attachment
+    assert resolve_attachment(ctx.data_dir, path) is None
+    ctx.requests["REQ-020"]["receipt_file"] = path or ""
+    v = case_view(ctx, "REQ-020")
+    assert v.status != "ready_for_approval" and v.refund is None
+
+
+def test_codex2_6_a_real_receipt_resolves(ctx):
+    from returndesk.image_check import resolve_attachment
+    assert resolve_attachment(ctx.data_dir, "receipts/REQ-020.png").name == "REQ-020.png"
+    assert resolve_attachment(ctx.data_dir, "extra/injection_receipt.png") is not None

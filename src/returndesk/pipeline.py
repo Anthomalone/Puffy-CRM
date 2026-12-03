@@ -11,7 +11,7 @@ from .case import NEEDS_HUMAN, CaseDecision, decide_case
 from .data import DATA_DIR, request_date
 from .draft_checks import Brief, policy_lines_for
 from .draft_writer import DraftResult, write_draft
-from .image_check import file_sha256, is_sharp
+from .image_check import file_sha256, is_sharp, resolve_attachment
 from .proof import ProofResult, check_proof
 from .rules import Eligibility, Order, check_eligibility
 from .schemas import ReceiptExtraction
@@ -39,9 +39,13 @@ def assess(request: dict, order: Optional[Order], saved: Optional[dict], data_di
         return eligibility, check_proof(order, rdate, None, receipt_attached=False)
     if saved is None:  # a receipt is attached but has not been read: a person looks at it
         return eligibility, check_proof(order, rdate, None, reader_failed=True)
-    attached = data_dir / request["receipt_file"]
-    if (saved.get("receipt_file") != request["receipt_file"] or not attached.is_file()
-            or saved.get("image_sha256") != file_sha256(attached)):
+    attached = resolve_attachment(data_dir, request["receipt_file"])
+    try:
+        same_image = (attached is not None and saved.get("receipt_file") == request["receipt_file"]
+                      and saved.get("image_sha256") == file_sha256(attached))
+    except OSError:
+        same_image = False
+    if not same_image:
         # the reading is not of this exact image (swapped, changed or unrecorded): a person looks at it
         return eligibility, check_proof(order, rdate, None, reader_failed=True)
     try:

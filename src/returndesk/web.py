@@ -14,6 +14,7 @@ from flask import Flask, abort, flash, redirect, render_template, request, send_
 from . import policy, store
 from .data import DATA_DIR
 from .draft_checks import check_draft
+from .image_check import ATTACHMENT_TYPES, resolve_attachment
 from .view import REQUEST_ID, STATUS_LABEL, case_view, load_context, queue_rows, snapshot
 
 log = logging.getLogger("returndesk.web")
@@ -101,13 +102,12 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
 
     @app.get("/receipt/<rid>")
     def receipt(rid):
-        if not REQUEST_ID.match(rid) or rid not in ctx.requests or not ctx.requests[rid].get("receipt_file"):
+        if not REQUEST_ID.match(rid) or rid not in ctx.requests:
             abort(404)
-        folder = (ctx.data_dir / "receipts").resolve()
-        path = (ctx.data_dir / ctx.requests[rid]["receipt_file"]).resolve()
-        if path.parent != folder or not path.is_file():
+        path = resolve_attachment(ctx.data_dir, ctx.requests[rid].get("receipt_file"))
+        if path is None:
             abort(404)
-        return send_file(path, mimetype="image/png")
+        return send_file(path, mimetype=ATTACHMENT_TYPES[path.suffix.lower()])
 
     def save(rid, v, action, *, final_subject=None, final_body=None, edited=False, warnings=None, reason=None):
         approver = request.form.get("approver", "")

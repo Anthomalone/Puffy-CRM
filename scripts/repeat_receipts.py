@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from returndesk import receipt_reader  # noqa: E402
 from returndesk.data import load_orders, load_requests, request_date  # noqa: E402
 from returndesk.expectations import expected_proof  # noqa: E402
-from returndesk.image_check import is_sharp  # noqa: E402
+from returndesk.image_check import is_sharp, resolve_attachment  # noqa: E402
 from returndesk.proof import check_proof  # noqa: E402
 
 COST_CAP = 0.50
@@ -32,7 +32,9 @@ def main(repeat, only):
           f"{len(cases)} receipts x {repeat}")
     wrong, total, lowest = 0, 0.0, defaultdict(lambda: 1.0)
     for e in cases:
-        rid, path = e["request_id"], ROOT / "data" / e["receipt_file"]
+        rid, path = e["request_id"], resolve_attachment(ROOT / "data", e["receipt_file"])
+        if path is None:
+            sys.exit(f"{rid}: the attachment is not a readable receipt image in the receipt folders.")
         order, req = orders[requests[rid]["order_id"]], requests[rid]
         want = expected_proof(e["scenario"])
         outcomes = []

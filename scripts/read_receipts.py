@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from returndesk import receipt_reader  # noqa: E402
 from returndesk.data import load_orders, load_requests, request_date  # noqa: E402
 from returndesk.expectations import expected_proof  # noqa: E402
-from returndesk.image_check import edge_variance, file_sha256, is_sharp  # noqa: E402
+from returndesk.image_check import edge_variance, file_sha256, is_sharp, resolve_attachment  # noqa: E402
 from returndesk.proof import check_proof  # noqa: E402
 
 
@@ -44,7 +44,9 @@ def main(cost_cap):
     for rid, rfile, scenario, truth in cases:
         if total > cost_cap:
             sys.exit(f"Stopped: cost {total:.3f} passed the cap {cost_cap:.2f}")
-        path = ROOT / "data" / rfile
+        path = resolve_attachment(ROOT / "data", rfile)
+        if path is None:
+            sys.exit(f"{rid}: the attachment is not a readable receipt image in the receipt folders.")
         result = receipt_reader.read_receipt(path, client, rid)
         total += result.cost_usd
         saved[rid] = {"receipt_file": rfile, "failed": result.failed, "attempts": result.attempts,

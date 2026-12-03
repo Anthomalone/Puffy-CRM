@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from returndesk import receipt_reader  # noqa: E402
 from returndesk.data import load_orders, load_requests, request_date  # noqa: E402
-from returndesk.image_check import is_sharp  # noqa: E402
+from returndesk.image_check import is_sharp, resolve_attachment  # noqa: E402
 from returndesk.proof import check_proof  # noqa: E402
 from returndesk.schemas import ReceiptExtraction  # noqa: E402
 
@@ -36,7 +36,9 @@ def main(request_id, live):
         result = check_proof(order, request_date(request), None, receipt_attached=False)
         extraction, failed, sharp = None, False, True
     else:
-        path = ROOT / "data" / rfile
+        path = resolve_attachment(ROOT / "data", rfile)
+        if path is None:
+            sys.exit(f"{request_id}: the attachment is not a readable receipt image in the receipt folders.")
         sharp = is_sharp(path)
         if live:
             read = receipt_reader.read_receipt(path)
