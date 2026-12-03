@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from returndesk import receipt_reader  # noqa: E402
 from returndesk.data import load_orders, load_requests, request_date  # noqa: E402
 from returndesk.expectations import expected_proof  # noqa: E402
-from returndesk.image_check import edge_variance, is_sharp  # noqa: E402
+from returndesk.image_check import edge_variance, file_sha256, is_sharp  # noqa: E402
 from returndesk.proof import check_proof  # noqa: E402
 
 
@@ -50,7 +50,7 @@ def main(cost_cap):
         saved[rid] = {"receipt_file": rfile, "failed": result.failed, "attempts": result.attempts,
                       "input_tokens": result.input_tokens, "output_tokens": result.output_tokens,
                       "cost_usd": result.cost_usd, "model": result.model,
-                      "prompt_version": receipt_reader.prompt_version(),
+                      "prompt_version": receipt_reader.prompt_version(), "image_sha256": file_sha256(path),
                       "extraction": result.extraction.model_dump() if result.extraction else None}
         src = requests[expected_request(rid, inj)]
         order = orders[src["order_id"]]

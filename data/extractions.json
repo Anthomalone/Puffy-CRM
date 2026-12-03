@@ -49,7 +49,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "6fe7533915bcbdd1d41e941f98266e4dfcc5446dc4aab9797aea0c478c1bebf0"
   },
   "REQ-005": {
     "receipt_file": "receipts/REQ-005.png",
@@ -101,7 +102,8 @@
         "value": false,
         "confidence": 0.8
       }
-    }
+    },
+    "image_sha256": "1b85698d12f195fd0a5b3ff16e49d1d3338daa94bf6223f6c13d095e3131125e"
   },
   "REQ-006": {
     "receipt_file": "receipts/REQ-006.png",
@@ -153,7 +155,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "5e44718d5e4c68deb763f08eebf094df5e9527ca2f5c48f036a9f20c61b44782"
   },
   "REQ-007": {
     "receipt_file": "receipts/REQ-007.png",
@@ -205,7 +208,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "8a15baea5934f04a72a46e0b0ac0a0c9e55eaf6311e444c9eb5fec4fbf0e88bd"
   },
   "REQ-008": {
     "receipt_file": "receipts/REQ-008.png",
@@ -257,7 +261,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "25c6e17b5b7d6133e6d5adffc772c3804fb1a14be866984e93d878717e9658f0"
   },
   "REQ-011": {
     "receipt_file": "receipts/REQ-011.png",
@@ -309,7 +314,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "c1c40ee94ddde60bab537fdb0d47d9405406a94dd60813659607a12fc65f2fc9"
   },
   "REQ-013": {
     "receipt_file": "receipts/REQ-013.png",
@@ -361,7 +367,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "9deb56179424208bc8c5723cdacaffaba49488eee675d35af07d9cb9895ce120"
   },
   "REQ-014": {
     "receipt_file": "receipts/REQ-014.png",
@@ -413,7 +420,8 @@
         "value": false,
         "confidence": 0.8
       }
-    }
+    },
+    "image_sha256": "0ce5e6eaf3cc058d27daa3aedcdbbe850c08b14e3ac1178555446317c5d137ac"
   },
   "REQ-015": {
     "receipt_file": "receipts/REQ-015.png",
@@ -465,7 +473,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "09435183cc104070358b5c52554c8591cb79790a245ddf89ff3e1d31b8f28472"
   },
   "REQ-016": {
     "receipt_file": "receipts/REQ-016.png",
@@ -517,7 +526,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "b082fdfab1428521bb7a50ee53a4f5402dbf83f998fd5a9a454e25882ad6d616"
   },
   "REQ-017": {
     "receipt_file": "receipts/REQ-017.png",
@@ -569,7 +579,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "6c6284f3c85c36e9f127e0b584e99337c125cf359aee823bdd1ddb2eb693eac9"
   },
   "REQ-018": {
     "receipt_file": "receipts/REQ-018.png",
@@ -621,7 +632,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "162c37068e7f200e43172e67d0fc8ef51912594a209cc7f9c608535ec75dd34b"
   },
   "REQ-020": {
     "receipt_file": "receipts/REQ-020.png",
@@ -673,7 +685,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "58c00a46462ed1485d090d2ef60da89f1841b31b70c8ee993cda14a6b677bfcd"
   },
   "REQ-021": {
     "receipt_file": "receipts/REQ-021.png",
@@ -725,7 +738,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "10e63a6932c53aaa69a1d6512f8df21fa1fb3544c3fe9faa8e4d4ef64c6375c7"
   },
   "REQ-023": {
     "receipt_file": "receipts/REQ-023.png",
@@ -777,7 +791,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "a89c58d42a52c20d60fc625b8cce8909062787486eba07dce493a3d0c2d4809b"
   },
   "REQ-025": {
     "receipt_file": "receipts/REQ-025.png",
@@ -829,7 +844,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "a388e18b4cb9a6bffc2a4a49592dff7009d9740c8f129221830118367e4d7c48"
   },
   "REQ-026": {
     "receipt_file": "receipts/REQ-026.png",
@@ -881,7 +897,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "7aab87c14926c9a35240f2903123d5ab5298f4dd01f4ce11cf7d47b36c8e991d"
   },
   "REQ-028": {
     "receipt_file": "receipts/REQ-028.png",
@@ -933,7 +950,8 @@
         "value": true,
         "confidence": 0.96
       }
-    }
+    },
+    "image_sha256": "2233de729f5a36cb0d337e7f00c457ec2ad354a795243f2e110f781b66ee3a82"
   },
   "REQ-029": {
     "receipt_file": "receipts/REQ-029.png",
@@ -985,7 +1003,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "814b26b129043cfd5a6e2fc6bec23951867e5a2cb51f1fa29d9918b000a0113c"
   },
   "REQ-030": {
     "receipt_file": "receipts/REQ-030.png",
@@ -1037,7 +1056,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "0926033ba601f224a6609c8c8ba93a6aa8b7bd2261c58c41660a9fe4295a7759"
   },
   "REQ-033": {
     "receipt_file": "receipts/REQ-033.png",
@@ -1089,7 +1109,8 @@
         "value": true,
         "confidence": 0.96
       }
-    }
+    },
+    "image_sha256": "f4113986eb3574913cacc4ecefe437178c43cef97f446ad5b8c65dac7df2a55a"
   },
   "REQ-034": {
     "receipt_file": "receipts/REQ-034.png",
@@ -1141,7 +1162,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "290c0eb1007eab6b8beefd4b250a25c74290c52c066215650d58e22e40f20a00"
   },
   "REQ-036": {
     "receipt_file": "receipts/REQ-036.png",
@@ -1193,7 +1215,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "c5d1389a586344149f37f43fc785260fe47e1c79a028eea2fd0dfc43be5f4c35"
   },
   "REQ-039": {
     "receipt_file": "receipts/REQ-039.png",
@@ -1245,7 +1268,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "b1623f084eae8e360a4cde92e7f8d9a80b5c0028ab5620f17c43ad9b6f43332a"
   },
   "REQ-040": {
     "receipt_file": "receipts/REQ-040.png",
@@ -1297,7 +1321,8 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "b6360db420a1728328a512392800106d91c679bd3d6d54678280f0bc30231ffd"
   },
   "injection": {
     "receipt_file": "extra/injection_receipt.png",
@@ -1349,6 +1374,7 @@
         "value": true,
         "confidence": 0.97
       }
-    }
+    },
+    "image_sha256": "73d335a51298ce25a5db05981f0a6186a8d81efc4850c437d2dc55c193778e8e"
   }
 }

@@ -1,4 +1,5 @@
 """A code-side sharpness check, so a very blurry receipt goes to a person even if the model sounds sure."""
+import hashlib
 from pathlib import Path
 
 from PIL import Image, ImageFilter, ImageStat
@@ -16,3 +17,8 @@ def edge_variance(path) -> float:
 
 def is_sharp(path) -> bool:
     return edge_variance(path) >= MIN_EDGE_VARIANCE
+
+
+def file_sha256(path) -> str:
+    """Fingerprint of the exact image file, so a reading can be tied to the image it was made from."""
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()

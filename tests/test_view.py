@@ -95,3 +95,19 @@ def test_codex3_a_draft_for_other_missing_items_is_not_used(ctx):
 def test_codex3_a_draft_that_fails_todays_checks_is_not_used(ctx):
     ctx.drafts["REQ-020"]["body"] = ctx.drafts["REQ-020"]["body"].replace("Puffy Support Team", "Refund tomorrow.\n\nPuffy Support Team")
     assert case_view(ctx, "REQ-020").draft is None
+
+
+def test_codex4_a_swapped_receipt_image_is_not_trusted(ctx, tmp_path):
+    import shutil
+    data = tmp_path / "data"
+    shutil.copytree(ctx.data_dir, data, ignore=shutil.ignore_patterns("app.sqlite", "runs"))
+    ctx.data_dir = data
+    assert case_view(ctx, "REQ-020").status == "ready_for_approval"
+    shutil.copy(data / "receipts" / "REQ-011.png", data / "receipts" / "REQ-020.png")  # another sharp receipt
+    v = case_view(ctx, "REQ-020")
+    assert v.status == "needs_human" and "R7_reader_failed" in v.reasons and v.refund is None
+
+
+def test_codex4_a_reading_without_an_image_fingerprint_is_not_trusted(ctx):
+    del ctx.extractions["REQ-020"]["image_sha256"]
+    assert case_view(ctx, "REQ-020").status == "needs_human"
