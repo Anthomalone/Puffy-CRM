@@ -12,7 +12,7 @@ Source: `docs/prd.md`. In build order: data, messages in, understand (model), de
 | F4 | Draft reply that names exactly what is missing or what happens next | For a request with no receipt, the draft asks for the receipt and nothing else; a "refund me now without a receipt" email changes nothing | AC3, AC4 | v1 | not started |
 | F5 | Approval screen with the case, rule results, draft reply and refund packet, and Approve, Edit and Reject buttons | I pick a sample case, click Approve, and the status changes to `refund_ready`; a second click does not queue a second refund | AC1, AC5 | v1 | not started |
 | F6 | Audit log: every decision with inputs, rule results, versions, approver and time | After approving a case, the log page shows one row with all those fields | AC5 | v1 | not started |
-| F7 | Batch run of all 40 requests with a summary: counts per status, refunds without approval (must be 0) and average cost | `python run_batch.py` prints the summary: 0 refunds without approval, average cost under $0.05 | AC5 | v1 | not started |
+| F7 | Batch run of all 40 requests with a summary: counts per status, refunds without approval (must be 0) and average cost | `python scripts/run_batch.py` prints the summary: 0 refunds without approval, average cost under $0.05 | AC5 | v1 | not started |
 | F8 | Shared link with a password, so the interviewer can open the demo | I open the link on my phone, enter the password, and run one sample case | AC1 | v1 | not started |
 | F9 | Metrics sheet: before and after minutes per return, labelled as assumptions, ready for Puffy's real numbers | I open the sheet and see assumptions marked in a different colour | | later | not started |
 
