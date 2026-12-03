@@ -96,3 +96,19 @@ def test_AC10_fails_when_a_chat_cost_is_missing(data):
 def test_AC10_fails_when_a_model_has_no_price(data):
     edit_readings(data, "S-002", model="some-new-model")
     assert not results(data)["AC10"].passed
+
+
+def test_codex_l10_a_missing_submission_fails_ac10(data):
+    lines = (data / "leads.csv").read_text().splitlines()
+    cold = next(i for i, l in enumerate(lines) if l.startswith("S-058,"))
+    (data / "leads.csv").write_text("\n".join(lines[:cold] + lines[cold + 1:]) + "\n")
+    c = results(data)["AC10"]
+    assert not c.passed and "missing S-058" in c.reason
+
+
+@pytest.mark.parametrize("change,kind", [({"failed": True}, "failed"), ({"message_sha256": "x"}, "stale"),
+                                         ({"confidence": 1.5}, "invalid")])
+def test_codex_l10_failed_stale_or_invalid_readings_fail_ac10_even_with_a_cost(data, change, kind):
+    edit_readings(data, "S-002", **change)
+    c = results(data)["AC10"]
+    assert not c.passed and f"1 chat reading(s) {kind}" in c.reason

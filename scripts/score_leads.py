@@ -18,7 +18,7 @@ if __name__ == "__main__":
     scored = sorted(((score_with_chat(lead, readings), lead) for lead in load_leads()),
                     key=lambda x: (-x[0].score, x[1].received_at))
     for s, lead in scored:
-        print(f"{s.score:>2}  {s.tier:<4}  {lead.lead_id}  {lead.submission_id}  {lead.first_name:<8}  "
+        print(f"{s.score:>2}  {s.tier:<4}  {lead.lead_id}  {lead.submission_id}  "
               f"{', '.join(s.reasons[:3]) or 'no points'}{'  [' + ', '.join(s.flags) + ']' if s.flags else ''}")
     counts = {t: sum(1 for s, _ in scored if s.tier == t) for t in ("hot", "warm", "cold")}
     print(f"\n{len(scored)} submissions: {counts['hot']} hot, {counts['warm']} warm, {counts['cold']} cold")

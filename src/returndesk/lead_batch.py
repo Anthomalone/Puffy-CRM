@@ -11,12 +11,13 @@ from pathlib import Path
 
 from . import store, whatsapp_360
 from .lead_alerts import QUEUED, SKIP_ATTEMPT, SKIP_DUPLICATE, SKIP_PHONE
-from .lead_chat_rules import SCORE_ATTEMPT, chat_points, score_with_chat
+from .lead_chat_rules import SCORE_ATTEMPT, chat_points, checked_reading, score_with_chat
 from .lead_desk import process_leads
 from .lead_rules import score_lead
 from .lead_store import alerts
 from .leads import Lead, load_leads
 from .pricing import PRICE_PER_MTOK
+from .versions import text_sha256
 
 COST_LIMIT = 0.01
 DRY_RUN_SETTINGS = whatsapp_360.Settings(False, "", "", ())
@@ -46,8 +47,8 @@ def run(data_dir: Path, readings_path: Path = None) -> dict:
     by_sid = {lead.submission_id: lead for lead in leads}
     rows = [{"sid": d.submission_id, "lead": by_sid[d.submission_id], "decision": d,
              "score": score_with_chat(by_sid[d.submission_id], readings), "key": key[d.submission_id]}
-            for d, _, _ in processed]
-    return {"rows": rows, "readings": readings, "modes": modes, "data_dir": data_dir}
+            for d, _, _ in processed if d.submission_id in by_sid and d.submission_id in key]
+    return {"rows": rows, "readings": readings, "modes": modes, "data_dir": data_dir, "key_ids": list(key)}
 
 
 def _pick(r, scenario):
@@ -124,13 +125,24 @@ def check_ac9(r) -> Check:
 
 
 def cost_summary(r) -> dict:
+    """Spend, and separately how many chats have a valid reading, a failed one, a stale one or none."""
     problems, total, counted = [], 0.0, 0
+    kinds = Counter()
     chats = [x for x in r["rows"] if x["lead"].chat_message.strip()]
     for x in chats:
         rec = r["readings"].get(x["sid"])
         if rec is None:
+            kinds["missing"] += 1
             problems.append(f"{x['sid']}: no saved reading")
             continue
+        if rec.get("failed"):
+            kinds["failed"] += 1
+        elif rec.get("message_sha256") != text_sha256(x["lead"].chat_message):
+            kinds["stale"] += 1
+        elif checked_reading(x["lead"], rec) is None:
+            kinds["invalid"] += 1
+        else:
+            kinds["valid"] += 1
         if rec.get("model") not in PRICE_PER_MTOK:
             problems.append(f"{x['sid']}: model {rec.get('model')!r} has no price")
         elif not rec.get("cost_usd", 0) > 0:
@@ -138,13 +150,21 @@ def cost_summary(r) -> dict:
         else:
             counted += 1
             total += rec["cost_usd"]
+    for kind in ("failed", "stale", "invalid"):
+        if kinds[kind]:
+            problems.append(f"{kinds[kind]} chat reading(s) {kind}")
     n = len(r["rows"])
     return {"chats": len(chats), "counted": counted, "total": total, "average": total / n if n else 0.0,
-            "problems": problems}
+            "valid": kinds["valid"], "kinds": dict(kinds), "problems": problems}
 
 
 def check_ac10(r, cost) -> Check:
     rows, problems = r["rows"], []
+    expected = set(r["key_ids"])
+    got = [x["sid"] for x in rows]
+    if len(got) != len(set(got)) or set(got) != expected:
+        problems.append(f"submissions {len(set(got))} of {len(expected)} expected"
+                        + (f", missing {', '.join(sorted(expected - set(got)))}" if expected - set(got) else ""))
     for x in rows:
         explained = bool(x["score"].points) or x["score"].score == 1  # a score of 1 may have no points
         if not 1 <= x["score"].score <= 10 or not explained:
@@ -178,8 +198,8 @@ def check_ac10(r, cost) -> Check:
     return Check("AC10", not problems, "; ".join(problems) or
                  f"{len(rows)} scored 1-10 with points; tiers and alert outcomes {len(rows)} of {len(rows)}; "
                  f"no alert under 7; one alert per hot lead except {', '.join(sorted(exceptions))} (L6); "
-                 f"average AI cost ${cost['average']:.5f} per submission ({cost['counted']} of {cost['chats']} "
-                 "chat readings counted)", len(rows))
+                 f"average AI cost ${cost['average']:.5f} per submission ({cost['valid']} of {cost['chats']} "
+                 "chats with a valid reading)", len(rows))
 
 
 def checks(r) -> tuple:
