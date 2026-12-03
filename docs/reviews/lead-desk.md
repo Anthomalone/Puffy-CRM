@@ -35,6 +35,20 @@ Reviewer: Codex (`codex exec --profile ci --sandbox read-only`), with the course
 | 10 | MINOR | Log lacked reasons; unknown resend not logged | Fixed |
 | 11 | MINOR | Badly shaped readings file crashed the page | Fixed |
 
-## Round 3: FINDINGS(9), decisions pending with the owner
+## Round 3: FINDINGS(9), recorded as known limits (owner's decision, 2026-12-03)
 
-See the session for the triage.
+The course stops after three rounds. The owner chose to record all nine as known limits. Live WhatsApp sending is still off; these must be reviewed before it is switched on (F16).
+
+| # | Severity | Known limit |
+|---|---|---|
+| 1 | MAJOR | `live_sender` returns a function that sends for real when called directly, without L6, L7, the reservation or the audit record. Only `scripts/run_lead_alerts.py` uses it, through the checked flow. |
+| 2 | MAJOR | A resend does not check that the current CSV row still belongs to the same lead and arrival time as the saved decision; a reused submission id could send another lead's details. |
+| 3 | MAJOR | If a trick message escapes the phrase list and the model reads it as `ready_to_buy`, a lead already hot from its actions can still alert (L8 and L9 cover chat-only and unread cases). Fully closing it needs a person to approve chat-bearing leads before live sends: a product decision for F16. |
+| 4 | MAJOR | **The phrase list can flag ordinary buyers**: "Can you give me a 10-inch mattress?" matches "give … 10", so a real buyer is treated as a score-change attempt and gets no alert. |
+| 5 | MAJOR | A missing or renamed `chat_message` column makes every chat look empty, so chats are not checked; short CSV rows can give empty values. |
+| 6 | MAJOR | The demo reset deletes a file with the two lead tables even if it also holds other, unexpected tables. |
+| 7 | MINOR | A live run refused for missing settings is shown in the terminal but not written to the audit log. |
+| 8 | MINOR | Rejected bad-data rows log a truncated version of their (possibly odd) id instead of a row number. |
+| 9 | MINOR | A cost saved as text in a readings file can crash the batch report before it is written. |
+
+Final verdict: FINDINGS(9), all recorded as known limits. Over three rounds: 32 findings, 23 fixed (one in part), 9 recorded as known limits.
