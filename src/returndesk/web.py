@@ -9,9 +9,9 @@ import logging
 import os
 import secrets
 
-from flask import Flask, abort, flash, redirect, render_template, request, send_file, session, url_for
+from flask import Flask, Response, abort, flash, redirect, render_template, request, send_file, session, url_for
 
-from . import lead_views, store, whatsapp_360
+from . import hosting, lead_views, store, whatsapp_360
 from .lead_desk import process_leads
 from .data import DATA_DIR
 from .draft_checks import check_draft, check_subject
@@ -43,8 +43,11 @@ def warning_text(code: str) -> str:
 
 def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path=None) -> Flask:
     app = Flask(__name__)
+    hosted = hosting.is_hosted()
+    demo_password = hosting.check_settings() if hosted else None  # refuses to start when unsafe (F8)
     app.config["SECRET_KEY"] = secret or os.environ.get("APP_SECRET") or secrets.token_hex(32)
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SECURE"] = hosted  # the hosted link is https only
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
     injected = ctx is not None
     state = {"ctx": ctx or load_context(data_dir or DATA_DIR), "signature": None}
@@ -88,7 +91,22 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
             log.warning("refused form: bad or missing token route=%s", request.path)  # never the token or form
             abort(400)
 
-    app.jinja_env.globals.update(csrf_token=csrf_token, status_label=STATUS_LABEL)
+    def approver_name() -> str:
+        """The approver name from the form. Hosted: one 40-character cut used by every route."""
+        raw = request.form.get("approver", "")
+        return hosting.approver_name(raw) if hosted else raw
+
+    app.jinja_env.globals.update(csrf_token=csrf_token, status_label=STATUS_LABEL, hosted=hosted,
+                                 name_limit=hosting.NAME_LIMIT if hosted else store.MAX_NAME)
+
+    @app.before_request
+    def password_gate():
+        """Hosted only: every page, form and file sits behind the browser's password box."""
+        if hosted and not hosting.password_ok(request.headers.get("Authorization", ""), demo_password):
+            if request.headers.get("Authorization"):
+                log.warning("refused: wrong demo password route=%s", request.path)  # never the password
+            return Response("Password required.", 401, {"WWW-Authenticate": 'Basic realm="Puffy demo"'})
+        return None
 
     @app.errorhandler(400)
     def expired(_):
@@ -145,7 +163,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         decided = store.get_decision(conn, rid) is not None
         run = store.current_run(conn)
         if not decided and request.form.get("seen", "") != seen_token(v, run):
-            store.refuse(conn, rid, request.form.get("approver", ""),
+            store.refuse(conn, rid, approver_name(),
                          "The case changed since it was opened (data updated or demo reset).",
                          dict(_versions(v, current_ctx()), status=v.status))
             conn.close()
@@ -157,7 +175,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
 
     def save(rid, v, action, *, final_subject=None, final_body=None, edited=False, warnings=None, reason=None):
         ctx = current_ctx()
-        approver = request.form.get("approver", "")
+        approver = approver_name()
         session["approver"] = approver.strip()[:store.MAX_NAME]
         if stale(rid, v):
             return redirect(url_for("case", rid=rid))
@@ -212,7 +230,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
 
     def refuse_no_draft(v, rid):
         conn = db()
-        store.refuse(conn, rid, request.form.get("approver", ""), "There is no draft to approve.",
+        store.refuse(conn, rid, approver_name(), "There is no draft to approve.",
                      dict(_versions(v, current_ctx()), action="approved", status=v.status))
         conn.close()
         flash("There is no draft for this case, so it cannot be approved. Reject it with a reason instead.", "error")
@@ -231,14 +249,14 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         conn = db()
         decision = store.get_decision(conn, rid)
         conn.execute("BEGIN IMMEDIATE")  # the warning names and length only, never the edited text
-        store.record_event(conn, "edit_checked", rid, request.form.get("approver", ""),
+        store.record_event(conn, "edit_checked", rid, approver_name(),
                            dict(_versions(v, current_ctx()), status=v.status, warnings=codes, edited_length=len(body)))
         conn.execute("COMMIT")
         conn.close()
         checked = dict(session.get("checked_edits", {}))
         checked[rid] = text_key(rid, subject, body)  # only this exact text can then be approved
         session["checked_edits"] = checked
-        return render_template("case.html", v=v, decision=decision, approver=request.form.get("approver", ""),
+        return render_template("case.html", v=v, decision=decision, approver=approver_name(),
                                seen=request.form.get("seen", ""),
                                edit={"subject": subject, "body": body, "warnings": warnings, "checked": True})
 
@@ -313,6 +331,24 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         resets = {e["run"]: e["at"] for e in events if e["event"] == "demo_reset"}
         return render_template("log.html", runs=sorted(runs.items(), reverse=True), current=run, resets=resets,
                                labels=EVENT_LABEL, total=len(events))
+
+    @app.post("/demo/reset")
+    def demo_reset():
+        """Hosted only: clear every decision and the dry-run lead alerts so the next visitor starts clean."""
+        if not hosted:
+            abort(404)
+        check_csrf()
+        ctx = current_ctx()
+        conn = db()
+        cleared = store.reset(conn, {"policy_version": ctx.policy_version, "data_fingerprint": ctx.fingerprint,
+                                     "source": "hosted reset button"})
+        conn.close()
+        leads_cleared = hosting.reset_lead_file(leads_db_file)
+        log.info("hosted demo reset: decisions=%d leads_cleared=%s", cleared, leads_cleared)
+        flash(f"Demo reset: {cleared} decision(s) cleared"
+              + (" and the lead alerts cleared." if leads_cleared else ". The lead alerts could not be cleared."),
+              "ok" if leads_cleared else "warn")
+        return redirect(url_for("audit_log"))
 
     return app
 

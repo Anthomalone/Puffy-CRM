@@ -117,3 +117,9 @@ A fresh reviewer found four issues. All four held up, and the plan was changed f
 2. **Name cut in one place only.** The approver name reaches the audit log through several routes. The 40-character cut now lives in one helper that every route uses, and the test covers approve, reject and check-edit.
 3. **Secure cookie on plain http.** A `Secure` cookie is never sent over plain http, so local form tests would fail the CSRF check. The hosted form tests now use an `https://` base URL, and the CSRF check stays as strict as it is.
 4. **Startup checks and the import path.** The hosted startup checks moved into `create_app`, so every way of starting the app runs them. `wsgi.py` adds `src` to the import path.
+
+## Changes from the plan
+
+- Steps 1 to 4 landed in one commit. They share `create_app` and one test file, so they could not be tested apart.
+- The reset keeps the audit log. It adds a "Demo reset" row, the same as `scripts/reset_demo.py`, because the log cannot be deleted by design. So Check 3b reads "REQ-020 shows *Waiting* again and the log shows a Demo reset row", not "the audit log is empty".
+- The lead reset lives in `hosting.reset_lead_file`. It makes the same live-row check as `scripts/reset_lead_demo.py`, because scripts cannot be imported from `src`.
