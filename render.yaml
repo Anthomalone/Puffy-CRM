@@ -1,0 +1,18 @@
+# Render Blueprint for the shared interview demo (F8). Dry-run only: no AI key, no WhatsApp key.
+# The app refuses to start if any of ANTHROPIC_API_KEY, D360_API_KEY, SALES_WHATSAPP_TO or LEAD_ALERTS_LIVE is set.
+services:
+  - type: web
+    name: puffy-crm-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.0
+      - key: HOSTED
+        value: "1"
+      - key: APP_SECRET
+        generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false   # typed by the owner in Render's form, never committed
