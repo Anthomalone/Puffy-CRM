@@ -13,3 +13,4 @@ Source: product decisions in `docs/scope-brief-leads.md` (2026-12-03). Weights a
 | L7 | At most one alert per lead per 24 hours, on the submissions' own received time; only alerts of the same mode that did not fail to send count | The second is logged `skipped_duplicate` |
 
 | L8 | If the chat's points are the only reason a lead is hot (7 or more with the chat, under 7 without it), the lead is flagged `review_chat_only_hot` and gets no alert; a person checks it first (owner's decision after the Codex review, 2026-12-03) | Listed for the Sales lead, no alert |
+| L9 | A chat with no valid reading (the model call failed, no reading saved, or the saved reading is invalid or for another message) is flagged `review_chat_unread` and a hot lead gets no alert, because the score-attempt check could not run. A chat the model read as unclear still alerts with its flag (owner's decisions, 2026-12-03) | Listed for the Sales lead, no alert |

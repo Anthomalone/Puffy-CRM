@@ -97,7 +97,7 @@ def test_missing_files_give_plain_notes(conn, tmp_path):
     only_leads.mkdir()
     shutil.copy(DATA_DIR / "leads.csv", only_leads / "leads.csv")
     view = overview(only_leads, conn)
-    assert "No chat readings saved yet, so chats show as unclear." in view["notes"] and len(view["rows"]) == 60
+    assert any(n.startswith("No chat readings saved yet") for n in view["notes"]) and len(view["rows"]) == 60
 
 
 def test_filter_by_tier(conn):

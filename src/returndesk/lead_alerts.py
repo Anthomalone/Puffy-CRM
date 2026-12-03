@@ -1,7 +1,7 @@
 """Sales alert rules L6 and L7 (data/lead-rules.md), and the alert text, built by code from facts.
 
 Order of the checks, first match wins: score attempt, bad phone, not hot, hot only because of the chat,
-duplicate, otherwise queued.
+chat not read, duplicate, otherwise queued.
 L7 counts 24 hours either side on the submissions' own received_at clock, and only alerts of the same mode
 that did not fail to send (a send that started, is unknown or reached some numbers counts).
 """
@@ -12,7 +12,7 @@ from typing import Optional
 
 import phonenumbers
 
-from .lead_chat_rules import CHAT_ONLY, SCORE_ATTEMPT, UNCLEAR
+from .lead_chat_rules import CHAT_ONLY, SCORE_ATTEMPT, UNCLEAR, UNREAD
 from .lead_rules import SOURCE_LABEL, LeadScore
 from .leads import Lead
 
@@ -21,7 +21,7 @@ WINDOW = timedelta(hours=24)
 MAX_PARAM = 200
 QUEUED, SKIP_ATTEMPT, SKIP_PHONE, SKIP_NOT_HOT, SKIP_DUPLICATE = (
     "queued", "skipped_score_attempt", "skipped_bad_phone", "skipped_not_hot", "skipped_duplicate")
-SKIP_CHAT_ONLY, SKIP_BAD_DATA = "skipped_chat_only", "skipped_bad_data"
+SKIP_CHAT_ONLY, SKIP_BAD_DATA, SKIP_UNREAD = "skipped_chat_only", "skipped_bad_data", "skipped_chat_unread"
 
 
 def clean_phone(raw: str) -> Optional[str]:
@@ -111,6 +111,8 @@ def decide_alert(lead: Lead, score: LeadScore, last_counted_alert: Optional[date
         return out(SKIP_NOT_HOT)
     if CHAT_ONLY in score.flags:  # hot only because of the chat: a person looks first, no alert
         return out(SKIP_CHAT_ONLY)
+    if UNREAD in score.flags:  # the chat could not be checked for a score-change attempt
+        return out(SKIP_UNREAD)
     if last_counted_alert is not None and abs(received(lead) - last_counted_alert) < WINDOW:
         return out(SKIP_DUPLICATE, previous_alert_at=last_counted_alert.strftime("%Y-%m-%dT%H:%M:%SZ"))
     return out(QUEUED)

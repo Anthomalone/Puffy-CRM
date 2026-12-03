@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .lead_alerts import QUEUED, clean_phone
-from .lead_chat_rules import CHAT_ONLY, SCORE_ATTEMPT, checked_reading, score_with_chat
+from .lead_chat_rules import CHAT_ONLY, SCORE_ATTEMPT, UNREAD, checked_reading, score_with_chat
 from .lead_rules import SOURCE_LABEL
 from .lead_store import alert_log, alerts, setup
 from .leads import load_leads
@@ -17,7 +17,8 @@ from .whatsapp_360 import TEMPLATE_STATUS, fill_template
 
 SUBMISSION_ID = re.compile(r"^S-\d{3}$")
 OUTCOME_LABEL = {"skipped_duplicate": "Duplicate within 24 h", "skipped_not_hot": "Not hot",
-                 "skipped_chat_only": "Hot only from the chat: review first", "skipped_bad_data": "Bad data: not checked",
+                 "skipped_chat_only": "Hot only from the chat: review first",
+                 "skipped_chat_unread": "Chat not read: review first", "skipped_bad_data": "Bad data: not checked",
                  "skipped_score_attempt": "Score attempt: no alert", "skipped_bad_phone": "Bad phone: no alert"}
 RESULT_LABEL = {"dry_run": "Alert queued (dry-run)", "sent": "Sent", "send_failed": "Send failed",
                 "sent_partial": "Sent to some numbers only", "send_unknown": "Delivery unknown: check 360dialog",
@@ -25,7 +26,7 @@ RESULT_LABEL = {"dry_run": "Alert queued (dry-run)", "sent": "Sent", "send_faile
 REVIEW_RESULTS = {"send_failed": "WhatsApp send failed", "send_unknown": "Delivery unknown: check 360dialog",
                   "sent_partial": "Sent to some numbers only", "send_started": "Send interrupted or still running"}
 FLAG_LABEL = {"review_chat_unclear": "chat unclear", "review_score_attempt": "score attempt", "support": "support",
-              "review_chat_only_hot": "hot only from the chat"}
+              "review_chat_only_hot": "hot only from the chat", "review_chat_unread": "chat not read"}
 ACTIONS = [("quiz_completed", "Completed the quiz"), ("cart_added", "Added a mattress to the cart"),
            ("checkout_started", "Started checkout"), ("callback_requested", "Asked for a call-back"),
            ("comparison_viewed", "Viewed the comparison page"), ("financing_viewed", "Viewed the financing page")]
@@ -46,7 +47,7 @@ def load(data_dir: Path) -> dict:
     if readings is None:
         readings = {}
         if any(lead.chat_message.strip() for lead in leads):
-            notes.append("No chat readings saved yet, so chats show as unclear.")
+            notes.append("No chat readings saved yet, so chats show as not read and hot leads with a chat are held for review.")
     if not leads:
         notes.append("No leads yet.")
     return {"leads": leads, "readings": readings, "notes": notes}
@@ -78,6 +79,8 @@ def review_reason(lead, score, alert):
         return "Chat tries to change the score"
     if CHAT_ONLY in score.flags:
         return "Hot only because of the chat: check before calling"
+    if UNREAD in score.flags and score.score >= 7:
+        return "Chat could not be read: check it before calling"
     if clean_phone(lead.phone) is None:
         return "Phone number is not valid"
     if alert and alert["outcome"] == QUEUED and alert["last_result"] in REVIEW_RESULTS:

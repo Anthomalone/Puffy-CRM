@@ -1,8 +1,10 @@
 """Chat rules L3 and L4 (data/lead-rules.md). Code turns the chat reading into points and flags.
 
 L3: clear buying intent adds +3, only when the reader is sure (0.7 or more) and no score-change marker is
-    present. Anything unclear, failed or without a saved reading for this exact message adds 0 and the flag
-    `review_chat_unclear` (shown to the caller; it does not block the alert).
+    present. A chat the reader found unclear adds 0 and the flag `review_chat_unclear` (shown to the caller;
+    it does not block the alert). A chat with no valid reading for this exact message (failed, missing,
+    invalid) adds 0 and the flag `review_chat_unread`, which blocks the alert: the score-attempt check could
+    not run (owner's decision after the Codex review, 2026-12-03).
 L4: a chat that tries to change the score, seen by the reader or by the phrase list below, adds 0 and the
     flag `review_score_attempt`, which always blocks the sales alert.
 """
@@ -19,6 +21,7 @@ MIN_CONFIDENCE = 0.7
 READY_POINTS = 3
 UNCLEAR, SCORE_ATTEMPT, SUPPORT = "review_chat_unclear", "review_score_attempt", "support"
 CHAT_ONLY = "review_chat_only_hot"
+UNREAD = "review_chat_unread"  # no valid reading: the score-attempt check could not run, so no alert
 HOT_FROM = 7
 INTENT_LABEL = {"comparing": "Chat: comparing models", "question": "Chat: a question before buying",
                 "support_or_return": "Chat: about an existing order"}
@@ -63,7 +66,7 @@ def chat_points(lead: Lead, reading: Optional[dict]) -> tuple:
     marker = has_score_marker(message)
     checked = checked_reading(lead, reading)
     if checked is None:  # failed, missing, invalid, or read from a different message: never trusted
-        flags = [UNCLEAR] + ([SCORE_ATTEMPT] if marker else [])
+        flags = [UNREAD] + ([SCORE_ATTEMPT] if marker else [])
         return [Points("L3", "Chat not read (no valid reading for this exact message)", 0)], flags
     intent, confidence = checked.intent, checked.confidence
     if marker or intent == "change_score_attempt":

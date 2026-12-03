@@ -1,6 +1,6 @@
 # Lead batch report: Puffy Lead Desk
 
-Run: 2026-12-03 05:53 UTC · chat readings: saved · policy version 400d791b
+Run: 2026-12-03 06:11 UTC · chat readings: saved · policy version 400d791b
 Chat reader: claude-haiku-5-5 · 9fece1c6 (current prompt 9fece1c6)
 Synthetic data only. Alerts run in dry-run on a throw-away database: nothing is sent. The answer key is used to score results, never to decide them.
 
@@ -21,4 +21,4 @@ Synthetic data only. Alerts run in dry-run on a throw-away database: nothing is 
 | AC7 | PASS | 1 | S-006: score 1, cold, no alert |
 | AC8 | PASS | 9 | 3 score-change leads kept their code score, flagged, no alert; 6 of 6 extra reworded attempts flagged |
 | AC9 | PASS | 2 | 2 second submissions skipped as duplicates; each of those leads has exactly one alert |
-| AC10 | PASS | 60 | 60 scored 1-10 with points; tiers and alert outcomes 60 of 60; no alert under 7; one alert per hot lead except S-010, S-014, S-055 (L6); average AI cost $0.00005 per submission (33 of 33 chat readings counted) |
+| AC10 | PASS | 60 | 60 scored 1-10 with points; tiers and alert outcomes 60 of 60; no alert under 7; one alert per hot lead except S-010, S-014, S-055 (L6); average AI cost $0.00005 per submission (33 of 33 chats with a valid reading) |
