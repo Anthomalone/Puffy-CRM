@@ -161,3 +161,19 @@ def test_codex2_6_a_real_receipt_resolves(ctx):
     from returndesk.image_check import resolve_attachment
     assert resolve_attachment(ctx.data_dir, "receipts/REQ-020.png").name == "REQ-020.png"
     assert resolve_attachment(ctx.data_dir, "extra/injection_receipt.png") is not None
+
+
+def test_codex2_9_a_confidence_saved_as_text_does_not_break_the_page(ctx):
+    for field in ctx.extractions["REQ-020"]["extraction"].values():
+        field["confidence"] = str(field["confidence"])
+    v = case_view(ctx, "REQ-020")
+    assert all(isinstance(conf, float) for _, _, conf in v.receipt["fields"])
+
+
+def test_codex2_9_an_unreadable_image_stays_on_its_own_case(ctx, tmp_path):
+    import shutil
+    data = tmp_path / "data"
+    shutil.copytree(ctx.data_dir, data, ignore=shutil.ignore_patterns("app.sqlite", "runs"))
+    ctx.data_dir = data
+    (data / "receipts" / "REQ-020.png").write_bytes(b"not an image")
+    assert case_view(ctx, "REQ-020").status == "needs_human" and len(queue_rows(ctx)) == 40

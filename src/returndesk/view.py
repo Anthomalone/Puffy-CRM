@@ -17,6 +17,7 @@ from .data import DATA_DIR, load_orders, load_requests
 from .draft_checks import Brief, check_draft, subject_for
 from .pipeline import assess, load_saved_extractions, make_brief
 from .rules import Order
+from .schemas import ReceiptExtraction
 from .versions import policy_version
 
 log = logging.getLogger("returndesk.view")
@@ -93,9 +94,15 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
 
     rule_results = [(r.rule, r.passed, r.detail) for r in eligibility.rules]
     receipt = None
+    checked = None
     if saved_read and saved_read.get("extraction") and "R7_reader_failed" not in proof.reasons:
-        ex = saved_read["extraction"]
-        receipt = {"fields": [(label, ex[name]["value"], ex[name]["confidence"]) for label, name in FIELDS],
+        try:  # show the checked values, never the raw saved ones
+            checked = ReceiptExtraction.model_validate(saved_read["extraction"])
+        except ValueError:
+            checked = None
+    if checked is not None:
+        receipt = {"fields": [(label, getattr(checked, name).value, getattr(checked, name).confidence)
+                              for label, name in FIELDS],
                    "checks": [(c.name, c.passed, c.detail) for c in proof.checks],
                    "match_score": proof.match_score, "model": saved_read.get("model", ""),
                    "prompt_version": saved_read.get("prompt_version") or "not recorded"}
