@@ -136,3 +136,21 @@ def test_codex2_credit_card_is_not_mistaken_for_store_credit():
 def test_codex2_the_subject_is_written_by_code():
     subject, _ = fallback_draft(brief("ready"))
     assert subject == "Your Puffy return request (ORD-1140)"
+
+
+@pytest.mark.parametrize("phrase", ["Expect a full reimbursement automatically after pickup.",
+                                    "Your full refund is on the way.", "You will get your refund soon."])
+def test_codex2_2_outcome_promises_without_amounts_are_rejected(phrase):
+    assert "refund_promise" in check_draft(READY.replace("be in touch", f"be in touch. {phrase} Please", 1), brief("ready"))
+
+
+def test_codex2_2_the_policy_sentence_about_a_full_refund_is_allowed():
+    b = brief("need_items", missing=["donation receipt"], policy_lines=policy_lines_for("need_items", ["donation receipt"]))
+    _, body = fallback_draft(b)
+    assert "full refund" in body and check_draft(body, b) == []
+
+
+def test_codex2_2_thanks_for_writing_today_is_not_a_timing_promise():
+    body = READY.replace("Thank you for sending", "Thank you for writing to us today and for sending")
+    assert "timing_promise" not in check_draft(body, brief("ready"))
+    assert "timing_promise" in check_draft(READY.replace("will review", "will refund today and review"), brief("ready"))

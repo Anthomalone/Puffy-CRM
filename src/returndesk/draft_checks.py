@@ -18,11 +18,15 @@ AMOUNT = [r"\$\s?\d", r"\b\d[\d,]*(\.\d+)?\s*(dollars?|usd|bucks)\b", r"\b(dolla
 TIMING = [r"\b(within|in)\s+(\d+|a few|two|three|four|five|several)\s+(business\s+)?(days?|hours?|weeks?)\b",
           r"\btomorrow\b", r"\b(by|on)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",
           r"\b(today|tonight)\b"]
-PROMISE = [r"\bapproved\b", r"\bguarantee", r"will be refunded", r"(has|have) been (refunded|issued|processed)",
+PROMISE = [r"\breimburs", r"\bautomatic(ally)?\b", r"\bfull refund\b", r"\byou will (get|receive) (your|a|the) (refund|money)",
+           r"\bapproved\b", r"\bguarantee", r"will be refunded", r"(has|have) been (refunded|issued|processed)",
            r"\bwe (will|'ll) (refund|issue|send you)", r"refund (is|has been) (approved|issued|on its way)"]
 DENIAL = [r"\b(denied|deny|rejected|reject)\b", r"not eligible", r"\bineligible\b",
           r"unable to (refund|process|accept)", r"(cannot|can't|can not) (refund|accept)"]
-INTERNAL = r"_|\bR\d+\b"  # reason codes such as R4_third_return
+INTERNAL = r"_|\bR\d+\b"
+# "Thanks for writing to us today" is not a timing promise.
+BENIGN_TODAY = (r"\b(writing|wrote|contacting( us)?|reaching out|getting in touch|your (message|email|note)|"
+                r"hearing from you)\b[^.!?]{0,25}\btoday\b")  # reason codes such as R4_third_return
 
 # How each missing item is recognised in a reply (word boundaries, so "update" is not "date").
 ITEM_WORDS = {"donation receipt": r"\breceipt\b", "date": r"\bdate\b", "letterhead": r"\bletterhead\b",
@@ -86,11 +90,16 @@ def check_draft(body: str, brief: Brief) -> list:
     lines = [ln.strip() for ln in body.strip().splitlines() if ln.strip()]
     if not lines or SIGNATURE.lower() not in lines[-1].lower():
         failed.append("signature")
+    # The fixed policy sentences may mention a "full refund"; harmless greetings may say "today".
+    plain = body
+    for sentence in (RECEIPT_POLICY, RETAILER_POLICY):
+        plain = plain.replace(sentence, " ")
+    timing_text = re.sub(BENIGN_TODAY, " ", plain, flags=re.I)
     if _found(AMOUNT, body):
         failed.append("amount")
-    if _found(TIMING, body):
+    if _found(TIMING, timing_text):
         failed.append("timing_promise")
-    if _found(PROMISE, body):
+    if _found(PROMISE, plain):
         failed.append("refund_promise")
     if _found(DENIAL, body):
         failed.append("denial")
