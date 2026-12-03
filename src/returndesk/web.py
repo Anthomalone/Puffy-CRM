@@ -11,7 +11,7 @@ import secrets
 
 from flask import Flask, abort, flash, redirect, render_template, request, send_file, session, url_for
 
-from . import store
+from . import policy, store
 from .data import DATA_DIR
 from .draft_checks import check_draft
 from .view import REQUEST_ID, STATUS_LABEL, case_view, load_context, queue_rows, snapshot
@@ -113,6 +113,14 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         approver = request.form.get("approver", "")
         session["approver"] = approver.strip()[:store.MAX_NAME]
         refund = v.refund if (action == "approved" and v.status == "ready_for_approval") else None
+        if refund:
+            over = household_over_limit(v)
+            if over:  # R4 at queue time: count refunds already queued for the same household
+                conn = db()
+                store.refuse(conn, rid, approver, over, dict(_versions(v, ctx), action=action, status=v.status))
+                conn.close()
+                flash(over + " Nothing was queued. Reject it with a reason, or ask a lead.", "error")
+                return redirect(url_for("case", rid=rid))
         snap = snapshot(v, ctx, final_subject=final_subject, final_body=final_body, edited=edited,
                         edit_warnings=warnings)
         if action == "rejected":
@@ -137,6 +145,20 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         finally:
             conn.close()
         return redirect(url_for("case", rid=rid))
+
+    def household_over_limit(v):
+        rows = ctx.order_rows
+        household = rows.get(v.request["order_id"], {}).get("household_id")
+        if not household or v.order is None or v.order.prior_returns is None:
+            return "The household could not be identified (R4)."
+        conn = db()
+        queued = [r for r in store.refund_rows(conn)
+                  if rows.get(r["order_id"], {}).get("household_id") == household and r["request_id"] != v.request_id]
+        conn.close()
+        if v.order.prior_returns + len(queued) >= policy.MAX_PRIOR_RETURNS:
+            return (f"This household already has {v.order.prior_returns} earlier returns and {len(queued)} refund(s) "
+                    f"queued here, so this would pass the limit of {policy.MAX_PRIOR_RETURNS} (R4).")
+        return None
 
     @app.post("/case/<rid>/approve")
     def approve(rid):

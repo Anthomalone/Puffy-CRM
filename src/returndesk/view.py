@@ -121,7 +121,7 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
                  ("Delivered", order.delivery_date.isoformat() if order.delivery_date else "not available"),
                  ("Bought", "puffy.com (direct)" if order.channel == "direct" else "through a retailer"),
                  ("Trial", "365 nights (from 30)" if regime == "new" else "101 nights (from 14)" if regime else "unknown"),
-                 ("Earlier returns", str(order.prior_returns)), ("Financed", _financed(ctx, request)),
+                 ("Earlier returns", str(order.prior_returns) if order.prior_returns is not None else "not available"), ("Financed", _financed(ctx, request)),
                  ("Request date", request.get("request_date", ""))]
     return CaseView(
         request_id=request_id, request=request, order=order, status=decision.status,

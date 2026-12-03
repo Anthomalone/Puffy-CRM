@@ -20,7 +20,7 @@ class Order:
     channel: str  # "direct" or "retailer"
     order_date: Optional[date]
     delivery_date: Optional[date]
-    prior_returns: int
+    prior_returns: Optional[int]  # None when the count is missing or not a number
     customer_name: str = ""  # used by the receipt checks (R6), not by the eligibility rules
     address: str = ""
     model: str = ""
@@ -36,8 +36,8 @@ class Order:
 
         try:
             prior = int(row.get("prior_returns", ""))
-        except ValueError:
-            prior = 0
+        except (TypeError, ValueError):
+            prior = None  # never guess 0: R4 sends it to a person
         return cls(row["order_id"], row.get("channel", ""), to_date(row.get("order_date")),
                    to_date(row.get("delivery_date")), prior, row.get("customer_name", ""),
                    row.get("address", ""), row.get("model", ""), row.get("size", ""))
@@ -90,6 +90,9 @@ def r3_channel(order: Order) -> RuleResult:
 
 def r4_household(order: Order) -> RuleResult:
     """R4: a household has a lifetime maximum of two returns."""
+    if order.prior_returns is None or order.prior_returns < 0:
+        return RuleResult("R4", False, NEEDS_HUMAN, "R4_bad_return_count",
+                          "The household's earlier-return count is missing or not valid.")
     if order.prior_returns >= policy.MAX_PRIOR_RETURNS:
         return RuleResult("R4", False, NEEDS_HUMAN, "R4_third_return",
                           f"This household already has {order.prior_returns} returns (maximum 2).")

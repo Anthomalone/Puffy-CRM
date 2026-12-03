@@ -223,3 +223,14 @@ def test_codex1_an_edit_cannot_approve_a_case_without_a_draft(setup):
     post(client, "/case/REQ-009/check-edit", "REQ-009", approver="Sam", subject="s", body="Hi")
     post(client, "/case/REQ-009/approve-edited", "REQ-009", approver="Sam", subject="s", body="Hi")
     assert decision(db, "REQ-009") is None
+
+
+def test_codex6_a_second_refund_for_the_same_household_is_refused_at_queue_time(setup):
+    client, ctx, db = setup
+    # put two ready cases in the same household, one of which already had one earlier return
+    a, b = ctx.requests["REQ-020"]["order_id"], ctx.requests["REQ-011"]["order_id"]
+    ctx.order_rows[b]["household_id"] = ctx.order_rows[a]["household_id"]
+    post(client, "/case/REQ-011/approve", "REQ-011", approver="Sam")
+    assert decision(db, "REQ-011")["refund_ready"] == 1
+    html = post(client, "/case/REQ-020/approve", "REQ-020", approver="Sam").get_data(as_text=True)
+    assert "pass the limit of 2 (R4)" in html and decision(db, "REQ-020") is None and len(refunds(db)) == 1

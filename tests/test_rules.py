@@ -1,3 +1,4 @@
+import pytest
 """Unit tests for the eligibility rules. Each test name starts with the rule id it checks."""
 from datetime import date, timedelta
 
@@ -139,3 +140,15 @@ def test_all_rules_pass_for_a_clean_request():
     assert result.earliest_date is None
     assert result.reasons == []
     assert {r.rule for r in result.rules} == {"R8", "R3", "R4", "R1"}
+
+
+@pytest.mark.parametrize("value", ["", "two", "-1", None])
+def test_R4_a_missing_or_bad_return_count_goes_to_a_person(value):
+    row = {"order_id": "O", "channel": "direct", "order_date": "2026-04-01", "delivery_date": "2026-04-04",
+           "prior_returns": value}
+    result = on_night(Order.from_row(row), 100)
+    assert result.status == NEEDS_HUMAN and "R4_bad_return_count" in result.reasons
+
+
+def test_R4_a_negative_count_goes_to_a_person():
+    assert on_night(order(prior=-1), 100).reasons == ["R4_bad_return_count"]
