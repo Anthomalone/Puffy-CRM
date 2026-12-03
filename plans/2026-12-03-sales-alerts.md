@@ -23,7 +23,9 @@ Every outcome is logged with the score, tier, reasons and flags. Never the chat 
 
 One 360dialog template message (WhatsApp only lets a business start a conversation with a pre-approved template). Draft template for the owner to submit in the 360dialog hub, name `hot_lead_alert`, language English:
 
-> Hot lead alert from Puffy Lead Desk: {{1}} ({{2}}) scored {{3}} out of 10, source {{4}}. Why: {{5}}. Please call back on {{6}}. Note: {{7}}. Sent automatically by Puffy Lead Desk.
+> Hot lead alert from Puffy Lead Desk: {{1}}, lead number {{2}}, scored {{3}} out of 10 from source {{4}}. Reasons: {{5}}. Please call them back on {{6}}. Note for the caller: {{7}}. This message was sent automatically by Puffy Lead Desk.
+
+(Final wording after checking Meta's and 360dialog's rules; see `docs/whatsapp-template.md`.)
 
 The body starts and ends with fixed words, because Meta's template review rejects templates that start or end with a variable; I will check the draft against Meta's current template guidelines before writing `docs/whatsapp-template.md`.
 
@@ -89,3 +91,18 @@ No live sending (F16), no screen (F14), no batch report (F15), no message to lea
 ## Questions
 
 None blocking for the dry-run build. For F16 later: your 360dialog API key, the test number (your own suggested), and submitting the draft template in the 360dialog hub (`docs/whatsapp-template.md` will have the exact text).
+
+## Changes from the plan
+
+- The flow is in `src/returndesk/lead_desk.py` (scoring, decision, send, resend), so `lead_alerts.py` stays pure rules and `lead_store.py` stays storage.
+- With several sales numbers, the alert's send result is `sent` if any number received it, otherwise `send_failed`; each number's result is kept in the log by its position ("recipient 1"), never by its number.
+- The template wording changed after checking Meta's and 360dialog's rules: no two variables side by side (360dialog), and more fixed text around the variables (Meta warns about too many variables for the length). It still starts and ends with fixed words, as Meta requires.
+- `lead_alerts` rows also refuse updates (a decided outcome is never changed); send results go only to the append-only log.
+
+## Verification
+
+- `python -m pytest`: 418 passed, including 31 alert tests (L6 hot, phone, score attempt on a warm lead, unclear chat still alerts with its note; the fixed order for overlaps; L7 at 23h59 duplicate, at 24h00 and 24h01 a new alert; another lead never a duplicate; dry-run never blocks live; a failed send does not count and can be resent once; a second run adds and sends nothing; two connections cannot alert twice; log and outcomes cannot be changed; parameters hold facts and never the chat; names and phones cleaned), 11 sender tests (360dialog body format, `wamid` id, `D360-API-KEY` header, errors and timeouts reported and not retried, live refuses when anything is missing, dry-run stores no sales number, key and number never logged) and 4 gold tests.
+- Gold: alerts go to exactly the 17 submissions the key expects; the 3 score attempts, 2 bad phones and 2 duplicates are skipped with those reasons; AC6 gets one alert with its lead id, score 10, "Google Ads" and "Chat: ready to buy +3"; a second run sends nothing.
+- `python scripts/run_lead_alerts.py` (temporary database): 60 submissions, queued 17, not hot 36, score attempts 3, bad phones 2, duplicates 2; the 5 to review listed for the Sales lead; a second run "0 new".
+- `python scripts/run_lead_alerts.py --live`: "Live sending is off. Nothing was sent. Missing in .env.local: LEAD_ALERTS_LIVE=yes, D360_API_KEY, D360_TEMPLATE_NAME, SALES_WHATSAPP_TO", exit code 1.
+- The stored alert holds the template parameters, reasons and flags only: no chat text and no sales number.
