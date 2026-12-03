@@ -52,7 +52,7 @@ def main(cost_cap):
         saved[rid] = {"receipt_file": rfile, "failed": result.failed, "attempts": result.attempts,
                       "input_tokens": result.input_tokens, "output_tokens": result.output_tokens,
                       "cost_usd": result.cost_usd, "model": result.model,
-                      "prompt_version": receipt_reader.prompt_version(), "image_sha256": file_sha256(path),
+                      "prompt_version": receipt_reader.prompt_version(), "image_sha256": result.image_sha256,
                       "extraction": result.extraction.model_dump() if result.extraction else None}
         src = requests[expected_request(rid, inj)]
         order = orders[src["order_id"]]

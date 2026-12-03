@@ -80,3 +80,12 @@ def test_text_inside_a_receipt_is_only_data(image):
 
 def test_no_key_is_needed_to_import_the_module():
     assert receipt_reader.DEFAULT_MODEL == "claude-haiku-5-5"
+
+
+def test_codex2_7_the_fingerprint_is_of_the_bytes_sent_to_the_model(image):
+    import base64
+    import hashlib
+    client = FakeClient(json.dumps(GOOD))
+    result = receipt_reader.read_receipt(image, client)
+    sent = base64.standard_b64decode(client.calls[0]["messages"][0]["content"][0]["source"]["data"])
+    assert result.image_sha256 == hashlib.sha256(sent).hexdigest()

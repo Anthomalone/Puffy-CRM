@@ -4,6 +4,7 @@ The model only reports what is printed. It never decides a rule (see proof.py).
 The key is read from the environment when a call is made, never at import time.
 """
 import base64
+import hashlib
 import json
 import logging
 import os
@@ -55,6 +56,7 @@ class ReaderResult:
     output_tokens: int
     cost_usd: float
     model: str
+    image_sha256: str = ""  # fingerprint of the exact bytes sent to the model
 
 
 def prompt_version() -> str:
@@ -89,7 +91,9 @@ def read_receipt(image_path, client=None, request_id: str = "") -> ReaderResult:
     """Return the validated fields, or failed=True after two bad answers (a person takes over)."""
     client = client or make_client()
     model = model_name()
-    data = base64.standard_b64encode(Path(image_path).read_bytes()).decode()
+    raw = Path(image_path).read_bytes()
+    image_sha256 = hashlib.sha256(raw).hexdigest()
+    data = base64.standard_b64encode(raw).decode()
     media_type = "image/jpeg" if str(image_path).lower().endswith((".jpg", ".jpeg")) else "image/png"
     tokens_in = tokens_out = 0
     for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -100,9 +104,9 @@ def read_receipt(image_path, client=None, request_id: str = "") -> ReaderResult:
             text = next(b.text for b in response.content if b.type == "text")
             extraction = ReceiptExtraction.model_validate(json.loads(text))
             return ReaderResult(extraction, False, attempt, tokens_in, tokens_out,
-                                cost_usd(model, tokens_in, tokens_out), model)
+                                cost_usd(model, tokens_in, tokens_out), model, image_sha256)
         except (StopIteration, ValueError, ValidationError) as err:  # ids and error type only, no values
             log.warning("reader output invalid request=%s attempt=%d error=%s", request_id, attempt,
                         type(err).__name__)
     return ReaderResult(None, True, MAX_ATTEMPTS, tokens_in, tokens_out,
-                        cost_usd(model, tokens_in, tokens_out), model)
+                        cost_usd(model, tokens_in, tokens_out), model, image_sha256)
