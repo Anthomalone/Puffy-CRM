@@ -103,3 +103,4 @@ details summary { cursor: pointer; color: var(--navy); font-size: 13px; }
   .log th:nth-child(5), .log td:nth-child(5), .log th:nth-child(7), .log td:nth-child(7) { display: none; }
   .log .nowrap { white-space: normal; }
 }
+.hint { margin: -4px 0 8px; font-size: 12px; color: var(--muted); }

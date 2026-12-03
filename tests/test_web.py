@@ -189,3 +189,9 @@ def test_codex12_an_oddly_encoded_token_gets_the_polite_page_not_a_crash(setup):
     r = client.post("/case/REQ-020/approve", data={"approver": "Sam", "csrf": "tökén-ü"})
     assert r.status_code == 400 and "Please reload the page" in r.get_data(as_text=True)
     assert decision(db, "REQ-020") is None
+
+
+def test_codex11_name_and_reason_fields_warn_against_personal_data(setup):
+    client, _, _ = setup
+    html = client.get("/case/REQ-001").get_data(as_text=True)
+    assert "Do not type customer details here" in html and "no names, emails or phone numbers" in html
