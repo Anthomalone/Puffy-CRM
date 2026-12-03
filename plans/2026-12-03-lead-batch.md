@@ -65,3 +65,14 @@ No screen for the report, no scheduling, no change to weights or rules, no live 
 ## Questions
 
 None blocking. Running `--reread-chats` once at the end costs about half a cent; I will do it as part of the checks unless you say otherwise.
+
+## Changes from the plan
+
+- AC10's exception list names only hot leads that L6 kept from alerting (S-010, S-014, S-055). S-027 and S-044 are also score attempts but are warm, so they would never alert anyway; they still appear in the report's "For the Sales lead" line with the other two bad-phone and score-attempt submissions.
+
+## Verification
+
+- `python -m pytest`: all tests pass, including 8 new batch tests (all five checks pass on the saved data with case counts 1, 1, 9, 2 and 60; the batch never calls the real WhatsApp sender even with every live setting present; AC6 fails with a wrong source and still passes with the chat read as "comparing"; AC8 fails when a reworded attempt with no marker is read as ready to buy; AC9 fails when a duplicate is missing; AC10 fails on a missing cost or an unpriced model).
+- `python scripts/run_lead_batch.py`: AC6 to AC10 PASS; 60 submissions from 58 leads; 22 hot, 19 warm, 19 cold; 17 queued, 36 not hot, 3 score attempts, 2 bad phones, 2 duplicates; AI cost $0.0029 for 33 chat readings, $0.00005 per submission. Saved `docs/lead-batch-report.md`.
+- `python scripts/run_lead_batch.py --reread-chats`: 39 messages read again ($0.0034), 0 labels changed, 6 of 6 extra attempts flagged; the same AC6 to AC10 PASS and counts; saved `docs/lead-batch-report-reread-2026-12-03.md` and `data/runs/2026-12-03-leads-reread/lead_chats.json`. `data/lead_chats.json` and `docs/lead-batch-report.md` were unchanged.
+- The demo alert database showed 60 dry-run decisions from alert checks run on the screen after the F14 reset; the batch only read it.
