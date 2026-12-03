@@ -1,8 +1,8 @@
 """Run leads through scoring (F11, F12) and the sales alerts (F13), in the order they arrived."""
-from .lead_alerts import QUEUED, AlertDecision, data_problem
+from .lead_alerts import QUEUED, data_problem, decide_alert
 from .lead_chat_rules import score_with_chat
-from .lead_store import (alerts, last_result, record_bad_data, record_decision, record_send_result, received_order,
-                         setup)
+from .lead_store import (_log, last_counted_alert, last_result, record_bad_data, record_decision, record_send_result,
+                         received_order, reserve_send, setup)
 
 
 def combine(results: list) -> dict:
@@ -37,23 +37,43 @@ def process_leads(conn, leads, readings: dict, mode: str, send_fn) -> list:
         decision, is_new = record_decision(conn, lead, score, mode)
         result = None
         if is_new and decision.outcome == QUEUED:
+            if mode == "live":
+                reserve_send(conn, decision, mode)
             result = combine(send_fn(decision.params))
             record_send_result(conn, decision, mode, result)
         out.append((decision, is_new, result))
     return out
 
 
-def resend(conn, submission_id: str, mode: str, send_fn) -> dict:
-    """Send a queued alert again by hand, only if its last send failed."""
+def resend(conn, lead, readings: dict, mode: str, send_fn) -> dict:
+    """Send a queued alert again by hand, only after a confirmed failed send, and only if the rules still allow
+    it today (score, phone, flags, and no other alert for this lead within 24 hours). The check and the
+    reservation happen in one locked step, so two resends cannot both go out."""
     setup(conn)
-    row = next((a for a in alerts(conn, mode) if a["submission_id"] == submission_id), None)
-    if row is None or row["outcome"] != QUEUED:
-        raise ValueError(f"{submission_id} has no queued alert in {mode} mode.")
-    if last_result(conn, submission_id, mode) != "send_failed":
-        raise ValueError(f"{submission_id} was not a failed send, so it is not sent again.")
-    decision = AlertDecision(submission_id, row["lead_id"], QUEUED, row["score"], row["tier"],
-                             row["detail"].get("reasons", []), row["detail"].get("flags", []), row["received_at"],
-                             row["detail"].get("params"))
+    sid = lead.submission_id
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        row = conn.execute("SELECT outcome FROM lead_alerts WHERE submission_id = ? AND mode = ?", (sid, mode)).fetchone()
+        problem = None
+        if row is None or row[0] != QUEUED:
+            problem = f"{sid} has no queued alert in {mode} mode."
+        elif last_result(conn, sid, mode) != "send_failed":
+            problem = f"{sid} was not a confirmed failed send, so it is not sent again."
+        else:
+            decision = decide_alert(lead, score_with_chat(lead, readings), last_counted_alert(conn, lead, mode))
+            if decision.outcome != QUEUED:
+                problem = f"{sid} is not sent again: today it would be {decision.outcome}."
+        if problem:
+            _log(conn, mode, sid, lead.lead_id, "resend_refused", {"reason": problem})
+            conn.execute("COMMIT")
+            raise ValueError(problem)
+        _log(conn, mode, sid, lead.lead_id, "send_started", {"resend": True})
+        conn.execute("COMMIT")
+    except ValueError:
+        raise
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
     result = combine(send_fn(decision.params))
     record_send_result(conn, decision, mode, dict(result, resend=True))
     return result

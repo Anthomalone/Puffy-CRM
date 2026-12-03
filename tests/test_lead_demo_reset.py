@@ -40,3 +40,39 @@ def test_the_template_in_code_matches_the_document():
 def test_the_filled_template_has_no_empty_slot():
     text = whatsapp_360.fill_template(["Kai", "L-1", "10", "Google Ads", "Cart +3", "+12125550101", "none"])
     assert "{{" not in text and text.startswith("Hot lead alert from Puffy Lead Desk: Kai, lead number L-1")
+
+
+def test_codex_l8_a_file_that_cannot_be_checked_is_never_deleted(tmp_path):
+    db = tmp_path / "leads.sqlite"
+    db.write_bytes(b"this is not a database")
+    assert reset.main(db) == 1 and db.exists()
+
+
+def test_codex_l8_the_live_file_is_never_touched(tmp_path, monkeypatch):
+    live = tmp_path / "leads-live.sqlite"
+    process_leads(store.connect(live), [HOT], {}, "live", lambda p: [{"result": "sent", "message_id": "wamid.X"}])
+    dry = tmp_path / "leads.sqlite"
+    process_leads(store.connect(dry), [HOT], {}, "dry_run", lambda p: [{"result": "dry_run"}])
+    assert reset.main(dry) == 0 and not dry.exists() and live.exists()
+
+
+def test_codex_l2_live_runs_cannot_choose_their_database():
+    import subprocess
+    import sys
+    done = subprocess.run([sys.executable, str(ROOT / "scripts" / "run_lead_alerts.py"), "--live", "--db", "/tmp/x.sqlite"],
+                          capture_output=True, text=True)
+    assert done.returncode != 0 and "--db cannot be used with --live" in done.stderr
+
+
+def test_codex_l2_the_page_shows_live_alerts_from_the_live_file(tmp_path):
+    import json
+    from returndesk.data import DATA_DIR
+    from returndesk.lead_views import overview
+    from returndesk.leads import load_leads
+    readings = json.loads((DATA_DIR / "lead_chats.json").read_text())
+    live = store.connect(tmp_path / "leads-live.sqlite")
+    process_leads(live, load_leads(), readings, "live", lambda p: [{"result": "send_unknown", "error": "timeout"}])
+    view = overview(DATA_DIR, store.connect(tmp_path / "leads.sqlite"), live_conn=live)
+    assert view["mode"] == "live"
+    assert sum(r["status"] == "Delivery unknown: check 360dialog" for r in view["rows"]) == 17
+    assert sum(r["reason"] == "Delivery unknown: check 360dialog" for r in view["review"]) == 17

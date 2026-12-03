@@ -6,7 +6,7 @@ Send results are new log rows, never updates. Sales phone numbers and chat text 
 import json
 from datetime import datetime, timezone
 
-from .lead_alerts import QUEUED, SKIP_BAD_DATA, AlertDecision, decide_alert, received
+from .lead_alerts import QUEUED, SKIP_BAD_DATA, WINDOW, AlertDecision, decide_alert, received
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS lead_alerts (
@@ -37,7 +37,8 @@ BEGIN SELECT RAISE(ABORT, 'the alert log is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS lead_alert_log_no_delete BEFORE DELETE ON lead_alert_log
 BEGIN SELECT RAISE(ABORT, 'the alert log is append-only'); END;
 """
-COUNTED_RESULTS = {None, "dry_run", "sent"}  # a failed send does not count toward L7
+RESULT_EVENTS = ("dry_run", "sent", "sent_partial", "send_unknown", "send_failed", "send_started")
+COUNTED_RESULTS = {None, "dry_run", "sent", "sent_partial", "send_unknown", "send_started"}  # all but a confirmed failure
 
 
 def setup(conn) -> None:
@@ -54,21 +55,26 @@ def _log(conn, mode, submission_id, lead_id, event, detail) -> None:
 
 
 def last_result(conn, submission_id, mode):
-    row = conn.execute("SELECT event FROM lead_alert_log WHERE submission_id = ? AND mode = ? "
-                       "AND event IN ('dry_run', 'sent', 'send_failed') ORDER BY id DESC LIMIT 1",
-                       (submission_id, mode)).fetchone()
+    marks = ",".join("?" for _ in RESULT_EVENTS)
+    row = conn.execute(f"SELECT event FROM lead_alert_log WHERE submission_id = ? AND mode = ? "
+                       f"AND event IN ({marks}) ORDER BY id DESC LIMIT 1",
+                       (submission_id, mode, *RESULT_EVENTS)).fetchone()
     return row[0] if row else None
 
 
 def last_counted_alert(conn, lead, mode):
-    """The received_at of this lead's last alert of this mode (at or before this submission) that counts."""
+    """The received_at of this lead's nearest alert of this mode, before or after this submission, within 24
+    hours, that counts (anything but a confirmed failed send). None if there is none."""
     rows = conn.execute("SELECT submission_id, received_at FROM lead_alerts WHERE lead_id = ? AND mode = ? "
-                        "AND outcome = ? AND received_at <= ? AND submission_id != ? ORDER BY received_at DESC",
-                        (lead.lead_id, mode, QUEUED, lead.received_at, lead.submission_id)).fetchall()
-    for submission_id, received_at in rows:
-        if last_result(conn, submission_id, mode) in COUNTED_RESULTS:
-            return datetime.strptime(received_at, "%Y-%m-%dT%H:%M:%SZ")
-    return None
+                        "AND outcome = ? AND submission_id != ?", (lead.lead_id, mode, QUEUED, lead.submission_id))
+    this = received(lead)
+    nearest = None
+    for submission_id, received_at in rows.fetchall():
+        when = datetime.strptime(received_at, "%Y-%m-%dT%H:%M:%SZ")
+        if abs(this - when) < WINDOW and last_result(conn, submission_id, mode) in COUNTED_RESULTS:
+            if nearest is None or abs(this - when) < abs(this - nearest):
+                nearest = when
+    return nearest
 
 
 def record_decision(conn, lead, score, mode):
@@ -116,6 +122,13 @@ def record_bad_data(conn, lead, reason: str, mode: str) -> AlertDecision:
         conn.execute("ROLLBACK")
         raise
     return decision
+
+
+def reserve_send(conn, decision: AlertDecision, mode: str, **detail) -> None:
+    """Written before the network call, so an interrupted send still counts toward L7 and shows for review."""
+    conn.execute("BEGIN IMMEDIATE")
+    _log(conn, mode, decision.submission_id, decision.lead_id, "send_started", detail)
+    conn.execute("COMMIT")
 
 
 def record_send_result(conn, decision: AlertDecision, mode: str, result: dict) -> None:

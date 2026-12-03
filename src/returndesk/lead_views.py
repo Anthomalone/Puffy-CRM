@@ -20,7 +20,10 @@ OUTCOME_LABEL = {"skipped_duplicate": "Duplicate within 24 h", "skipped_not_hot"
                  "skipped_chat_only": "Hot only from the chat: review first", "skipped_bad_data": "Bad data: not checked",
                  "skipped_score_attempt": "Score attempt: no alert", "skipped_bad_phone": "Bad phone: no alert"}
 RESULT_LABEL = {"dry_run": "Alert queued (dry-run)", "sent": "Sent", "send_failed": "Send failed",
-                None: "Alert queued"}
+                "sent_partial": "Sent to some numbers only", "send_unknown": "Delivery unknown: check 360dialog",
+                "send_started": "Sending, or interrupted", None: "Alert queued"}
+REVIEW_RESULTS = {"send_failed": "WhatsApp send failed", "send_unknown": "Delivery unknown: check 360dialog",
+                  "sent_partial": "Sent to some numbers only", "send_started": "Send interrupted or still running"}
 FLAG_LABEL = {"review_chat_unclear": "chat unclear", "review_score_attempt": "score attempt", "support": "support",
               "review_chat_only_hot": "hot only from the chat"}
 ACTIONS = [("quiz_completed", "Completed the quiz"), ("cart_added", "Added a mattress to the cart"),
@@ -53,6 +56,15 @@ def shown_mode(conn) -> str:
     return "live" if any(a["mode"] == "live" for a in alerts(conn)) else "dry_run"
 
 
+def pick(dry_conn, live_conn):
+    """Live alerts are shown once any exist (in the live file), otherwise the dry-run ones."""
+    if live_conn is not None:
+        setup(live_conn)
+        if alerts(live_conn, "live"):
+            return live_conn
+    return dry_conn
+
+
 def status(alert) -> str:
     if alert is None:
         return "Not checked yet"
@@ -68,8 +80,10 @@ def review_reason(lead, score, alert):
         return "Hot only because of the chat: check before calling"
     if clean_phone(lead.phone) is None:
         return "Phone number is not valid"
-    if alert and alert["outcome"] == QUEUED and alert["last_result"] == "send_failed":
-        return "WhatsApp send failed"
+    if alert and alert["outcome"] == QUEUED and alert["last_result"] in REVIEW_RESULTS:
+        return REVIEW_RESULTS[alert["last_result"]]
+    if alert and alert["outcome"] == "skipped_bad_data":
+        return "Data could not be checked: " + alert["detail"].get("reason", "")
     return None
 
 
@@ -80,8 +94,9 @@ def _when(lead):
         return datetime.min
 
 
-def overview(data_dir: Path, conn, tier: str = "") -> dict:
+def overview(data_dir: Path, conn, tier: str = "", live_conn=None) -> dict:
     setup(conn)
+    conn = pick(conn, live_conn)
     data = load(data_dir)
     mode = shown_mode(conn)
     by_sid = {a["submission_id"]: a for a in alerts(conn, mode)}
@@ -109,10 +124,11 @@ def overview(data_dir: Path, conn, tier: str = "") -> dict:
     return {"rows": shown, "review": review, "counts": counts, "mode": mode, "notes": data["notes"], "tier": tier}
 
 
-def detail(data_dir: Path, conn, submission_id: str):
+def detail(data_dir: Path, conn, submission_id: str, live_conn=None):
     if not SUBMISSION_ID.match(submission_id or ""):
         return None
     setup(conn)
+    conn = pick(conn, live_conn)
     data = load(data_dir)
     lead = next((x for x in data["leads"] if x.submission_id == submission_id), None)
     if lead is None:

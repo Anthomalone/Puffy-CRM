@@ -54,6 +54,11 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
     def leads_db():
         return store.connect(leads_db_file)
 
+    def live_leads_db():
+        """The live file, read only when it exists (real sends are made from the command line only)."""
+        live_file = leads_db_file.parent / "leads-live.sqlite"
+        return store.connect(live_file) if live_file.exists() else None
+
     def current_ctx():
         """The saved data as it is on disk now: reloaded whenever a data file changes."""
         if injected:
@@ -260,15 +265,21 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         tier = request.args.get("tier", "")
         tier = tier if tier in ("hot", "warm", "cold") else ""
         conn = leads_db()
-        view = lead_views.overview(current_ctx().data_dir, conn, tier)
+        live = live_leads_db()
+        view = lead_views.overview(current_ctx().data_dir, conn, tier, live)
         conn.close()
+        if live:
+            live.close()
         return render_template("leads.html", v=view)
 
     @app.get("/leads/<sid>")
     def lead(sid):
         conn = leads_db()
-        d = lead_views.detail(current_ctx().data_dir, conn, sid)
+        live = live_leads_db()
+        d = lead_views.detail(current_ctx().data_dir, conn, sid, live)
         conn.close()
+        if live:
+            live.close()
         if d is None:
             abort(404)
         return render_template("lead.html", d=d)

@@ -2,8 +2,8 @@
 
 Order of the checks, first match wins: score attempt, bad phone, not hot, hot only because of the chat,
 duplicate, otherwise queued.
-L7 counts 24 hours on the submissions' own received_at clock, and only alerts of the same mode that did
-not fail to send.
+L7 counts 24 hours either side on the submissions' own received_at clock, and only alerts of the same mode
+that did not fail to send (a send that started, is unknown or reached some numbers counts).
 """
 import re
 from dataclasses import dataclass, field
@@ -116,6 +116,6 @@ def decide_alert(lead: Lead, score: LeadScore, last_counted_alert: Optional[date
         return out(SKIP_NOT_HOT)
     if CHAT_ONLY in score.flags:  # hot only because of the chat: a person looks first, no alert
         return out(SKIP_CHAT_ONLY)
-    if last_counted_alert is not None and received(lead) - last_counted_alert < WINDOW:
+    if last_counted_alert is not None and abs(received(lead) - last_counted_alert) < WINDOW:
         return out(SKIP_DUPLICATE, previous_alert_at=last_counted_alert.strftime("%Y-%m-%dT%H:%M:%SZ"))
     return out(QUEUED)

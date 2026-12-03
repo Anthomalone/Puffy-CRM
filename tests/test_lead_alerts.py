@@ -103,10 +103,11 @@ def test_L7_a_failed_send_does_not_count_and_can_be_resent(conn):
     failed = lambda params: [{"result": "send_failed", "recipient": 1, "error": "Invalid request"}]
     assert outcomes(conn, [lead("S-1")], mode="live", send=failed)["S-1"] == QUEUED
     assert outcomes(conn, [lead("S-2", at="2026-12-01T11:00:00Z")], mode="live", send=failed)["S-2"] == QUEUED
+    # (the signature of resend changed after the Codex review: it re-checks the current lead)
     ok = lambda params: [{"result": "sent", "recipient": 1, "message_id": "wamid.Y"}]
-    assert resend(conn, "S-1", "live", ok)["result"] == "sent"
+    assert resend(conn, lead("S-1"), {}, "live", ok)["result"] == "sent"
     with pytest.raises(ValueError):
-        resend(conn, "S-1", "live", ok)  # it was sent: never sent twice by hand
+        resend(conn, lead("S-1"), {}, "live", ok)  # it was sent: never sent twice by hand
 
 
 def test_a_second_run_adds_nothing_and_sends_nothing(conn):
@@ -188,3 +189,59 @@ def test_codex_l9_a_repeated_submission_id_is_never_reused(conn):
     results = process_leads(conn, [lead("S-1"), lead("S-1", lid="L-9", at="2026-12-01T11:00:00Z")], {}, "dry_run", dry)
     outcomes_ = [d.outcome for d, _, _ in results]
     assert outcomes_.count(QUEUED) == 1 and "skipped_bad_data" in outcomes_
+
+
+FAILED = lambda params: [{"result": "send_failed", "recipient": 1, "error": "http_400"}]
+SENT = lambda params: [{"result": "sent", "recipient": 1, "message_id": "wamid.Z"}]
+
+
+def test_codex_l1_a_resend_is_refused_when_another_alert_for_the_lead_went_out(conn):
+    outcomes(conn, [lead("S-1")], mode="live", send=FAILED)
+    outcomes(conn, [lead("S-2", at="2026-12-01T12:00:00Z")], mode="live", send=SENT)
+    with pytest.raises(ValueError, match="skipped_duplicate"):
+        resend(conn, lead("S-1"), {}, "live", SENT)
+
+
+def test_codex_l1_a_resend_is_refused_when_the_lead_is_no_longer_eligible(conn):
+    outcomes(conn, [lead("S-1")], mode="live", send=FAILED)
+    with pytest.raises(ValueError, match="skipped_bad_phone"):
+        resend(conn, lead("S-1", phone="12"), {}, "live", SENT)
+    assert any(e["event"] == "resend_refused" for e in alert_log(conn))
+
+
+def test_codex_l1_a_second_resend_after_the_first_started_is_refused(conn):
+    outcomes(conn, [lead("S-1")], mode="live", send=FAILED)
+    def first(params):  # while the first resend is "on the network", a second one is tried
+        with pytest.raises(ValueError):
+            resend(conn, lead("S-1"), {}, "live", SENT)
+        return SENT(params)
+    assert resend(conn, lead("S-1"), {}, "live", first)["result"] == "sent"
+
+
+def test_codex_l5_an_unknown_delivery_counts_and_is_never_resent(conn):
+    unknown = lambda params: [{"result": "send_unknown", "recipient": 1, "error": "timeout"}]
+    outcomes(conn, [lead("S-1")], mode="live", send=unknown)
+    assert outcomes(conn, [lead("S-2", at="2026-12-01T11:00:00Z")], mode="live", send=SENT)["S-2"] == SKIP_DUPLICATE
+    with pytest.raises(ValueError, match="not a confirmed failed send"):
+        resend(conn, lead("S-1"), {}, "live", SENT)
+
+
+def test_codex_l5_an_interrupted_send_still_counts(conn):
+    def crash(params):
+        raise RuntimeError("process stopped")
+    with pytest.raises(RuntimeError):
+        outcomes(conn, [lead("S-1")], mode="live", send=crash)
+    assert [e["event"] for e in alert_log(conn)][-1] == "send_started"
+    assert outcomes(conn, [lead("S-2", at="2026-12-01T11:00:00Z")], mode="live", send=SENT)["S-2"] == SKIP_DUPLICATE
+
+
+def test_codex_l2_an_earlier_submission_processed_later_is_still_a_duplicate(conn):
+    outcomes(conn, [lead("S-2", at="2026-12-01T12:00:00Z")], mode="live", send=SENT)
+    assert outcomes(conn, [lead("S-1", at="2026-12-01T11:00:00Z")], mode="live", send=SENT)["S-1"] == SKIP_DUPLICATE
+    assert outcomes(conn, [lead("S-3", at="2026-12-02T13:00:00Z")], mode="live", send=SENT)["S-3"] == QUEUED
+
+
+def test_codex_l5_some_numbers_failing_shows_as_partial():
+    from returndesk.lead_desk import combine
+    mixed = [{"result": "sent", "recipient": 1}, {"result": "send_failed", "recipient": 2}]
+    assert combine(mixed)["result"] == "sent_partial" and len(combine(mixed)["details"]) == 2
