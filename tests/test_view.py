@@ -177,3 +177,11 @@ def test_codex2_9_an_unreadable_image_stays_on_its_own_case(ctx, tmp_path):
     ctx.data_dir = data
     (data / "receipts" / "REQ-020.png").write_bytes(b"not an image")
     assert case_view(ctx, "REQ-020").status == "needs_human" and len(queue_rows(ctx)) == 40
+
+
+def test_codex2_11_a_saved_judgement_is_not_used_for_a_different_email(ctx):
+    ctx.drafts["REQ-020"]["review_flags"] = ["bypass_flag"]
+    assert case_view(ctx, "REQ-020").status == "needs_human"  # the flag applies to its own email
+    ctx.requests["REQ-020"]["body"] = "Hello, here is my receipt for the return."
+    v = case_view(ctx, "REQ-020")
+    assert v.status == "ready_for_approval" and v.draft is None  # new email: no old flag, no old draft

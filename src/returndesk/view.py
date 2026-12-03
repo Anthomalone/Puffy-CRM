@@ -18,7 +18,7 @@ from .draft_checks import Brief, check_draft, subject_for
 from .pipeline import assess, load_saved_extractions, make_brief
 from .rules import Order
 from .schemas import ReceiptExtraction
-from .versions import policy_version
+from .versions import policy_version, text_sha256
 
 log = logging.getLogger("returndesk.view")
 REQUEST_ID = re.compile(r"^REQ-\d{3}$")
@@ -89,6 +89,9 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
     saved_read = ctx.extractions.get(request_id)
     eligibility, proof = assess(request, order, saved_read, ctx.data_dir)
     saved_draft = ctx.drafts.get(request_id)
+    same_email = bool(saved_draft) and saved_draft.get("email_sha256") == text_sha256(request.get("body", ""))
+    if not same_email:  # a draft or a judgement made for another email is never used
+        saved_draft = None
     model_flag = bool(saved_draft and "bypass_flag" in saved_draft.get("review_flags", []))
     decision = decide_case(eligibility, proof, request.get("body", ""), model_flag=model_flag)
 

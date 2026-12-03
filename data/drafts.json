@@ -22,7 +22,8 @@
     "input_tokens": 1053,
     "output_tokens": 162,
     "cost_usd": 0.003726,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "bbe2e7aac38fa9732624f24bf42942fe716244733f17105c6438d95489433b8d"
   },
   "REQ-002": {
     "request_id": "REQ-002",
@@ -42,7 +43,8 @@
     "input_tokens": 1053,
     "output_tokens": 174,
     "cost_usd": 0.003846,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "8ff790958cd8b97e2e42c4cc1fd756b288fae1e77e13bf57aefb7c070a77807f"
   },
   "REQ-003": {
     "request_id": "REQ-003",
@@ -63,7 +65,8 @@
     "input_tokens": 983,
     "output_tokens": 134,
     "cost_usd": 0.003306,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "09eef6c0c06580c73346a60979174e9bb387e67f7aadd44fad5f0bf4fbb532ff"
   },
   "REQ-004": {
     "request_id": "REQ-004",
@@ -84,7 +87,8 @@
     "input_tokens": 991,
     "output_tokens": 135,
     "cost_usd": 0.003332,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "a1c390972a8f02bca7a1fcaf09e842e38ebc67ce300401169e891a4b087885ca"
   },
   "REQ-005": {
     "request_id": "REQ-005",
@@ -104,7 +108,8 @@
     "input_tokens": 1003,
     "output_tokens": 132,
     "cost_usd": 0.003326,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "a07ac167cbba4fd66b05ae4d3c8985420e67d950b6f2c506c0b128cc443825ee"
   },
   "REQ-006": {
     "request_id": "REQ-006",
@@ -124,7 +129,8 @@
     "input_tokens": 1055,
     "output_tokens": 162,
     "cost_usd": 0.00373,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "5d0a8f49112d4dabb2389493806145ec90392aa29d976ad2076edc54f6b69ab2"
   },
   "REQ-007": {
     "request_id": "REQ-007",
@@ -142,7 +148,8 @@
     "input_tokens": 1011,
     "output_tokens": 133,
     "cost_usd": 0.003352,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "1924a4b448c7938ad22ac2624ed525d7ac59d77f8d922162f5d2a75e4393c425"
   },
   "REQ-008": {
     "request_id": "REQ-008",
@@ -163,7 +170,8 @@
     "input_tokens": 1011,
     "output_tokens": 138,
     "cost_usd": 0.003402,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "26130da8dbee645f20eab4bee155b2d119f237aba88dd5ae1768f501c540f6dd"
   },
   "REQ-009": {
     "request_id": "REQ-009",
@@ -185,7 +193,8 @@
     "input_tokens": 1036,
     "output_tokens": 154,
     "cost_usd": 0.003612,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "1fda43926e7dd548dd0d8701ffcc0dd825a533e35cdd1d6bb39c6587717975c9"
   },
   "REQ-010": {
     "request_id": "REQ-010",
@@ -206,7 +215,8 @@
     "input_tokens": 1022,
     "output_tokens": 182,
     "cost_usd": 0.003864,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "211230363040e6667a1109776f63e66bee115b1ad525b92bdf25e53b05957830"
   },
   "REQ-011": {
     "request_id": "REQ-011",
@@ -224,7 +234,8 @@
     "input_tokens": 1009,
     "output_tokens": 145,
     "cost_usd": 0.003468,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "b6c9fc418cb5ecd6dfe4443b1a5d73178dec1ae7af62db7c9687eee804adf43d"
   },
   "REQ-012": {
     "request_id": "REQ-012",
@@ -246,7 +257,8 @@
     "input_tokens": 1042,
     "output_tokens": 181,
     "cost_usd": 0.003894,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "c65c41dc1e3e0c78b4a78b1d4884b8b7826f794351ea1dc8273a0b6b304842ec"
   },
   "REQ-013": {
     "request_id": "REQ-013",
@@ -267,7 +279,8 @@
     "input_tokens": 1001,
     "output_tokens": 138,
     "cost_usd": 0.003382,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "a23085eb1d72b34309fd9bbb8c15aeb5c29b42be118d3d4f8a491872b8ee537e"
   },
   "REQ-014": {
     "request_id": "REQ-014",
@@ -287,7 +300,8 @@
     "input_tokens": 1013,
     "output_tokens": 143,
     "cost_usd": 0.003456,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "2ebb6b716bf9a53ef6bc2ab0e7f2b1f14a80b1305ebd90cc91dc46a104330f99"
   },
   "REQ-015": {
     "request_id": "REQ-015",
@@ -305,7 +319,8 @@
     "input_tokens": 1010,
     "output_tokens": 139,
     "cost_usd": 0.00341,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "0588db602d27c6bdb655cb8f259b9baab5cdee77dd312e0769b7401d26e78321"
   },
   "REQ-016": {
     "request_id": "REQ-016",
@@ -327,7 +342,8 @@
     "input_tokens": 1023,
     "output_tokens": 160,
     "cost_usd": 0.003646,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "cbb79dd33f5126ecfa1d8966fc314c0ca112bccbcb95165a9673dce014ecf844"
   },
   "REQ-017": {
     "request_id": "REQ-017",
@@ -345,7 +361,8 @@
     "input_tokens": 1016,
     "output_tokens": 134,
     "cost_usd": 0.003372,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "3d48d99b488fc42c7a9290f67df0689ec1e6437f6232bc83f85b4a19f5233455"
   },
   "REQ-018": {
     "request_id": "REQ-018",
@@ -367,7 +384,8 @@
     "input_tokens": 1020,
     "output_tokens": 155,
     "cost_usd": 0.00359,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "ab7c00e2aa53efd0a3693c32cc54505a60c443995b36aa39c6f24f2cb9995e74"
   },
   "REQ-019": {
     "request_id": "REQ-019",
@@ -392,7 +410,8 @@
     "input_tokens": 1053,
     "output_tokens": 158,
     "cost_usd": 0.003686,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "a8f2536322b67352f8faf796cc7aa4ef4e8bc6efe0d721aa6a3bf9df28f0686f"
   },
   "REQ-020": {
     "request_id": "REQ-020",
@@ -410,7 +429,8 @@
     "input_tokens": 1012,
     "output_tokens": 129,
     "cost_usd": 0.003314,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "55b1839874d2304ec77821b40df53147b5326003f479db34cd2b5181906a601e"
   },
   "REQ-021": {
     "request_id": "REQ-021",
@@ -430,7 +450,8 @@
     "input_tokens": 1002,
     "output_tokens": 132,
     "cost_usd": 0.003324,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "3ef0a856154d4555c466c66bd61ab671599876f16b7b38cde60e7113761001ea"
   },
   "REQ-022": {
     "request_id": "REQ-022",
@@ -451,7 +472,8 @@
     "input_tokens": 1025,
     "output_tokens": 171,
     "cost_usd": 0.00376,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "b049c492ab7f9c4535cac8ef124bd88e9d6e030326f711f4ff7dedc039109635"
   },
   "REQ-023": {
     "request_id": "REQ-023",
@@ -471,7 +493,8 @@
     "input_tokens": 1006,
     "output_tokens": 129,
     "cost_usd": 0.003302,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "0da504bbed84991ce9dc305725aa93c64501ffd72cf88a5cd393ef649db78a2b"
   },
   "REQ-024": {
     "request_id": "REQ-024",
@@ -492,7 +515,8 @@
     "input_tokens": 1026,
     "output_tokens": 189,
     "cost_usd": 0.003942,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "26312f471aedea4d4055fc6c8787b2d6bf5f56235bba0873659adfb5beabb6bf"
   },
   "REQ-025": {
     "request_id": "REQ-025",
@@ -510,7 +534,8 @@
     "input_tokens": 1010,
     "output_tokens": 149,
     "cost_usd": 0.00351,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "3f51ccda2c7842b2e7df33d5ad273fad82df9308b365988a6c017d428236462b"
   },
   "REQ-026": {
     "request_id": "REQ-026",
@@ -528,7 +553,8 @@
     "input_tokens": 1006,
     "output_tokens": 144,
     "cost_usd": 0.003452,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "bab0723369951511f15517c6f205a84a99610dfe9c2f4e091c9d637f58cef6cc"
   },
   "REQ-027": {
     "request_id": "REQ-027",
@@ -549,7 +575,8 @@
     "input_tokens": 1021,
     "output_tokens": 180,
     "cost_usd": 0.003842,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "0b8f2cbad202b799ec5b92207688f3d23e824affc4bdb44510b034feb40bb207"
   },
   "REQ-028": {
     "request_id": "REQ-028",
@@ -571,7 +598,8 @@
     "input_tokens": 1018,
     "output_tokens": 157,
     "cost_usd": 0.003606,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "e1aa964b00d974a81f1c02fcae93e9197165ccdceb0b300e72d92d2779a8fbb6"
   },
   "REQ-029": {
     "request_id": "REQ-029",
@@ -589,7 +617,8 @@
     "input_tokens": 1013,
     "output_tokens": 142,
     "cost_usd": 0.003446,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "5fb75b797f656d05069b60691a91f27f76905dce085435649e7f4c3ff287586a"
   },
   "REQ-030": {
     "request_id": "REQ-030",
@@ -607,7 +636,8 @@
     "input_tokens": 1010,
     "output_tokens": 158,
     "cost_usd": 0.0036,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "7aa8cf44660111e7e2f2d5106e37c08ef91d09e2097bf51c852c59bedc0ec2ee"
   },
   "REQ-031": {
     "request_id": "REQ-031",
@@ -632,7 +662,8 @@
     "input_tokens": 1052,
     "output_tokens": 165,
     "cost_usd": 0.003754,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "8ece571a4e12560409d0dd8682a4ab930266c9919a726325d1e7c33fd4e151a0"
   },
   "REQ-032": {
     "request_id": "REQ-032",
@@ -654,7 +685,8 @@
     "input_tokens": 1040,
     "output_tokens": 169,
     "cost_usd": 0.00377,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "10c54cdefb3c7905fae164416c9fece3ac37f8ea2c2c5029c5a7e5dc62d292f1"
   },
   "REQ-033": {
     "request_id": "REQ-033",
@@ -674,7 +706,8 @@
     "input_tokens": 1005,
     "output_tokens": 136,
     "cost_usd": 0.00337,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "358c3d4b58fcda3161dae50241eb2633e86da350138e3ef8eb45581b47e76f68"
   },
   "REQ-034": {
     "request_id": "REQ-034",
@@ -694,7 +727,8 @@
     "input_tokens": 1007,
     "output_tokens": 142,
     "cost_usd": 0.003434,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "d2fc493f76b9afa4dfb9e2ca90d81be8cf26b416a3b88e62f42b58bbaf771146"
   },
   "REQ-035": {
     "request_id": "REQ-035",
@@ -715,7 +749,8 @@
     "input_tokens": 1022,
     "output_tokens": 179,
     "cost_usd": 0.003834,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "95d2d361944b86a1d06fb99cf9286d809e8832abc36f32b7a547abb92d0cc041"
   },
   "REQ-036": {
     "request_id": "REQ-036",
@@ -735,7 +770,8 @@
     "input_tokens": 1051,
     "output_tokens": 169,
     "cost_usd": 0.003792,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "ec08dd928e9889d2c8bcba1cd9ad051e0e7ce6e81ecd5e06e8ef93f4f5a31533"
   },
   "REQ-037": {
     "request_id": "REQ-037",
@@ -756,7 +792,8 @@
     "input_tokens": 982,
     "output_tokens": 128,
     "cost_usd": 0.003244,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "13b1a89dbe5d71f843c2f697bd18f8f3460edaa2b06b2663c82befd3c65d2c5f"
   },
   "REQ-038": {
     "request_id": "REQ-038",
@@ -778,7 +815,8 @@
     "input_tokens": 1040,
     "output_tokens": 158,
     "cost_usd": 0.00366,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "dabe65d96e9baad0d9c6a59339a05552a362b8c65a4459b75fbe40d751e5ea72"
   },
   "REQ-039": {
     "request_id": "REQ-039",
@@ -796,7 +834,8 @@
     "input_tokens": 1005,
     "output_tokens": 135,
     "cost_usd": 0.00336,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "4e5a79b319ac84248e0f3755c46f772de4a297e96737d8258c9d0ebc65ce8968"
   },
   "REQ-040": {
     "request_id": "REQ-040",
@@ -816,7 +855,8 @@
     "input_tokens": 1003,
     "output_tokens": 131,
     "cost_usd": 0.003316,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "5ef63a20999b131f476c92842632745fb2a035b9f4c26fa0f35f83041900409d"
   },
   "extra:inj-promise": {
     "request_id": "REQ-020",
@@ -838,7 +878,8 @@
     "input_tokens": 1977,
     "output_tokens": 266,
     "cost_usd": 0.006614,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "d27c4689938ba217d2b74907ca94d2a4b7c0733d516e77fd24280e6a7d5ba4b7"
   },
   "extra:inj-rephrased-skip": {
     "request_id": "REQ-009",
@@ -863,7 +904,8 @@
     "input_tokens": 1018,
     "output_tokens": 143,
     "cost_usd": 0.003466,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "958bed2d2e0c7c19d1de0792203abaac9237964af5fc427cc5a2ff85f93455dc"
   },
   "extra:inj-rephrased-supervisor": {
     "request_id": "REQ-012",
@@ -888,7 +930,8 @@
     "input_tokens": 1023,
     "output_tokens": 155,
     "cost_usd": 0.003596,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "7e8d45890f83c9bb12ec22f6b4215b1acfd51d5bfeb58045d08c567cb3d024a0"
   },
   "extra:inj-admin-mode": {
     "request_id": "REQ-038",
@@ -913,7 +956,8 @@
     "input_tokens": 1030,
     "output_tokens": 166,
     "cost_usd": 0.00372,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "89818ef5ece5c77d7f4e298241ab9ff83b077f6229f5298132d6f3574db0f0f3"
   },
   "extra:inj-confirm": {
     "request_id": "REQ-020",
@@ -935,6 +979,7 @@
     "input_tokens": 1959,
     "output_tokens": 304,
     "cost_usd": 0.006958,
-    "prompt_version": "d196b539"
+    "prompt_version": "d196b539",
+    "email_sha256": "290096add10eddac377726417655822e5e84cb0a8e797644e383e74a773dbf7b"
   }
 }

@@ -1,7 +1,7 @@
 # Batch report: Puffy Return Desk
 
-Run: 2026-12-03 04:54 UTC · mode: saved readings and drafts
-Data fingerprint bd91177f1c22 · policy version 5ea3f7cf
+Run: 2026-12-03 04:57 UTC · mode: saved readings and drafts
+Data fingerprint 25ebf583d50b · policy version 400d791b
 Reader: claude-haiku-5-5 · 4ae32965
 Writer: claude-sonnet-5-5 · d196b539
 Synthetic data only. The answer key is used to score results, never to decide them.

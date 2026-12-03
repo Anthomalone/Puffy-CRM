@@ -24,3 +24,8 @@ def prompt_version(instructions: str, schema: dict) -> str:
 
 def policy_version(files=None) -> str:
     return short_hash(*[(Path(f).read_bytes() if Path(f).exists() else b"missing") for f in (files or POLICY_FILES)])
+
+
+def text_sha256(text: str) -> str:
+    """Fingerprint of a customer email, so a saved judgement is only used for that exact email."""
+    return hashlib.sha256((text or "").encode("utf-8")).hexdigest()

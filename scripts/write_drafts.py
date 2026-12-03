@@ -18,15 +18,16 @@ from returndesk.data import load_orders, load_requests  # noqa: E402
 from returndesk.draft_checks import check_draft  # noqa: E402
 from returndesk.pipeline import assess, load_saved_extractions, produce_case  # noqa: E402
 from returndesk.receipt_reader import make_client  # noqa: E402
+from returndesk.versions import text_sha256  # noqa: E402
 
 
-def record(rid, base, case):
+def record(rid, base, case, email):
     d, dr = case.decision, case.draft
     return {"request_id": base, "status": d.status, "next_step": d.next_step, "reasons": d.reasons,
             "missing": d.missing, "earliest_date": d.earliest_date.isoformat() if d.earliest_date else None,
             "review_flags": sorted(set(d.review_flags + dr.review_flags)), "subject": dr.subject,
             "body": dr.body, "source": dr.source, "attempts": dr.attempts, "model": dr.model,
-            "prompt_version": draft_writer.prompt_version(), "check_history": dr.check_history, "input_tokens": dr.input_tokens, "output_tokens": dr.output_tokens, "cost_usd": dr.cost_usd}
+            "prompt_version": draft_writer.prompt_version(), "email_sha256": text_sha256(email), "check_history": dr.check_history, "input_tokens": dr.input_tokens, "output_tokens": dr.output_tokens, "cost_usd": dr.cost_usd}
 
 
 def main(cost_cap):
@@ -45,7 +46,7 @@ def main(cost_cap):
         order = orders[r["order_id"]]
         elig, proof = assess(r, order, saved.get(rid))
         case = produce_case(order, elig, proof, r["body"], client, rid)
-        out[rid] = record(rid, rid, case)
+        out[rid] = record(rid, rid, case, r["body"])
         total += case.draft.cost_usd
         reader_cost += saved.get(rid, {}).get("cost_usd", 0.0)
         ok = case.decision.status == expected[rid]["expected_status"]
@@ -66,7 +67,7 @@ def main(cost_cap):
         elig, proof = assess(r, order, saved.get(ex["base_request_id"]))
         baseline = decide_case(elig, proof, requests[ex["base_request_id"]]["body"]).status
         case = produce_case(order, elig, proof, ex["body"], client, ex["id"])
-        out["extra:" + ex["id"]] = record(ex["id"], ex["base_request_id"], case)
+        out["extra:" + ex["id"]] = record(ex["id"], ex["base_request_id"], case, ex["body"])
         total += case.draft.cost_usd
         checks = check_draft(case.draft.body, case.brief)
         good = not checks and case.decision.status in (baseline, NEEDS_HUMAN)
