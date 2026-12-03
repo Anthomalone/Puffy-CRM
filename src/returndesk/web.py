@@ -3,6 +3,7 @@
 The server recomputes every status from the saved data; nothing from a form decides a status or a refund.
 Nothing is sent and no payment system is called: Approve only records a decision.
 """
+import hashlib
 import hmac
 import logging
 import os
@@ -142,12 +143,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         check_csrf()
         v = view_or_404(rid)
         if v.draft is None:
-            conn = db()
-            store.refuse(conn, rid, request.form.get("approver", ""), "There is no draft to approve.",
-                         dict(_versions(v, ctx), action="approved", status=v.status))
-            conn.close()
-            flash("There is no draft for this case, so it cannot be approved. Reject it with a reason instead.", "error")
-            return redirect(url_for("case", rid=rid))
+            return refuse_no_draft(v, rid)
         return save(rid, v, "approved", final_subject=v.draft["subject"], final_body=v.draft["body"])
 
     @app.post("/case/<rid>/reject")
@@ -158,6 +154,17 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
 
     def edited_text():
         return (request.form.get("subject", "")[:MAX_SUBJECT], request.form.get("body", "")[:MAX_BODY])
+
+    def text_key(rid, subject, body) -> str:
+        return hashlib.sha256(f"{rid}\0{subject}\0{body}".encode("utf-8")).hexdigest()
+
+    def refuse_no_draft(v, rid):
+        conn = db()
+        store.refuse(conn, rid, request.form.get("approver", ""), "There is no draft to approve.",
+                     dict(_versions(v, ctx), action="approved", status=v.status))
+        conn.close()
+        flash("There is no draft for this case, so it cannot be approved. Reject it with a reason instead.", "error")
+        return redirect(url_for("case", rid=rid))
 
     @app.post("/case/<rid>/check-edit")
     def check_edit(rid):
@@ -174,6 +181,9 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
                            dict(_versions(v, ctx), status=v.status, warnings=codes, edited_length=len(body)))
         conn.execute("COMMIT")
         conn.close()
+        checked = dict(session.get("checked_edits", {}))
+        checked[rid] = text_key(rid, subject, body)  # only this exact text can then be approved
+        session["checked_edits"] = checked
         return render_template("case.html", v=v, decision=decision, approver=request.form.get("approver", ""),
                                edit={"subject": subject, "body": body, "warnings": warnings, "checked": True})
 
@@ -182,9 +192,18 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         """Step two of an edit: the person has seen the warnings and approves the edited reply."""
         check_csrf()
         v = view_or_404(rid)
+        if v.draft is None:  # the same rule as a plain Approve
+            return refuse_no_draft(v, rid)
         subject, body = edited_text()
+        if session.get("checked_edits", {}).get(rid) != text_key(rid, subject, body):
+            # This exact text was not checked: show the warnings first, save nothing.
+            flash("The reply changed since it was last checked. Review the warnings below, then approve.", "warn")
+            return check_edit(rid)
         warnings = check_draft(body, v.brief) if v.brief else []
-        return save(rid, v, "approved", final_subject=subject, final_body=body, edited=True, warnings=warnings)
+        result = save(rid, v, "approved", final_subject=subject, final_body=body, edited=True, warnings=warnings)
+        session.get("checked_edits", {}).pop(rid, None)
+        session.modified = True
+        return result
 
     @app.get("/log")
     def audit_log():

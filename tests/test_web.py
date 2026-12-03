@@ -169,6 +169,7 @@ def test_an_approved_edit_is_saved_with_the_original_draft_kept(setup):
     client, ctx, db = setup
     original = ctx.drafts["REQ-020"]["body"]
     edited = original.replace("Thank you", "Many thanks")
+    post(client, "/case/REQ-020/check-edit", "REQ-020", approver="Sam", subject="Your return", body=edited)
     post(client, "/case/REQ-020/approve-edited", "REQ-020", approver="Sam", subject="Your return", body=edited)
     d = decision(db, "REQ-020")
     assert d["edited"] == 1 and d["final_body"] == edited and d["snapshot"]["original_body"] == original
@@ -178,6 +179,7 @@ def test_an_approved_edit_is_saved_with_the_original_draft_kept(setup):
 def test_an_edit_with_problems_can_still_be_approved_and_the_warnings_are_saved(setup):
     client, ctx, db = setup
     body = ctx.drafts["REQ-009"]["body"].replace("Puffy Support Team", "Refund within 3 days.\n\nPuffy Support Team")
+    post(client, "/case/REQ-009/check-edit", "REQ-009", approver="Sam", subject="s", body=body)
     post(client, "/case/REQ-009/approve-edited", "REQ-009", approver="Sam", subject="s", body=body)
     d = decision(db, "REQ-009")
     assert "timing_promise" in d["snapshot"]["edit_warnings"] and d["refund_ready"] == 0
@@ -195,3 +197,29 @@ def test_codex11_name_and_reason_fields_warn_against_personal_data(setup):
     client, _, _ = setup
     html = client.get("/case/REQ-001").get_data(as_text=True)
     assert "Do not type customer details here" in html and "no names, emails or phone numbers" in html
+
+
+def test_codex1_an_edit_must_be_checked_before_it_can_be_approved(setup):
+    client, ctx, db = setup
+    body = ctx.drafts["REQ-020"]["body"].replace("Puffy Support Team", "Your $100 refund arrives tomorrow.\n\nPuffy Support Team")
+    html = post(client, "/case/REQ-020/approve-edited", "REQ-020", approver="Sam", subject="s", body=body).get_data(as_text=True)
+    assert decision(db, "REQ-020") is None  # not saved: the text was never checked
+    assert "changed since it was last checked" in html and "mentions an amount of money" in html
+    post(client, "/case/REQ-020/approve-edited", "REQ-020", approver="Sam", subject="s", body=body)
+    assert decision(db, "REQ-020")["edited"] == 1  # now it was checked, the person may approve it
+
+
+def test_codex1_changing_the_text_after_the_check_needs_a_new_check(setup):
+    client, ctx, db = setup
+    body = ctx.drafts["REQ-020"]["body"]
+    post(client, "/case/REQ-020/check-edit", "REQ-020", approver="Sam", subject="s", body=body)
+    post(client, "/case/REQ-020/approve-edited", "REQ-020", approver="Sam", subject="s", body=body + " $5")
+    assert decision(db, "REQ-020") is None
+
+
+def test_codex1_an_edit_cannot_approve_a_case_without_a_draft(setup):
+    client, ctx, db = setup
+    del ctx.drafts["REQ-009"]
+    post(client, "/case/REQ-009/check-edit", "REQ-009", approver="Sam", subject="s", body="Hi")
+    post(client, "/case/REQ-009/approve-edited", "REQ-009", approver="Sam", subject="s", body="Hi")
+    assert decision(db, "REQ-009") is None
