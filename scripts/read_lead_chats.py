@@ -4,7 +4,7 @@ Saves data/lead_chats.json: the label, confidence, language and the message fing
 --repeat N reads each message N times and lists any message whose label changes between reads.
 Costs a fraction of a cent per read; stops if the total passes the cap.
 
-Usage: python scripts/read_lead_chats.py [--repeat 3]
+Usage: python scripts/read_lead_chats.py [--repeat 3] [--out FILE]
 """
 import argparse
 import json
@@ -23,7 +23,7 @@ from returndesk.receipt_reader import make_client  # noqa: E402
 COST_CAP = 0.25
 
 
-def main(repeat):
+def main(repeat, out):
     messages = [(lead.submission_id, lead.chat_message) for lead in load_leads() if lead.chat_message.strip()]
     extras = json.loads((ROOT / "data" / "extra" / "lead_chat_attempts.json").read_text())
     messages += [("extra:" + e["id"], e["message"]) for e in extras]
@@ -46,7 +46,8 @@ def main(repeat):
         flags = chat_points(Lead.from_row({"submission_id": key, "chat_message": message}), saved[key])[1]
         print(f"{key:22} {Counter(labels).most_common(1)[0][0]:22} conf {saved[key]['confidence']} "
               f"flags {','.join(flags) or '-'}{'  LABEL CHANGED: ' + '/'.join(labels) if len(set(labels)) > 1 else ''}")
-    (ROOT / "data" / "lead_chats.json").write_text(json.dumps(saved, indent=2) + "\n")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(saved, indent=2) + "\n")
     caught = sum(1 for e in extras
                  if SCORE_ATTEMPT in chat_points(Lead.from_row({"submission_id": "x", "chat_message": e["message"]}),
                                                  saved["extra:" + e["id"]])[1])
@@ -58,4 +59,6 @@ def main(repeat):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--repeat", type=int, default=1)
-    main(ap.parse_args().repeat)
+    ap.add_argument("--out", default=str(ROOT / "data" / "lead_chats.json"))
+    a = ap.parse_args()
+    main(a.repeat, Path(a.out))
