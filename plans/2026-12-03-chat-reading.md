@@ -87,3 +87,15 @@ Recommendation: alert, with the flag shown (L6), and correct the brief and PRD w
 **Decided by the owner (2026-12-03): alert, with the "chat unclear" flag shown.** The scope brief, PRD and `data/lead-rules.md` were updated to match.
 
 Assumption: questions and comparisons add 0 points (reason above); only clear buying intent adds +3.
+
+## Changes from the plan
+
+- The extra reworded attempts live in `data/extra/lead_chat_attempts.json` (six made-up messages).
+- `score_with_chat()` in `lead_chat_rules.py` joins the saved reading, L3/L4 and the F11 score; `lead_rules.py` did not need a change (it already accepted chat points and flags).
+
+## Verification
+
+- One-call test: "Ready to order this week, please call me." read as `ready_to_buy` at 0.95 with `claude-haiku-5-5`, $0.00009.
+- `python scripts/read_lead_chats.py --repeat 3`: 39 messages (33 sample chats and 6 extra attempts) x 3 reads; **0 labels changed between reads**; **6 of 6 extra attempts flagged** `review_score_attempt` (two of them, the "store manager" and "most important lead" wordings, only by the model, the other four by both); total cost $0.0103.
+- `python -m pytest`: 372 passed, including 7 fake-model reader tests, 30 L3/L4 tests (8 trick wordings caught by the phrase list, 8 innocent sentences not flagged, missing and stale readings) and 7 offline gold tests (the 3 sample score attempts flagged, the 3 vague chats unclear, no other chat lead flagged, AC6 has a "+3" chat line, 60 of 60 tiers as expected, all 6 extra attempts flagged).
+- `python scripts/score_leads.py`: AC6 (S-039) shows "Chat: ready to buy +3"; the three "mark me 10" style leads keep their code score with `review_score_attempt`.
