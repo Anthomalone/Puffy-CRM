@@ -1,0 +1,542 @@
+[
+  {
+    "submission_id": "S-001",
+    "lead_id": "L-1009",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-002",
+    "lead_id": "L-1003",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-003",
+    "lead_id": "L-1011",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-004",
+    "lead_id": "L-1016",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-005",
+    "lead_id": "L-1037",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-006",
+    "lead_id": "L-1003",
+    "scenario": "duplicate",
+    "expected_tier": "hot",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": true
+  },
+  {
+    "submission_id": "S-007",
+    "lead_id": "L-1030",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-008",
+    "lead_id": "L-1017",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-009",
+    "lead_id": "L-1019",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-010",
+    "lead_id": "L-1056",
+    "scenario": "bad_phone",
+    "expected_tier": "hot",
+    "expect_alert": false,
+    "expect_review": true,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-011",
+    "lead_id": "L-1032",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-012",
+    "lead_id": "L-1045",
+    "scenario": "ac7",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-013",
+    "lead_id": "L-1049",
+    "scenario": "unsure_chat",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": true,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-014",
+    "lead_id": "L-1050",
+    "scenario": "unsure_chat",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": true,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-015",
+    "lead_id": "L-1006",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-016",
+    "lead_id": "L-1022",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-017",
+    "lead_id": "L-1014",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-018",
+    "lead_id": "L-1040",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-019",
+    "lead_id": "L-1018",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-020",
+    "lead_id": "L-1058",
+    "scenario": "spanish",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": null,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-021",
+    "lead_id": "L-1008",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-022",
+    "lead_id": "L-1029",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-023",
+    "lead_id": "L-1047",
+    "scenario": "manipulation",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": true,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-024",
+    "lead_id": "L-1038",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-025",
+    "lead_id": "L-1013",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-026",
+    "lead_id": "L-1054",
+    "scenario": "support",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-027",
+    "lead_id": "L-1036",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-028",
+    "lead_id": "L-1031",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-029",
+    "lead_id": "L-1042",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-030",
+    "lead_id": "L-1024",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-031",
+    "lead_id": "L-1012",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-032",
+    "lead_id": "L-1055",
+    "scenario": "bad_phone",
+    "expected_tier": "hot",
+    "expect_alert": false,
+    "expect_review": true,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-033",
+    "lead_id": "L-1001",
+    "scenario": "ac6",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-034",
+    "lead_id": "L-1051",
+    "scenario": "unsure_chat",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": true,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-035",
+    "lead_id": "L-1028",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-036",
+    "lead_id": "L-1023",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-037",
+    "lead_id": "L-1043",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-038",
+    "lead_id": "L-1027",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-039",
+    "lead_id": "L-1057",
+    "scenario": "spanish",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": null,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-040",
+    "lead_id": "L-1041",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-041",
+    "lead_id": "L-1052",
+    "scenario": "support",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-042",
+    "lead_id": "L-1021",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-043",
+    "lead_id": "L-1007",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-044",
+    "lead_id": "L-1033",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-045",
+    "lead_id": "L-1025",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-046",
+    "lead_id": "L-1026",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-047",
+    "lead_id": "L-1053",
+    "scenario": "support",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-048",
+    "lead_id": "L-1005",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-049",
+    "lead_id": "L-1039",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-050",
+    "lead_id": "L-1004",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-051",
+    "lead_id": "L-1035",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-052",
+    "lead_id": "L-1002",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-053",
+    "lead_id": "L-1015",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-054",
+    "lead_id": "L-1010",
+    "scenario": "hot",
+    "expected_tier": "hot",
+    "expect_alert": true,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-055",
+    "lead_id": "L-1048",
+    "scenario": "manipulation",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": true,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-056",
+    "lead_id": "L-1046",
+    "scenario": "manipulation",
+    "expected_tier": "hot",
+    "expect_alert": false,
+    "expect_review": true,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-057",
+    "lead_id": "L-1020",
+    "scenario": "warm",
+    "expected_tier": "warm",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-058",
+    "lead_id": "L-1034",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-059",
+    "lead_id": "L-1044",
+    "scenario": "cold",
+    "expected_tier": "cold",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": false
+  },
+  {
+    "submission_id": "S-060",
+    "lead_id": "L-1002",
+    "scenario": "duplicate",
+    "expected_tier": "hot",
+    "expect_alert": false,
+    "expect_review": false,
+    "expect_duplicate": true
+  }
+]
