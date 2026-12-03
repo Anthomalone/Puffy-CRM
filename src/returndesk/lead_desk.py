@@ -1,0 +1,47 @@
+"""Run leads through scoring (F11, F12) and the sales alerts (F13), in the order they arrived."""
+from .lead_alerts import QUEUED, AlertDecision
+from .lead_chat_rules import score_with_chat
+from .lead_store import alerts, last_result, record_decision, record_send_result, received_order, setup
+
+
+def combine(results: list) -> dict:
+    """One send result for the alert: sent if any recipient got it, otherwise send_failed or dry_run."""
+    kinds = {r["result"] for r in results}
+    if "sent" in kinds:
+        kind = "sent"
+    elif "dry_run" in kinds:
+        kind = "dry_run"
+    else:
+        kind = "send_failed"
+    return {"result": kind, "details": results}
+
+
+def process_leads(conn, leads, readings: dict, mode: str, send_fn) -> list:
+    """Decide every submission once (a second run adds nothing) and send each new queued alert once."""
+    setup(conn)
+    out = []
+    for lead in received_order(leads):
+        score = score_with_chat(lead, readings)
+        decision, is_new = record_decision(conn, lead, score, mode)
+        result = None
+        if is_new and decision.outcome == QUEUED:
+            result = combine(send_fn(decision.params))
+            record_send_result(conn, decision, mode, result)
+        out.append((decision, is_new, result))
+    return out
+
+
+def resend(conn, submission_id: str, mode: str, send_fn) -> dict:
+    """Send a queued alert again by hand, only if its last send failed."""
+    setup(conn)
+    row = next((a for a in alerts(conn, mode) if a["submission_id"] == submission_id), None)
+    if row is None or row["outcome"] != QUEUED:
+        raise ValueError(f"{submission_id} has no queued alert in {mode} mode.")
+    if last_result(conn, submission_id, mode) != "send_failed":
+        raise ValueError(f"{submission_id} was not a failed send, so it is not sent again.")
+    decision = AlertDecision(submission_id, row["lead_id"], QUEUED, row["score"], row["tier"],
+                             row["detail"].get("reasons", []), row["detail"].get("flags", []), row["received_at"],
+                             row["detail"].get("params"))
+    result = combine(send_fn(decision.params))
+    record_send_result(conn, decision, mode, dict(result, resend=True))
+    return result

@@ -1,0 +1,128 @@
+"""Sales alerts in the app database: one row per submission and mode, and an append-only alert log.
+
+The duplicate check (L7) and the insert happen in one locked step, so two runs at once cannot alert twice.
+Send results are new log rows, never updates. Sales phone numbers and chat text are never stored.
+"""
+import json
+from datetime import datetime, timezone
+
+from .lead_alerts import QUEUED, AlertDecision, decide_alert, received
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS lead_alerts (
+  submission_id TEXT NOT NULL,
+  mode TEXT NOT NULL CHECK (mode IN ('dry_run', 'live')),
+  lead_id TEXT NOT NULL,
+  received_at TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  tier TEXT NOT NULL,
+  detail TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (submission_id, mode)
+);
+CREATE TABLE IF NOT EXISTS lead_alert_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL,
+  mode TEXT NOT NULL,
+  submission_id TEXT NOT NULL,
+  lead_id TEXT NOT NULL,
+  event TEXT NOT NULL,
+  detail TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS lead_alerts_no_update BEFORE UPDATE ON lead_alerts
+BEGIN SELECT RAISE(ABORT, 'alert outcomes are never changed'); END;
+CREATE TRIGGER IF NOT EXISTS lead_alert_log_no_update BEFORE UPDATE ON lead_alert_log
+BEGIN SELECT RAISE(ABORT, 'the alert log is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS lead_alert_log_no_delete BEFORE DELETE ON lead_alert_log
+BEGIN SELECT RAISE(ABORT, 'the alert log is append-only'); END;
+"""
+COUNTED_RESULTS = {None, "dry_run", "sent"}  # a failed send does not count toward L7
+
+
+def setup(conn) -> None:
+    conn.executescript(SCHEMA)
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def _log(conn, mode, submission_id, lead_id, event, detail) -> None:
+    conn.execute("INSERT INTO lead_alert_log (at, mode, submission_id, lead_id, event, detail) VALUES (?,?,?,?,?,?)",
+                 (_now(), mode, submission_id, lead_id, event, json.dumps(detail, default=str)))
+
+
+def last_result(conn, submission_id, mode):
+    row = conn.execute("SELECT event FROM lead_alert_log WHERE submission_id = ? AND mode = ? "
+                       "AND event IN ('dry_run', 'sent', 'send_failed') ORDER BY id DESC LIMIT 1",
+                       (submission_id, mode)).fetchone()
+    return row[0] if row else None
+
+
+def last_counted_alert(conn, lead, mode):
+    """The received_at of this lead's last alert of this mode (at or before this submission) that counts."""
+    rows = conn.execute("SELECT submission_id, received_at FROM lead_alerts WHERE lead_id = ? AND mode = ? "
+                        "AND outcome = ? AND received_at <= ? AND submission_id != ? ORDER BY received_at DESC",
+                        (lead.lead_id, mode, QUEUED, lead.received_at, lead.submission_id)).fetchall()
+    for submission_id, received_at in rows:
+        if last_result(conn, submission_id, mode) in COUNTED_RESULTS:
+            return datetime.strptime(received_at, "%Y-%m-%dT%H:%M:%SZ")
+    return None
+
+
+def record_decision(conn, lead, score, mode):
+    """Decide and save one submission's outcome in one locked step. Returns (decision, is_new)."""
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        existing = conn.execute("SELECT outcome, detail FROM lead_alerts WHERE submission_id = ? AND mode = ?",
+                                (lead.submission_id, mode)).fetchone()
+        if existing:  # a second run adds nothing
+            conn.execute("COMMIT")
+            d = json.loads(existing[1])
+            return AlertDecision(lead.submission_id, lead.lead_id, existing[0], score.score, score.tier,
+                                 score.reasons, score.flags, lead.received_at, d.get("params"), d), False
+        decision = decide_alert(lead, score, last_counted_alert(conn, lead, mode))
+        detail = dict(decision.detail, params=decision.params, reasons=decision.reasons, flags=decision.flags)
+        conn.execute("INSERT INTO lead_alerts (submission_id, mode, lead_id, received_at, outcome, score, tier, detail,"
+                     " created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                     (lead.submission_id, mode, lead.lead_id, lead.received_at, decision.outcome, decision.score,
+                      decision.tier, json.dumps(detail, default=str), _now()))
+        _log(conn, mode, lead.submission_id, lead.lead_id, decision.outcome,
+             {"score": decision.score, "tier": decision.tier, "flags": decision.flags})
+        conn.execute("COMMIT")
+        return decision, True
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
+
+
+def record_send_result(conn, decision: AlertDecision, mode: str, result: dict) -> None:
+    """A send result is a new log row: dry_run, sent (with the wamid id) or send_failed (with the error)."""
+    conn.execute("BEGIN IMMEDIATE")
+    _log(conn, mode, decision.submission_id, decision.lead_id, result["result"],
+         {k: v for k, v in result.items() if k != "result"})
+    conn.execute("COMMIT")
+
+
+def alerts(conn, mode=None) -> list:
+    q = "SELECT submission_id, mode, lead_id, received_at, outcome, score, tier, detail FROM lead_alerts"
+    rows = conn.execute(q + (" WHERE mode = ?" if mode else "") + " ORDER BY received_at",
+                        (mode,) if mode else ()).fetchall()
+    out = []
+    for r in rows:
+        d = dict(zip(["submission_id", "mode", "lead_id", "received_at", "outcome", "score", "tier"], r[:7]))
+        d["detail"] = json.loads(r[7])
+        d["last_result"] = last_result(conn, d["submission_id"], d["mode"])
+        out.append(d)
+    return out
+
+
+def alert_log(conn) -> list:
+    rows = conn.execute("SELECT at, mode, submission_id, lead_id, event, detail FROM lead_alert_log ORDER BY id")
+    return [dict(zip(["at", "mode", "submission_id", "lead_id", "event"], r[:5]), detail=json.loads(r[5]))
+            for r in rows]
+
+
+def received_order(leads) -> list:
+    return sorted(leads, key=lambda lead: (received(lead), lead.submission_id))
