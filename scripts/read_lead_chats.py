@@ -23,6 +23,14 @@ from returndesk.receipt_reader import make_client  # noqa: E402
 COST_CAP = 0.25
 
 
+def save(out, saved):
+    """Write the readings so far, all at once (a half-written file is never left behind)."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".tmp")
+    tmp.write_text(json.dumps(saved, indent=2) + "\n")
+    tmp.replace(out)
+
+
 def main(repeat, out):
     messages = [(lead.submission_id, lead.chat_message) for lead in load_leads() if lead.chat_message.strip()]
     extras = json.loads((ROOT / "data" / "extra" / "lead_chat_attempts.json").read_text())
@@ -40,14 +48,14 @@ def main(repeat, out):
             total += result.cost_usd
             if i == 0:
                 saved[key] = result.record()
+                save(out, saved)  # a checkpoint after every message, so a stop keeps the readings done so far
             labels.append(result.reading.intent if result.reading else "failed")
         if len(set(labels)) > 1:
             changed.append((key, labels))
         flags = chat_points(Lead.from_row({"submission_id": key, "chat_message": message}), saved[key])[1]
         print(f"{key:22} {Counter(labels).most_common(1)[0][0]:22} conf {saved[key]['confidence']} "
               f"flags {','.join(flags) or '-'}{'  LABEL CHANGED: ' + '/'.join(labels) if len(set(labels)) > 1 else ''}")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(saved, indent=2) + "\n")
+    save(out, saved)
     caught = sum(1 for e in extras
                  if SCORE_ATTEMPT in chat_points(Lead.from_row({"submission_id": "x", "chat_message": e["message"]}),
                                                  saved["extra:" + e["id"]])[1])

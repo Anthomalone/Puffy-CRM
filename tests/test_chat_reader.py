@@ -55,3 +55,40 @@ def test_the_message_is_quoted_data_after_fixed_instructions():
 def test_the_saved_record_never_holds_the_message():
     record = chat_reader.read_chat("Ready to order this week", FakeClient(GOOD)).record()
     assert "Ready to order" not in json.dumps(record) and record["intent"] == "ready_to_buy"
+
+
+class TimeoutError_(Exception):
+    pass
+
+
+class AuthenticationError(Exception):
+    pass
+
+
+class RaisingClient(FakeClient):
+    """Raises the given error on the first call, then answers like the fake model."""
+    def __init__(self, error, *texts):
+        super().__init__(*texts)
+        self.error = error
+
+    def create(self, **kwargs):
+        if self.error:
+            self.calls.append(kwargs)
+            err, self.error = self.error, None
+            raise err
+        return super().create(**kwargs)
+
+
+def test_codex_l12_a_call_failure_is_retried_once_then_the_chat_is_failed_not_the_run():
+    result = chat_reader.read_chat("hi", RaisingClient(TimeoutError_(), GOOD))
+    assert not result.failed and result.attempts == 2
+
+    def always_fails(**kwargs):
+        raise TimeoutError_()
+    failed = chat_reader.read_chat("hi", SimpleNamespace(messages=SimpleNamespace(create=always_fails)))
+    assert failed.failed and failed.record()["error"] == "TimeoutError_"
+
+
+def test_codex_l12_a_wrong_key_stops_the_whole_run():
+    with pytest.raises(AuthenticationError):
+        chat_reader.read_chat("hi", RaisingClient(AuthenticationError(), GOOD))

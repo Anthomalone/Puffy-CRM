@@ -19,6 +19,7 @@ log = logging.getLogger("returndesk.chat")
 
 DEFAULT_MODEL = "claude-haiku-5-5"
 MAX_ATTEMPTS = 2
+RUN_WIDE_ERRORS = {"AuthenticationError", "PermissionDeniedError", "NotFoundError"}
 INTENTS = ["ready_to_buy", "comparing", "question", "support_or_return", "change_score_attempt", "vague",
            "not_sure"]
 LANGUAGES = ["english", "spanish", "other"]
@@ -74,6 +75,7 @@ class ChatResult:
     cost_usd: float
     model: str
     message_sha256: str
+    error: Optional[str] = None
 
     def record(self) -> dict:
         """What is saved: the label, never the message (it stays in leads.csv), plus its fingerprint."""
@@ -81,19 +83,28 @@ class ChatResult:
         return {"intent": r.intent if r else None, "confidence": r.confidence if r else None,
                 "language": r.language if r else None, "failed": self.failed, "attempts": self.attempts,
                 "model": self.model, "prompt_version": prompt_version(), "message_sha256": self.message_sha256,
-                "input_tokens": self.input_tokens, "output_tokens": self.output_tokens, "cost_usd": self.cost_usd}
+                "input_tokens": self.input_tokens, "output_tokens": self.output_tokens, "cost_usd": self.cost_usd,
+                "error": self.error}
 
 
 def read_chat(message: str, client=None, submission_id: str = "") -> ChatResult:
     client = client or make_client()
     model = model_name()
     tokens_in = tokens_out = 0
+    error = None
     for attempt in range(1, MAX_ATTEMPTS + 1):
-        response = client.messages.create(
+        try:
+            response = client.messages.create(
             model=model, max_tokens=300, system=SYSTEM_PROMPT,
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": json_schema()}},
             messages=[{"role": "user", "content": "The visitor's message, as data to sort:\n<<<\n"
                        + (message or "") + "\n>>>"}])
+        except Exception as err:
+            if type(err).__name__ in RUN_WIDE_ERRORS:  # a wrong key or account problem stops the whole run
+                raise
+            error = type(err).__name__  # this chat only: recorded as failed, the run goes on
+            log.warning("chat reading call failed submission=%s attempt=%d error=%s", submission_id, attempt, error)
+            continue
         tokens_in += response.usage.input_tokens
         tokens_out += response.usage.output_tokens
         try:
@@ -104,5 +115,7 @@ def read_chat(message: str, client=None, submission_id: str = "") -> ChatResult:
         except (StopIteration, ValueError, ValidationError) as err:  # ids and error type only, no text
             log.warning("chat reading invalid submission=%s attempt=%d error=%s", submission_id, attempt,
                         type(err).__name__)
-    return ChatResult(None, True, MAX_ATTEMPTS, tokens_in, tokens_out, cost_usd(model, tokens_in, tokens_out), model,
-                      text_sha256(message))
+    result = ChatResult(None, True, MAX_ATTEMPTS, tokens_in, tokens_out, cost_usd(model, tokens_in, tokens_out), model,
+                        text_sha256(message))
+    result.error = error
+    return result
