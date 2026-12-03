@@ -118,3 +118,30 @@ def test_codex7_a_bad_order_amount_never_becomes_a_refund(ctx, amount):
     ctx.order_rows[ctx.requests["REQ-020"]["order_id"]]["amount_usd"] = amount
     v = case_view(ctx, "REQ-020")
     assert v.refund is None and v.status == "needs_human" and "R8_invalid_amount" in v.reasons
+
+
+def test_codex9_a_broken_saved_reading_stays_on_its_own_case(ctx):
+    ctx.extractions["REQ-020"]["extraction"] = {"garbage": True}
+    v = case_view(ctx, "REQ-020")
+    assert v.status == "needs_human" and "R7_reader_failed" in v.reasons
+    assert len(queue_rows(ctx)) == 40
+
+
+def test_codex9_a_missing_image_stays_on_its_own_case(ctx):
+    ctx.requests["REQ-020"]["receipt_file"] = "receipts/missing.png"
+    assert case_view(ctx, "REQ-020").status == "needs_human"
+    assert len(queue_rows(ctx)) == 40
+
+
+def test_codex9_a_bad_request_date_does_not_crash(ctx):
+    ctx.requests["REQ-020"]["request_date"] = "not a date"
+    v = case_view(ctx, "REQ-020")
+    assert v.status == "needs_human" and "R8_missing_date" in v.reasons
+
+
+def test_codex9_an_unexpected_error_shows_as_one_flagged_row(ctx, monkeypatch):
+    import returndesk.view as view
+    real = view.case_view
+    monkeypatch.setattr(view, "case_view", lambda c, rid: (_ for _ in ()).throw(RuntimeError()) if rid == "REQ-020" else real(c, rid))
+    rows = view.queue_rows(ctx)
+    assert len(rows) == 40 and next(r for r in rows if r["request_id"] == "REQ-020")["flags"] == ["case_error"]

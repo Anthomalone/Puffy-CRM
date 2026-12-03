@@ -4,6 +4,7 @@ The status is always recomputed here by code. A saved draft is only used if it w
 next step; otherwise the case shows "no draft available" and cannot be approved.
 """
 import hashlib
+import logging
 import json
 import re
 from dataclasses import dataclass, field
@@ -18,6 +19,7 @@ from .pipeline import assess, load_saved_extractions, make_brief
 from .rules import Order
 from .versions import policy_version
 
+log = logging.getLogger("returndesk.view")
 REQUEST_ID = re.compile(r"^REQ-\d{3}$")
 STATUS_LABEL = {"ready_for_approval": "Ready for approval", "not_yet_eligible": "Not yet eligible",
                 "needs_info": "Needs information", "needs_human": "Needs a person"}
@@ -91,7 +93,7 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
 
     rule_results = [(r.rule, r.passed, r.detail) for r in eligibility.rules]
     receipt = None
-    if saved_read and saved_read.get("extraction"):
+    if saved_read and saved_read.get("extraction") and "R7_reader_failed" not in proof.reasons:
         ex = saved_read["extraction"]
         receipt = {"fields": [(label, ex[name]["value"], ex[name]["confidence"]) for label, name in FIELDS],
                    "checks": [(c.name, c.passed, c.detail) for c in proof.checks],
@@ -190,7 +192,14 @@ def snapshot(view: CaseView, ctx: Context, *, final_subject=None, final_body=Non
 def queue_rows(ctx: Context) -> list:
     rows = []
     for rid in sorted(ctx.requests):
-        v = case_view(ctx, rid)
+        try:
+            v = case_view(ctx, rid)
+        except Exception as err:  # one broken case never takes down the queue
+            log.warning("case could not be built request=%s error=%s", rid, type(err).__name__)
+            rows.append({"request_id": rid, "first_name": "unknown", "product": "could not be loaded",
+                         "status": "needs_human", "status_label": STATUS_LABEL["needs_human"],
+                         "flags": ["case_error"]})
+            continue
         rows.append({"request_id": rid, "first_name": v.first_name, "product": v.product,
                      "status": v.status, "status_label": v.status_label, "flags": v.review_flags})
     return rows
