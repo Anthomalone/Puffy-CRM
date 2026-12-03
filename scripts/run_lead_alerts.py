@@ -60,6 +60,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true")
     ap.add_argument("--resend")
-    ap.add_argument("--db", default=str(DATA_DIR / "app.sqlite"))
+    ap.add_argument("--db", default=str(DATA_DIR / "leads.sqlite"))
     a = ap.parse_args()
     main(a.live, a.resend, Path(a.db))

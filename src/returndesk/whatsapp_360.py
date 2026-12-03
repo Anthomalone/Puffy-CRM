@@ -19,6 +19,21 @@ TIMEOUT_SECONDS = 10
 LANGUAGE = "en"
 
 
+# The template body, in one place. It must match docs/whatsapp-template.md (a test checks it).
+TEMPLATE_BODY = ("Hot lead alert from Puffy Lead Desk: {{1}}, lead number {{2}}, scored {{3}} out of 10 from source "
+                 "{{4}}. Reasons: {{5}}. Please call them back on {{6}}. Note for the caller: {{7}}. This message was "
+                 "sent automatically by Puffy Lead Desk.")
+TEMPLATE_STATUS = "template submitted, not yet approved by Meta"
+
+
+def fill_template(params: list) -> str:
+    """The alert as the sales team would read it."""
+    text = TEMPLATE_BODY
+    for n, value in enumerate(params, 1):
+        text = text.replace("{{%d}}" % n, str(value))
+    return text
+
+
 class LiveNotReady(RuntimeError):
     pass
 
