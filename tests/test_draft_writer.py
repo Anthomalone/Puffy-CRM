@@ -94,3 +94,14 @@ def test_default_model_is_the_writer_model():
 def test_codex2_a_model_subject_with_a_promise_is_never_used():
     result = draft_writer.write_draft(BRIEF, "hi", FakeClient(answer(GOOD, subject="Your $1,549 refund is approved")))
     assert result.subject == "Your Puffy return request (ORD-1140)"
+
+
+def test_codex8_the_reasons_a_draft_failed_are_kept_when_the_fallback_is_used():
+    bad = GOOD.replace("will review", "approved and will review")
+    result = draft_writer.write_draft(BRIEF, "hello", FakeClient(answer(bad), "not json"))
+    assert result.source == "template"
+    assert result.check_history == [["refund_promise"], ["valid_json_answer"]]
+
+
+def test_codex8_a_first_time_pass_has_an_empty_history():
+    assert draft_writer.write_draft(BRIEF, "hi", FakeClient(answer(GOOD))).check_history == []

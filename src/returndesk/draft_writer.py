@@ -78,6 +78,7 @@ class DraftResult:
     output_tokens: int = 0
     cost_usd: float = 0.0
     model: str = ""
+    check_history: list = field(default_factory=list)  # failed check names per attempt, kept for the audit
 
 
 def prompt_version() -> str:
@@ -129,6 +130,7 @@ def write_draft(brief: Brief, email_text: str, client=None, request_id: str = ""
     tokens_in = tokens_out = 0
     skip_flag, previous, failed = False, None, []
     any_valid = False
+    history = []
     for attempt in range(1, MAX_ATTEMPTS + 1):
         response = client.messages.create(
             model=model, max_tokens=1500, system=SYSTEM_PROMPT,
@@ -143,16 +145,18 @@ def write_draft(brief: Brief, email_text: str, client=None, request_id: str = ""
             log.warning("draft output invalid request=%s attempt=%d error=%s", request_id, attempt,
                         type(err).__name__)
             previous, failed = previous or "(none)", ["valid_json_answer"]
+            history.append(failed)
             continue
         any_valid = True
         skip_flag = skip_flag or out.customer_asks_to_skip_rules
         failed = check_draft(out.body, brief)
         if not failed:
             return DraftResult(subject_for(brief), out.body, skip_flag, "model", attempt, [], [], tokens_in,
-                               tokens_out, cost_usd(model, tokens_in, tokens_out), model)
+                               tokens_out, cost_usd(model, tokens_in, tokens_out), model, history)
+        history.append(failed)
         log.warning("draft checks failed request=%s attempt=%d checks=%s", request_id, attempt, failed)
         previous = out.body
     subject, body = fallback_draft(brief)
     flags = ["template_used"] + ([] if any_valid else ["model_failed"])
     return DraftResult(subject, body, skip_flag, "template", MAX_ATTEMPTS, [], flags, tokens_in, tokens_out,
-                       cost_usd(model, tokens_in, tokens_out), model)
+                       cost_usd(model, tokens_in, tokens_out), model, history)

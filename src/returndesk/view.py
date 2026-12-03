@@ -109,6 +109,7 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
             draft = {k: saved_draft.get(k) for k in ("subject", "body", "source", "model")}
             draft["subject"] = subject_for(brief)  # the saved model subject is never shown or approved
             draft["prompt_version"] = saved_draft.get("prompt_version") or "not recorded"
+            draft["check_history"] = saved_draft.get("check_history", "not recorded")
     refund = None
     if decision.status == READY and order is not None:
         amount = _amount(order, ctx, request)
@@ -178,6 +179,7 @@ def snapshot(view: CaseView, ctx: Context, *, final_subject=None, final_body=Non
         "writer_model": view.draft["model"] if view.draft else "no draft",
         "writer_prompt_version": view.draft["prompt_version"] if view.draft else "no draft",
         "draft_source": view.draft["source"] if view.draft else None,
+        "draft_check_history": view.draft["check_history"] if view.draft else None,
         "final_subject": final_subject, "final_body": final_body, "edited": edited,
         "edit_warnings": edit_warnings or [], "refund": view.refund,
         "data_fingerprint": ctx.fingerprint, "policy_source": policy.SOURCE,

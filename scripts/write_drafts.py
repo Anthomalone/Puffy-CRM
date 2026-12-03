@@ -26,7 +26,7 @@ def record(rid, base, case):
             "missing": d.missing, "earliest_date": d.earliest_date.isoformat() if d.earliest_date else None,
             "review_flags": sorted(set(d.review_flags + dr.review_flags)), "subject": dr.subject,
             "body": dr.body, "source": dr.source, "attempts": dr.attempts, "model": dr.model,
-            "prompt_version": draft_writer.prompt_version(), "input_tokens": dr.input_tokens, "output_tokens": dr.output_tokens, "cost_usd": dr.cost_usd}
+            "prompt_version": draft_writer.prompt_version(), "check_history": dr.check_history, "input_tokens": dr.input_tokens, "output_tokens": dr.output_tokens, "cost_usd": dr.cost_usd}
 
 
 def main(cost_cap):
