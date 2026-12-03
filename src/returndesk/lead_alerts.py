@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Optional
 
+import phonenumbers
+
 from .lead_chat_rules import CHAT_ONLY, SCORE_ATTEMPT, UNCLEAR
 from .lead_rules import SOURCE_LABEL, LeadScore
 from .leads import Lead
@@ -23,25 +25,18 @@ SKIP_CHAT_ONLY, SKIP_BAD_DATA = "skipped_chat_only", "skipped_bad_data"
 
 
 def clean_phone(raw: str) -> Optional[str]:
-    """A phone the sales team can dial: + and 10 to 15 ASCII digits, not all the same digit, not starting with
-    0, and for US/Canada numbers an area code from 2 to 9. Anything else gives None."""
+    """A number the sales team can dial, checked with Google's libphonenumber for its country's numbering plan
+    (numbers without a country code are read as US). ASCII digits only. Returns the +E.164 form, or None."""
     text = (raw or "").strip()
     if not re.fullmatch(r"\+?[0-9 ().\-]+", text):  # ASCII digits only (no other scripts' digits)
         return None
-    digits = re.sub(r"[^0-9]", "", text)
-    if text.startswith("+"):
-        number = "+" + digits if 10 <= len(digits) <= 15 else None
-    elif len(digits) == 10:
-        number = "+1" + digits
-    elif len(digits) == 11 and digits.startswith("1"):
-        number = "+" + digits
-    else:
-        number = None
-    if number is None or number[1] == "0" or len(set(number[1:])) == 1:
+    try:
+        number = phonenumbers.parse(text, "US")
+    except phonenumbers.NumberParseException:
         return None
-    if number.startswith("+1") and len(number) == 12 and number[2] in "01":  # US/Canada area code 2-9
+    if not phonenumbers.is_valid_number(number):
         return None
-    return number
+    return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)
 
 
 ID_FORMAT = re.compile(r"^[A-Za-z0-9-]{1,40}$")

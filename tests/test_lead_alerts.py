@@ -155,7 +155,8 @@ def test_names_typed_by_the_visitor_are_cleaned(raw, clean):
                                        ("1 212 555 0101", "+12125550101"), ("+44 20 7946 0958", "+442079460958"),
                                        ("555-12", None), ("call me on my cell", None), ("", None),
                                        ("0000000000", None), ("+0000000000", None), ("+1 (012) 555-0101", None),
-                                       ("٢١٢٥٥٥٠١٠١", None), ("+٤٤٢٠٧٩٤٦٠٩٥٨", None), ("1111111111", None)])
+                                       ("٢١٢٥٥٥٠١٠١", None), ("+٤٤٢٠٧٩٤٦٠٩٥٨", None), ("1111111111", None),
+                                       ("+1212555010", None), ("+1 212 555 01011", None), ("+44 20 7946", None)])
 def test_phones_are_cleaned_or_refused(raw, clean):
     assert clean_phone(raw) == clean
 
