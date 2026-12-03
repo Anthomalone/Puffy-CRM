@@ -8,6 +8,8 @@ Secrets are read from the environment when sending and never logged or stored.
 import json
 import logging
 import os
+import re
+import socket
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -38,25 +40,38 @@ class LiveNotReady(RuntimeError):
     pass
 
 
+TEMPLATE_NAME = "hot_lead_alert"  # the only template this alert may use (the reviewed one)
+MESSAGE_ID = re.compile(r"^wamid\.[A-Za-z0-9_=+/\-]{1,300}$")
+KNOWN_ERROR_CODES = {"insufficient_balance"}  # error codes stored as they are; any other text is never stored
+
+
 @dataclass(frozen=True)
 class Settings:
     live: bool
     api_key: str
     template: str
-    recipients: tuple
+    recipients: tuple  # cleaned, unique numbers
+    invalid_recipients: int = 0
 
     @classmethod
     def from_env(cls) -> "Settings":
-        recipients = tuple(p.strip() for p in os.environ.get("SALES_WHATSAPP_TO", "").split(",") if p.strip())
+        from .lead_alerts import clean_phone  # same rule as for leads' numbers
+        raw = [p.strip() for p in os.environ.get("SALES_WHATSAPP_TO", "").split(",") if p.strip()]
+        cleaned = [clean_phone(p) for p in raw]
+        unique = tuple(dict.fromkeys(c for c in cleaned if c))
         return cls(os.environ.get("LEAD_ALERTS_LIVE", "").strip().lower() == "yes",
                    os.environ.get("D360_API_KEY", "").strip(), os.environ.get("D360_TEMPLATE_NAME", "").strip(),
-                   recipients)
+                   unique, sum(1 for c in cleaned if c is None))
 
     def missing(self) -> list:
-        """Names (never values) of what live sending still needs."""
-        return [name for name, ok in (("LEAD_ALERTS_LIVE=yes", self.live), ("D360_API_KEY", self.api_key),
-                                      ("D360_TEMPLATE_NAME", self.template), ("SALES_WHATSAPP_TO", self.recipients))
-                if not ok]
+        """Names (never values) of what live sending still needs or got wrong."""
+        out = [name for name, ok in (("LEAD_ALERTS_LIVE=yes", self.live), ("D360_API_KEY", self.api_key),
+                                     ("SALES_WHATSAPP_TO", self.recipients)) if not ok]
+        if self.template != TEMPLATE_NAME:
+            out.append(f"D360_TEMPLATE_NAME (must be {TEMPLATE_NAME})")
+        if self.invalid_recipients:
+            out.append(f"SALES_WHATSAPP_TO ({self.invalid_recipients} number(s) not valid)")
+        return out
 
 
 def build_body(to: str, template: str, params: list) -> dict:
@@ -67,8 +82,8 @@ def build_body(to: str, template: str, params: list) -> dict:
 
 
 def stored_message(template: str, params: list, recipients: int) -> dict:
-    """What is kept for a dry-run: the template and parameters, never a phone number of the sales team."""
-    return {"template": template or "hot_lead_alert", "parameters": params, "to": f"{recipients} recipient(s)"}
+    """What a dry-run shows: the template and parameters, never a phone number of the sales team."""
+    return {"template": TEMPLATE_NAME, "parameters": params, "to": f"{recipients} recipient(s)"}
 
 
 def urllib_transport(url: str, headers: dict, body: dict, timeout: int):
@@ -88,24 +103,50 @@ def dry_run(params: list, settings: Settings) -> list:
     return [{"result": "dry_run", "message": stored_message(settings.template, params, len(settings.recipients) or 1)}]
 
 
+def _error_category(status: int, data) -> str:
+    """A short, safe description of a failure: never the provider's free text (it could echo a number or key)."""
+    code = data.get("code") if isinstance(data, dict) else None
+    return f"http_{status}" + (f"_{code}" if code in KNOWN_ERROR_CODES else "")
+
+
 def send_live(params: list, settings: Settings, transport=urllib_transport) -> list:
-    """One try per recipient. Results never contain the key or the recipient's number."""
+    """One try per recipient. Results are: sent (with a checked wamid id), send_failed (the provider said no),
+    or send_unknown (a timeout or an unclear answer: it may have been delivered, so it is never resent
+    automatically). Results never contain the key, a number or the provider's own text."""
     if settings.missing():
         raise LiveNotReady("Live sending is off. Missing: " + ", ".join(settings.missing()))
     results = []
     headers = {"Content-Type": "application/json", "D360-API-KEY": settings.api_key}
     for n, to in enumerate(settings.recipients, 1):
         try:
-            status, data = transport(API_URL, headers, build_body(to, settings.template, params), TIMEOUT_SECONDS)
-        except Exception as err:  # timeout or network error: logged, not retried
-            log.warning("whatsapp send failed recipient=%d error=%s", n, type(err).__name__)
-            results.append({"result": "send_failed", "recipient": n, "error": type(err).__name__})
+            status, data = transport(API_URL, headers, build_body(to, TEMPLATE_NAME, params), TIMEOUT_SECONDS)
+        except urllib.error.URLError as err:
+            reason = getattr(err, "reason", None)
+            if isinstance(reason, (TimeoutError, socket.timeout)):
+                results.append({"result": "send_unknown", "recipient": n, "error": "timeout"})
+            else:  # the connection was never made: nothing was delivered
+                results.append({"result": "send_failed", "recipient": n, "error": "network"})
+            log.warning("whatsapp send problem recipient=%d error=%s", n, type(err).__name__)
             continue
-        message_id = ((data.get("messages") or [{}])[0] or {}).get("id") if isinstance(data, dict) else None
-        if 200 <= status < 300 and message_id:
-            results.append({"result": "sent", "recipient": n, "message_id": message_id})
+        except (TimeoutError, socket.timeout):
+            log.warning("whatsapp send timed out recipient=%d", n)
+            results.append({"result": "send_unknown", "recipient": n, "error": "timeout"})
+            continue
+        except Exception as err:  # anything else: we cannot tell, so it is not resent automatically
+            log.warning("whatsapp send problem recipient=%d error=%s", n, type(err).__name__)
+            results.append({"result": "send_unknown", "recipient": n, "error": type(err).__name__})
+            continue
+        message_id = None
+        if isinstance(data, dict) and isinstance(data.get("messages"), list) and data["messages"]:
+            first = data["messages"][0]
+            message_id = first.get("id") if isinstance(first, dict) else None
+        if 200 <= status < 300 and isinstance(message_id, str) and MESSAGE_ID.match(message_id):
+            results.append({"result": "sent", "recipient": n, "status": status, "message_id": message_id})
+        elif 200 <= status < 300:  # accepted but without a usable id: delivery unknown
+            log.warning("whatsapp send unclear recipient=%d status=%s", n, status)
+            results.append({"result": "send_unknown", "recipient": n, "status": status, "error": "no_message_id"})
         else:
-            error = str(data.get("error") if isinstance(data, dict) else "") or f"HTTP {status}"
             log.warning("whatsapp send failed recipient=%d status=%s", n, status)
-            results.append({"result": "send_failed", "recipient": n, "error": error[:200]})
+            results.append({"result": "send_failed", "recipient": n, "status": status,
+                            "error": _error_category(status, data)})
     return results

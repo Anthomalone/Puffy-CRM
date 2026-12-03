@@ -6,15 +6,19 @@ from .lead_store import (alerts, last_result, record_bad_data, record_decision, 
 
 
 def combine(results: list) -> dict:
-    """One send result for the alert: sent if any recipient got it, otherwise send_failed or dry_run."""
-    kinds = {r["result"] for r in results}
-    if "sent" in kinds:
+    """One result for the alert, keeping each recipient's own result. A dry-run keeps no message copy."""
+    kinds = [r["result"] for r in results]
+    if kinds and all(k == "dry_run" for k in kinds):
+        return {"result": "dry_run", "details": [{"result": "dry_run"}]}
+    if kinds and all(k == "sent" for k in kinds):
         kind = "sent"
-    elif "dry_run" in kinds:
-        kind = "dry_run"
+    elif "send_unknown" in kinds:
+        kind = "send_unknown"
+    elif "sent" in kinds:
+        kind = "sent_partial"
     else:
         kind = "send_failed"
-    return {"result": kind, "details": results}
+    return {"result": kind, "details": [{k: v for k, v in r.items() if k != "message"} for r in results]}
 
 
 def process_leads(conn, leads, readings: dict, mode: str, send_fn) -> list:
