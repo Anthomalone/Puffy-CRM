@@ -55,7 +55,8 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
 
     def check_csrf():
         sent, good = request.form.get("csrf", ""), session.get("csrf")
-        if not good or not hmac.compare_digest(sent, good):
+        if not good or not hmac.compare_digest(sent.encode("utf-8"), good.encode("utf-8")):
+            log.warning("refused form: bad or missing token route=%s", request.path)  # never the token or form
             abort(400)
 
     app.jinja_env.globals.update(csrf_token=csrf_token, status_label=STATUS_LABEL)

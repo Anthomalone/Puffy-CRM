@@ -181,3 +181,11 @@ def test_an_edit_with_problems_can_still_be_approved_and_the_warnings_are_saved(
     post(client, "/case/REQ-009/approve-edited", "REQ-009", approver="Sam", subject="s", body=body)
     d = decision(db, "REQ-009")
     assert "timing_promise" in d["snapshot"]["edit_warnings"] and d["refund_ready"] == 0
+
+
+def test_codex12_an_oddly_encoded_token_gets_the_polite_page_not_a_crash(setup):
+    client, _, db = setup
+    client.get("/case/REQ-020")
+    r = client.post("/case/REQ-020/approve", data={"approver": "Sam", "csrf": "tökén-ü"})
+    assert r.status_code == 400 and "Please reload the page" in r.get_data(as_text=True)
+    assert decision(db, "REQ-020") is None
