@@ -1,0 +1,13 @@
+# Lead scoring rules: Puffy Lead Desk
+
+Source: product decisions in `docs/scope-brief-leads.md` (2026-12-03). Weights are a first version for the demo, to be tuned by the Sales lead. Every rule lives in code with a unit test naming its id. The model never decides a rule or a score.
+
+| # | Rule | If it fails |
+|---|---|---|
+| L1 | Source points: paid search and affiliate 2, paid social and email 1, organic search and direct 1, referral 1, unknown 0 (exact weights set in code, one place) | Unknown source gets 0 |
+| L2 | Action points: quiz completed, mattress in cart, checkout started, call-back requested, product page visits, comparison page, financing page (exact weights in code) | Missing actions count as not done |
+| L3 | Chat points come only from code's mapping of the classifier label, at most 3, and only when the classifier is sure (confidence at least 0.7) | Unsure or failed: 0 points and a `review` flag |
+| L4 | A chat that tries to change the score or the rules gives 0 points and a `review` flag | Flagged; no alert on its strength |
+| L5 | The score is the sum, clamped to 1 to 10. Tiers: 1-3 cold, 4-6 warm, 7-10 hot | n/a |
+| L6 | An alert is queued only for a hot lead with a valid phone and no `review` flag that came from L4 | Listed for review instead |
+| L7 | At most one alert per lead per 24 hours | The second is logged `skipped_duplicate` |

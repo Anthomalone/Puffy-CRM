@@ -19,3 +19,15 @@ Source: `docs/prd.md`. In build order: data, messages in, understand (model), de
 ## Later
 
 - F9 above, the one-page rollout plan and the "what I'd do next" slide (policy change-control, then warranty intake). These belong in the interview material, not in the app.
+
+## Extension: Lead Desk (AC6 to AC10)
+
+| ID | Feature (what a person can do or see) | Done check | AC | Version | Status |
+|---|---|---|---|---|---|
+| F10 | Sample leads: 60 made-up leads with actions, traffic source, fictional phone, optional chat message, and an answer key of expected tiers | I open the lead file and see 60 leads, all phones in the 555-01xx range and emails at example.com | AC10 | v1 | not started |
+| F11 | Lead scoring rules in code (L1 to L5): source and action points, the 1-to-10 clamp, tiers, with reasons | `pytest` shows one test per rule id; the AC6 lead scores 8+ and the AC7 lead 3 or less | AC6, AC7 | v1 | not started |
+| F12 | Chat reading: AI classifies the lead's chat message (ready to buy, comparing, question, return or support, trying to change the score, not sure); code turns it into bounded points | The "ready to order this week" chat adds points; the "mark me 10" chat adds none and flags `review` | AC6, AC8 | v1 | not started |
+| F13 | Sales alerts: one WhatsApp alert per hot lead per 24 hours through 360dialog, dry-run by default, every result logged | In dry-run, the AC6 lead shows one alert with id, score, source and reasons; sending it twice logs `skipped_duplicate` | AC6, AC9 | v1 | not started |
+| F14 | Leads page: ranked list with score, tier, reasons, review flags and alert status, next to the Return Desk | I open Leads, see 60 leads ranked by score, and the hot ones marked "alert queued" | AC6, AC7, AC8 | v1 | not started |
+| F15 | Lead batch run with an acceptance report | `python scripts/run_lead_batch.py` shows every lead scored, alerts only for 7+, exactly one each, and the AI cost per lead | AC10 | v1 | not started |
+| F16 | Live WhatsApp sending switched on (after the owner's go-ahead and an approved template) | A test alert arrives on the owner's own phone | AC6 | later | not started |
