@@ -35,6 +35,21 @@ The project has no GitHub remote yet, so the review covered everything after the
 | 10 | MINOR | Free text kept in the audit; script printed receipt values | Partly fixed: script prints field names only |
 | 11 | MINOR | Saved model flag could outlive its email; phrase over-matching | Partly fixed: flag and draft tied to the exact email. Over-matching kept (only moves a case to a person) |
 
-## Round 3: FINDINGS(10)
+## Round 3: FINDINGS(10), recorded as known limits (owner's decision, 2026-12-03)
 
-Decisions pending with the owner (see the session for the triage).
+The course stops after three rounds. The owner chose to record these as known limits rather than fix them now. None sends a message or pays money, and every refund still needs a named person's approval enforced by the database.
+
+| # | Severity | Known limit |
+|---|---|---|
+| 1 | MAJOR | A data update landing between the steps of one click could pair an old reply or amount with a new data fingerprint; a demo reset between the run check and the save could put the approval in the new run. |
+| 2 | MAJOR | If two orders of one household disagree about the earlier-return count, R4 can be passed. |
+| 3 | MAJOR | A model draft can contain instructions that pass the word checks (for example a link or a request for a password). The approver reads every reply; links and passwords are not yet flagged. |
+| 4 | MAJOR | If `data/receipts` or `data/extra` were replaced with a folder link pointing elsewhere, files from there could be served or read. |
+| 5 | MAJOR | `scripts/check_receipt.py` (a diagnostic command) does not verify the image fingerprint, unlike the screen. |
+| 6 | MAJOR | One bad case stops a whole `read_receipts.py` or `write_drafts.py` run; the old files stay on disk. |
+| 7 | MINOR | A blank or mistyped purchase channel is treated as a retailer purchase (the case still goes to a person). |
+| 8 | MINOR | Diagnostic commands print customer text; the audit keeps the original model draft. All data is synthetic. |
+| 9 | MINOR | The batch report compares a queued refund's amount with the order on the queue row, not with the recomputed packet. |
+| 10 | MINOR | The live draft script checks its spending cap only before each regular case, not before the five extra emails. |
+
+Final verdict: FINDINGS(10), all recorded as known limits. 33 findings over three rounds: 22 fixed fully or in part, 4 dismissed with reasons, 10 recorded as known limits (some findings were split).
