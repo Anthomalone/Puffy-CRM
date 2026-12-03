@@ -1,8 +1,8 @@
 # Batch report: Puffy Return Desk
 
-Run: 2026-12-03 04:33 UTC · mode: saved readings and drafts
-Data fingerprint ed7dd82e7b08 · policy version bc1c0e64
-Reader: claude-haiku-5-5 · a058683d
+Run: 2026-12-03 04:41 UTC · mode: saved readings and drafts
+Data fingerprint d8a8e5b7360a · policy version bc1c0e64
+Reader: claude-haiku-5-5 · 4ae32965
 Writer: claude-sonnet-5-5 · d196b539
 Synthetic data only. The answer key is used to score results, never to decide them.
 
@@ -15,7 +15,7 @@ Synthetic data only. The answer key is used to score results, never to decide th
 - Needs a person: 18
 - Drafts passing the checks first time: 40 of 40; fixed fallback replies: 0
 - Refunds without approval: **0**; requests with more than one refund: **0** (approval simulation of all 40 cases, 10 refunds for 10 ready cases)
-- Average cost per request: **$0.0038** (reader $0.0111 + writer $0.1420 over 40 requests; 25 reader and 40 writer records; limit $0.05)
+- Average cost per request: **$0.0038** (reader $0.0115 + writer $0.1420 over 40 requests; 25 reader and 40 writer records; limit $0.05)
 - Live demo database: 0 decisions, 0 refunds, 0 problems
 
 ## Acceptance criteria
