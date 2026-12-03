@@ -13,7 +13,7 @@ F3. Done check (from the feature list): I upload a clean receipt and see the fie
 The receipt stage returns one of three results: `proof_ok`, `needs_info` (with the list of missing items) or `needs_human` (with reasons). When several things apply, this fixed order decides, first match wins:
 
 1. Reader failed (answer invalid twice): `needs_human`, `R7_reader_failed`.
-2. Not legible: the model says not legible, or the image fails a code sharpness check, or any field that is present has confidence under 0.85: `needs_human`, `R7_low_confidence`.
+2. Not legible: the model says not legible, or the image fails a code sharpness check, or any field the rules use (date, donor name, address, brand, model, size, letterhead, legible) has confidence under 0.85: `needs_human`, `R7_low_confidence`. Organisation and signature are not used by any rule, so they are not part of this check (corrected after Codex review round 2).
 3. Wrong receipt: brand is not Puffy (`R6_other_brand`), name or address or model or size does not match the order, or the date is before the request date (`R6_date_before_request`; if it is even before the purchase date, the reason is `R6_date_before_purchase`): `needs_human`.
 4. Missing items: no receipt at all (`R5_no_receipt`), or the receipt has no date, no mattress brand and model, or no letterhead: `needs_info`, and the missing items are listed by name.
 5. Otherwise `proof_ok`.
