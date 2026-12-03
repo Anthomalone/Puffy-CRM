@@ -69,7 +69,7 @@ def main(cost_cap):
                 field_hits += same
                 field_total += 1
                 if not same:
-                    print(f"    field miss {rid} {name}: got {got!r}, wanted {value!r}")
+                    print(f"    field miss {rid} {name}")  # ids and field names only, never values
         print(f"{'OK  ' if good else 'FAIL'} {rid:10} {scenario:22} -> {proof.status:11} "
               f"{','.join(proof.reasons + proof.missing)} (sharp={edge_variance(path):.0f}, ${result.cost_usd:.4f})")
     (ROOT / "data" / "extractions.json").write_text(json.dumps(saved, indent=2) + "\n")
