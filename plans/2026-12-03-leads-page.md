@@ -78,3 +78,13 @@ No live sending or resend from the page (F16), no editing of leads or weights, n
 ## Questions
 
 None blocking.
+
+## Changes from the plan
+
+- On phones the lead table keeps the score, the lead (name and id, which opens the lead) and the alert status; the first look hid the lead column because it shared the Requests table's phone rule, so that rule now applies to the Requests table only.
+
+## Verification
+
+- `python -m pytest`: 439 passed, including 5 reset and template tests (dry-run reset works, reset refuses when a live alert exists, the template in code matches the doc, no empty slot), 10 lead view tests (60 rows ranked with newest first on ties, 60 submissions from 58 leads, review box filled before the check, 17 dry-run alerts after it, live shown first with "Send failed" in the review box, changed score marked, AC6 and S-055 details, bad ids, missing files, tier filter) and 6 page tests (list, run button needs the token and adds nothing the second time, details, chat text escaped, no live or resend route, header link).
+- Browser pane, narrow pane width and 1280 px: Leads showed "60 submissions from 58 leads, 22 hot, 19 warm, 19 cold, alert check not run yet", every row "Not checked yet", and the review box with S-010, S-014 (phone not valid), S-027, S-044, S-055 (chat tries to change the score). "Run the alert check (dry-run)" gave "60 submissions, 60 new, 17 alerts queued" and 17 rows "Alert queued (dry-run)". S-039 (AC6) showed the points table with "Chat: ready to buy +3", score 10, and the WhatsApp text "Hot lead alert from Puffy Lead Desk: Sage, lead number L-1001, scored 10 out of 10 from source Google Ads. ..." labelled "template submitted, not yet approved by Meta". S-055 showed score 8, "Read by claude-haiku-5-5 as change score attempt (0.97)", "L4 Chat tries to change the score 0" and "Score attempt: no alert".
+- Server log: no errors. `scripts/reset_lead_demo.py` then reset the lead demo to "Not checked yet".
