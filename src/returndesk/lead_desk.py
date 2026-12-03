@@ -1,7 +1,8 @@
 """Run leads through scoring (F11, F12) and the sales alerts (F13), in the order they arrived."""
-from .lead_alerts import QUEUED, AlertDecision
+from .lead_alerts import QUEUED, AlertDecision, data_problem
 from .lead_chat_rules import score_with_chat
-from .lead_store import alerts, last_result, record_decision, record_send_result, received_order, setup
+from .lead_store import (alerts, last_result, record_bad_data, record_decision, record_send_result, received_order,
+                         setup)
 
 
 def combine(results: list) -> dict:
@@ -19,8 +20,15 @@ def combine(results: list) -> dict:
 def process_leads(conn, leads, readings: dict, mode: str, send_fn) -> list:
     """Decide every submission once (a second run adds nothing) and send each new queued alert once."""
     setup(conn)
-    out = []
-    for lead in received_order(leads):
+    out, valid, seen = [], [], set()
+    for lead in leads:
+        problem = data_problem(lead, seen)
+        seen.add(lead.submission_id)
+        if problem:  # flagged and logged; the valid rows still run
+            out.append((record_bad_data(conn, lead, problem, mode), True, None))
+        else:
+            valid.append(lead)
+    for lead in received_order(valid):
         score = score_with_chat(lead, readings)
         decision, is_new = record_decision(conn, lead, score, mode)
         result = None

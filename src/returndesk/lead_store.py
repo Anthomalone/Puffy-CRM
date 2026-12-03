@@ -6,7 +6,7 @@ Send results are new log rows, never updates. Sales phone numbers and chat text 
 import json
 from datetime import datetime, timezone
 
-from .lead_alerts import QUEUED, AlertDecision, decide_alert, received
+from .lead_alerts import QUEUED, SKIP_BAD_DATA, AlertDecision, decide_alert, received
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS lead_alerts (
@@ -95,6 +95,27 @@ def record_decision(conn, lead, score, mode):
     except Exception:
         conn.execute("ROLLBACK")
         raise
+
+
+def record_bad_data(conn, lead, reason: str, mode: str) -> AlertDecision:
+    """A submission that cannot be checked is skipped and logged with the reason; the rest of the run goes on.
+    It gets a decision row only if its submission id is usable and not taken."""
+    sid = (lead.submission_id or "(missing)")[:40]
+    decision = AlertDecision(sid, (lead.lead_id or "(missing)")[:40], SKIP_BAD_DATA, 0, "unknown", [], [],
+                             lead.received_at or "", None, {"reason": reason})
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        if reason not in ("submission id missing or not valid", "submission id used twice"):
+            conn.execute("INSERT OR IGNORE INTO lead_alerts (submission_id, mode, lead_id, received_at, outcome, score,"
+                         " tier, detail, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                         (sid, mode, decision.lead_id, decision.received_at, SKIP_BAD_DATA, 0, "unknown",
+                          json.dumps({"reason": reason}), _now()))
+        _log(conn, mode, sid, decision.lead_id, SKIP_BAD_DATA, {"reason": reason})
+        conn.execute("COMMIT")
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
+    return decision
 
 
 def record_send_result(conn, decision: AlertDecision, mode: str, result: dict) -> None:

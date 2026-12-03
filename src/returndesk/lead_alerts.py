@@ -23,17 +23,42 @@ SKIP_CHAT_ONLY, SKIP_BAD_DATA = "skipped_chat_only", "skipped_bad_data"
 
 
 def clean_phone(raw: str) -> Optional[str]:
-    """A phone the sales team can dial: + and 10 to 15 digits. Anything else gives None."""
+    """A phone the sales team can dial: + and 10 to 15 ASCII digits, not all the same digit, not starting with
+    0, and for US/Canada numbers an area code from 2 to 9. Anything else gives None."""
     text = (raw or "").strip()
-    if not re.fullmatch(r"\+?[\d\s().\-]+", text):
+    if not re.fullmatch(r"\+?[0-9 ().\-]+", text):  # ASCII digits only (no other scripts' digits)
         return None
-    digits = re.sub(r"\D", "", text)
+    digits = re.sub(r"[^0-9]", "", text)
     if text.startswith("+"):
-        return "+" + digits if 10 <= len(digits) <= 15 else None
-    if len(digits) == 10:
-        return "+1" + digits
-    if len(digits) == 11 and digits.startswith("1"):
-        return "+" + digits
+        number = "+" + digits if 10 <= len(digits) <= 15 else None
+    elif len(digits) == 10:
+        number = "+1" + digits
+    elif len(digits) == 11 and digits.startswith("1"):
+        number = "+" + digits
+    else:
+        number = None
+    if number is None or number[1] == "0" or len(set(number[1:])) == 1:
+        return None
+    if number.startswith("+1") and len(number) == 12 and number[2] in "01":  # US/Canada area code 2-9
+        return None
+    return number
+
+
+ID_FORMAT = re.compile(r"^[A-Za-z0-9-]{1,40}$")
+
+
+def data_problem(lead: Lead, seen_submissions: set):
+    """Why a submission cannot be checked at all (bad id, repeated id, bad time), or None."""
+    if not ID_FORMAT.match(lead.submission_id or ""):
+        return "submission id missing or not valid"
+    if lead.submission_id in seen_submissions:
+        return "submission id used twice"
+    if not ID_FORMAT.match(lead.lead_id or ""):
+        return "lead id missing or not valid"
+    try:
+        received(lead)
+    except (TypeError, ValueError):
+        return "arrival time missing or not valid"
     return None
 
 

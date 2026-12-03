@@ -152,7 +152,9 @@ def test_names_typed_by_the_visitor_are_cleaned(raw, clean):
 
 @pytest.mark.parametrize("raw,clean", [("+1 (212) 555-0101", "+12125550101"), ("212-555-0101", "+12125550101"),
                                        ("1 212 555 0101", "+12125550101"), ("+44 20 7946 0958", "+442079460958"),
-                                       ("555-12", None), ("call me on my cell", None), ("", None)])
+                                       ("555-12", None), ("call me on my cell", None), ("", None),
+                                       ("0000000000", None), ("+0000000000", None), ("+1 (012) 555-0101", None),
+                                       ("٢١٢٥٥٥٠١٠١", None), ("+٤٤٢٠٧٩٤٦٠٩٥٨", None), ("1111111111", None)])
 def test_phones_are_cleaned_or_refused(raw, clean):
     assert clean_phone(raw) == clean
 
@@ -169,3 +171,20 @@ def test_codex_l6_a_lead_hot_only_because_of_its_chat_gets_no_alert(conn):
     warm = Lead.from_row(dict(WARM, submission_id="S-1", lead_id="L-1", received_at="2026-12-01T10:00:00Z",
                               phone="+1 (212) 555-0101", chat_message=chat, first_name="Kai"))
     assert outcomes(conn, [warm], {"S-1": reading(chat, "ready_to_buy")})["S-1"] == "skipped_chat_only"
+
+
+@pytest.mark.parametrize("bad,reason", [({"received_at": "yesterday"}, "arrival time"), ({"lead_id": ""}, "lead id"),
+                                        ({"submission_id": "S 1;--"}, "submission id")])
+def test_codex_l9_a_bad_row_is_flagged_and_the_rest_still_run(conn, bad, reason):
+    broken = lead("S-1", **bad) if "submission_id" not in bad else Lead.from_row(dict(HOT, submission_id=bad["submission_id"], lead_id="L-1", received_at="2026-12-01T10:00:00Z", phone="+1 (212) 555-0101", first_name="Kai"))
+    results = process_leads(conn, [broken, lead("S-2", lid="L-2")], {}, "dry_run", dry)
+    got = {d.submission_id: (d.outcome, d.detail.get("reason", "")) for d, _, _ in results}
+    assert got["S-2"][0] == QUEUED
+    bad_one = [v for k, v in got.items() if k != "S-2"][0]
+    assert bad_one[0] == "skipped_bad_data" and reason in bad_one[1]
+
+
+def test_codex_l9_a_repeated_submission_id_is_never_reused(conn):
+    results = process_leads(conn, [lead("S-1"), lead("S-1", lid="L-9", at="2026-12-01T11:00:00Z")], {}, "dry_run", dry)
+    outcomes_ = [d.outcome for d, _, _ in results]
+    assert outcomes_.count(QUEUED) == 1 and "skipped_bad_data" in outcomes_
