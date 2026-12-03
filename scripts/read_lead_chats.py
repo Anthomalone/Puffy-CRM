@@ -8,6 +8,8 @@ Usage: python scripts/read_lead_chats.py [--repeat 3] [--out FILE]
 """
 import argparse
 import json
+import os
+import tempfile
 import sys
 from collections import Counter
 from pathlib import Path
@@ -23,12 +25,31 @@ from returndesk.receipt_reader import make_client  # noqa: E402
 COST_CAP = 0.25
 
 
+def safe_output(out: Path) -> Path:
+    """Only a file named lead_chats.json inside data/ (or a folder under it) may be written, and an existing
+    file is only replaced if it is a chat-readings file. Anything else stops the run before any model call."""
+    out = out.resolve()
+    data = (ROOT / "data").resolve()
+    if out.name != "lead_chats.json" or data not in out.parents:
+        sys.exit("Refused: --out must be a lead_chats.json file inside the data folder.")
+    if out.exists():
+        try:
+            existing = json.loads(out.read_text())
+        except (ValueError, UnicodeDecodeError):
+            sys.exit("Refused: the existing --out file is not a chat-readings file.")
+        if not isinstance(existing, dict) or not all(isinstance(v, dict) and "message_sha256" in v
+                                                     for v in existing.values()):
+            sys.exit("Refused: the existing --out file is not a chat-readings file.")
+    return out
+
+
 def save(out, saved):
-    """Write the readings so far, all at once (a half-written file is never left behind)."""
+    """Write the readings so far, all at once, through a unique temporary file."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix(".tmp")
-    tmp.write_text(json.dumps(saved, indent=2) + "\n")
-    tmp.replace(out)
+    fd, tmp = tempfile.mkstemp(prefix=".lead_chats.", suffix=".tmp", dir=out.parent)
+    with os.fdopen(fd, "w") as f:
+        f.write(json.dumps(saved, indent=2) + "\n")
+    os.replace(tmp, out)
 
 
 def main(repeat, out):
@@ -69,4 +90,4 @@ if __name__ == "__main__":
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--out", default=str(ROOT / "data" / "lead_chats.json"))
     a = ap.parse_args()
-    main(a.repeat, Path(a.out))
+    main(a.repeat, safe_output(Path(a.out)))

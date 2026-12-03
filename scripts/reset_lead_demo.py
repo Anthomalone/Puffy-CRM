@@ -23,8 +23,16 @@ def main(db=DB):
         conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
         try:
             tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            live = conn.execute("SELECT COUNT(*) FROM lead_alerts WHERE mode = 'live'").fetchone()[0] \
-                if "lead_alerts" in tables else 0
+            if not {"lead_alerts", "lead_alert_log"} <= tables:
+                print("Refused: this file is not a Lead Desk alert file, so nothing was deleted.")
+                return 1
+            other = [t for t in ("decisions", "refund_queue", "audit_events") if t in tables
+                     and conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]]
+            if other:
+                print("Refused: this file also holds Return Desk records, so nothing was deleted.")
+                return 1
+            live = (conn.execute("SELECT COUNT(*) FROM lead_alerts WHERE mode != 'dry_run'").fetchone()[0]
+                    + conn.execute("SELECT COUNT(*) FROM lead_alert_log WHERE mode != 'dry_run'").fetchone()[0])
         finally:
             conn.close()
     except sqlite3.Error as err:

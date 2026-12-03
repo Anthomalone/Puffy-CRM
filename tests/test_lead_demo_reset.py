@@ -1,5 +1,7 @@
 """The lead demo reset and the template text in code."""
 import importlib.util
+
+import pytest
 from pathlib import Path
 
 from returndesk import store, whatsapp_360
@@ -76,3 +78,38 @@ def test_codex_l2_the_page_shows_live_alerts_from_the_live_file(tmp_path):
     assert view["mode"] == "live"
     assert sum(r["status"] == "Delivery unknown: check 360dialog" for r in view["rows"]) == 17
     assert sum(r["reason"] == "Delivery unknown: check 360dialog" for r in view["review"]) == 17
+
+
+def test_codex2_l6_a_return_desk_file_in_its_place_is_never_deleted(tmp_path):
+    db = tmp_path / "leads.sqlite"
+    conn = store.connect(db)
+    store.decide(conn, "REQ-020", "approved", "Sam", "needs_info", {}, final_body="Hi")
+    conn.close()
+    assert reset.main(db) == 1 and db.exists()
+
+
+def test_codex2_l6_a_file_without_lead_tables_is_never_deleted(tmp_path):
+    import sqlite3
+    db = tmp_path / "leads.sqlite"
+    sqlite3.connect(db).execute("CREATE TABLE notes (x)").connection.commit()
+    assert reset.main(db) == 1 and db.exists()
+
+
+def test_codex2_l6_live_rows_only_in_the_log_still_block_the_reset(tmp_path):
+    db = tmp_path / "leads.sqlite"
+    conn = store.connect(db)
+    process_leads(conn, [HOT], {}, "dry_run", lambda p: [{"result": "dry_run"}])
+    conn.execute("INSERT INTO lead_alert_log (at, mode, submission_id, lead_id, event, detail) "
+                 "VALUES ('now', 'live', 'S-9', 'L-9', 'sent', '{}')")
+    conn.commit()
+    assert reset.main(db) == 1 and db.exists()
+
+
+@pytest.mark.parametrize("out", ["data/leads-live.sqlite", "data/app.sqlite", "/tmp/lead_chats.json",
+                                 "data/orders.csv"])
+def test_codex2_l7_chat_readings_can_only_be_written_to_a_readings_file(out):
+    import subprocess
+    import sys
+    done = subprocess.run([sys.executable, str(ROOT / "scripts" / "read_lead_chats.py"), "--out", out],
+                          capture_output=True, text=True, cwd=ROOT)
+    assert done.returncode != 0 and "Refused" in done.stderr
