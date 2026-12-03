@@ -162,3 +162,10 @@ def test_every_parameter_is_one_short_line_and_never_empty():
     params = alert_params(long_lead, score_lead(long_lead))
     assert all(p and "\n" not in p and "  " not in p and len(p) <= 200 for p in params)
     assert params[0] == "-"
+
+
+def test_codex_l6_a_lead_hot_only_because_of_its_chat_gets_no_alert(conn):
+    chat = "Ready to order this week"
+    warm = Lead.from_row(dict(WARM, submission_id="S-1", lead_id="L-1", received_at="2026-12-01T10:00:00Z",
+                              phone="+1 (212) 555-0101", chat_message=chat, first_name="Kai"))
+    assert outcomes(conn, [warm], {"S-1": reading(chat, "ready_to_buy")})["S-1"] == "skipped_chat_only"

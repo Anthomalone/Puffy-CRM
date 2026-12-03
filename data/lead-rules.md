@@ -11,3 +11,5 @@ Source: product decisions in `docs/scope-brief-leads.md` (2026-12-03). Weights a
 | L5 | The score is the sum, clamped to 1 to 10. Tiers: 1-3 cold, 4-6 warm, 7-10 hot | n/a |
 | L6 | An alert is queued only for a hot lead with a valid phone (10 to 15 digits with a country code, or a US 10-digit number) and no score-change flag from L4. A "chat unclear" flag does not block the alert; it is shown to the caller (owner's decision, 2026-12-03) | Listed for review instead |
 | L7 | At most one alert per lead per 24 hours, on the submissions' own received time; only alerts of the same mode that did not fail to send count | The second is logged `skipped_duplicate` |
+
+| L8 | If the chat's points are the only reason a lead is hot (7 or more with the chat, under 7 without it), the lead is flagged `review_chat_only_hot` and gets no alert; a person checks it first (owner's decision after the Codex review, 2026-12-03) | Listed for the Sales lead, no alert |

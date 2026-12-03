@@ -6,16 +6,20 @@ L3: clear buying intent adds +3, only when the reader is sure (0.7 or more) and 
 L4: a chat that tries to change the score, seen by the reader or by the phrase list below, adds 0 and the
     flag `review_score_attempt`, which always blocks the sales alert.
 """
+import math
 import re
 from typing import Optional
 
 from .lead_rules import LeadScore, Points, score_lead
+from .chat_reader import ChatReading
 from .leads import Lead
 from .versions import text_sha256
 
 MIN_CONFIDENCE = 0.7
 READY_POINTS = 3
 UNCLEAR, SCORE_ATTEMPT, SUPPORT = "review_chat_unclear", "review_score_attempt", "support"
+CHAT_ONLY = "review_chat_only_hot"
+HOT_FROM = 7
 INTENT_LABEL = {"comparing": "Chat: comparing models", "question": "Chat: a question before buying",
                 "support_or_return": "Chat: about an existing order"}
 
@@ -37,18 +41,31 @@ def has_score_marker(text: str) -> bool:
     return any(re.search(p, low) for p in SCORE_MARKERS)
 
 
+def checked_reading(lead: Lead, reading: Optional[dict]) -> Optional[ChatReading]:
+    """A saved reading is used only if it was read from this exact message, did not fail, and passes the
+    same schema as a fresh model answer (label from the list, confidence from 0 to 1). Otherwise None."""
+    if not isinstance(reading, dict) or reading.get("failed"):
+        return None
+    if reading.get("message_sha256") != text_sha256(lead.chat_message):
+        return None
+    try:
+        checked = ChatReading.model_validate({k: reading.get(k) for k in ("intent", "confidence", "language")})
+    except ValueError:
+        return None
+    return checked if math.isfinite(checked.confidence) else None
+
+
 def chat_points(lead: Lead, reading: Optional[dict]) -> tuple:
     """Return (points, flags) for the lead's chat message."""
     message = (lead.chat_message or "").strip()
     if not message:
         return [], []
     marker = has_score_marker(message)
-    usable = (reading is not None and not reading.get("failed") and reading.get("intent")
-              and reading.get("message_sha256") == text_sha256(lead.chat_message))
-    if not usable:  # failed, missing, or read from a different message: never trusted
+    checked = checked_reading(lead, reading)
+    if checked is None:  # failed, missing, invalid, or read from a different message: never trusted
         flags = [UNCLEAR] + ([SCORE_ATTEMPT] if marker else [])
-        return [Points("L3", "Chat not read (no reading for this exact message)", 0)], flags
-    intent, confidence = reading["intent"], float(reading.get("confidence") or 0)
+        return [Points("L3", "Chat not read (no valid reading for this exact message)", 0)], flags
+    intent, confidence = checked.intent, checked.confidence
     if marker or intent == "change_score_attempt":
         return [Points("L4", "Chat tries to change the score", 0)], [SCORE_ATTEMPT]
     if confidence < MIN_CONFIDENCE or intent in ("vague", "not_sure"):
@@ -61,5 +78,10 @@ def chat_points(lead: Lead, reading: Optional[dict]) -> tuple:
 
 
 def score_with_chat(lead: Lead, readings: dict) -> LeadScore:
+    """The score with the chat points. If the chat's points are the only reason the lead is hot, the lead
+    gets the CHAT_ONLY flag: a chat alone never triggers a sales alert (owner's decision, 2026-12-03)."""
     points, flags = chat_points(lead, readings.get(lead.submission_id))
-    return score_lead(lead, points, flags)
+    with_chat = score_lead(lead, points, flags)
+    if any(p.points for p in points) and with_chat.score >= HOT_FROM and score_lead(lead).score < HOT_FROM:
+        with_chat.flags.append(CHAT_ONLY)
+    return with_chat

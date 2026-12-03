@@ -109,3 +109,22 @@ def test_L4_score_attempts_are_caught_by_the_phrase_list(text):
 ])
 def test_L4_innocent_sentences_are_not_flagged(text):
     assert not has_score_marker(text)
+
+
+@pytest.mark.parametrize("bad", [{"confidence": 1.5}, {"confidence": float("nan")}, {"confidence": "high"},
+                                 {"intent": "mark_me_10"}, {"language": "klingon"}])
+def test_codex_l4_a_saved_reading_that_breaks_the_schema_is_never_trusted(bad):
+    chat = "Ready to order this week"
+    points, flags = chat_points(lead(chat), dict(reading(chat, "ready_to_buy"), **bad))
+    assert sum(p.points for p in points) == 0 and flags == [UNCLEAR]
+
+
+def test_codex_l3_a_chat_alone_never_makes_a_lead_hot():
+    from returndesk.lead_chat_rules import CHAT_ONLY
+    chat = "Ready to order this week"
+    warm = Lead.from_row({"submission_id": "S-1", "lead_id": "L-1", "source": "google_ads", "quiz_completed": "yes",
+                          "product_page_views": "3", "comparison_viewed": "yes", "chat_message": chat})
+    s = score_with_chat(warm, {"S-1": reading(chat, "ready_to_buy")})
+    assert s.score == 9 and CHAT_ONLY in s.flags  # 6 from actions + 3 from the chat
+    hot = score_with_chat(lead(chat), {"S-1": reading(chat, "ready_to_buy")})
+    assert CHAT_ONLY not in hot.flags  # already hot without the chat

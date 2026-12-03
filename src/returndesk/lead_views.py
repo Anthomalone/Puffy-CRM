@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .lead_alerts import QUEUED, clean_phone
-from .lead_chat_rules import SCORE_ATTEMPT, score_with_chat
+from .lead_chat_rules import CHAT_ONLY, SCORE_ATTEMPT, checked_reading, score_with_chat
 from .lead_rules import SOURCE_LABEL
 from .lead_store import alert_log, alerts, setup
 from .leads import load_leads
@@ -17,10 +17,12 @@ from .whatsapp_360 import TEMPLATE_STATUS, fill_template
 
 SUBMISSION_ID = re.compile(r"^S-\d{3}$")
 OUTCOME_LABEL = {"skipped_duplicate": "Duplicate within 24 h", "skipped_not_hot": "Not hot",
+                 "skipped_chat_only": "Hot only from the chat: review first", "skipped_bad_data": "Bad data: not checked",
                  "skipped_score_attempt": "Score attempt: no alert", "skipped_bad_phone": "Bad phone: no alert"}
 RESULT_LABEL = {"dry_run": "Alert queued (dry-run)", "sent": "Sent", "send_failed": "Send failed",
                 None: "Alert queued"}
-FLAG_LABEL = {"review_chat_unclear": "chat unclear", "review_score_attempt": "score attempt", "support": "support"}
+FLAG_LABEL = {"review_chat_unclear": "chat unclear", "review_score_attempt": "score attempt", "support": "support",
+              "review_chat_only_hot": "hot only from the chat"}
 ACTIONS = [("quiz_completed", "Completed the quiz"), ("cart_added", "Added a mattress to the cart"),
            ("checkout_started", "Started checkout"), ("callback_requested", "Asked for a call-back"),
            ("comparison_viewed", "Viewed the comparison page"), ("financing_viewed", "Viewed the financing page")]
@@ -62,6 +64,8 @@ def status(alert) -> str:
 def review_reason(lead, score, alert):
     if SCORE_ATTEMPT in score.flags:
         return "Chat tries to change the score"
+    if CHAT_ONLY in score.flags:
+        return "Hot only because of the chat: check before calling"
     if clean_phone(lead.phone) is None:
         return "Phone number is not valid"
     if alert and alert["outcome"] == QUEUED and alert["last_result"] == "send_failed":
@@ -116,7 +120,9 @@ def detail(data_dir: Path, conn, submission_id: str):
     score = score_with_chat(lead, data["readings"])
     mode = shown_mode(conn)
     alert = next((a for a in alerts(conn, mode) if a["submission_id"] == submission_id), None)
-    reading = data["readings"].get(submission_id)
+    checked = checked_reading(lead, data["readings"].get(submission_id))  # never show an unchecked reading
+    reading = ({"intent": checked.intent, "confidence": checked.confidence,
+                "model": data["readings"][submission_id].get("model", "")} if checked else None)
     params = alert["detail"].get("params") if alert else None
     return {
         "lead": lead, "source": SOURCE_LABEL.get(lead.source, SOURCE_LABEL["unknown"]),
