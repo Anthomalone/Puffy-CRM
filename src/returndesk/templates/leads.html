@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Leads{% endblock %}
+{% block content %}
+<h1>Leads</h1>
+<p class="lead">Every website lead scored from 1 to 10 by code, from where it came from and what it did. Hot leads (7 to 10) get one WhatsApp alert to the sales team so someone can call back at once.</p>
+
+{% for n in v.notes %}<p class="flash warn">{{ n }}</p>{% endfor %}
+
+<p class="summary">
+  <b>{{ v.counts.submissions }}</b> submissions from <b>{{ v.counts.leads }}</b> leads ·
+  <span class="badge ready_for_approval">{{ v.counts.hot }} hot</span>
+  <span class="badge needs_info">{{ v.counts.warm }} warm</span>
+  <span class="badge not_yet_eligible">{{ v.counts.cold }} cold</span> ·
+  {% if v.counts.checked %}<b>{{ v.counts.alerts }}</b> alerts {{ 'sent or tried' if v.mode == 'live' else 'queued' }}{% else %}alert check not run yet{% endif %}
+</p>
+<p class="muted small">{% if v.mode == 'live' %}Showing live alerts: these were really sent through WhatsApp.{% else %}Showing dry-run alerts: nothing was sent.{% endif %}</p>
+
+{% if v.review %}
+<section class="card review-box">
+  <h2>For the Sales lead</h2>
+  <ul>
+    {% for r in v.review %}<li><a href="{{ url_for('lead', sid=r.submission_id) }}">{{ r.submission_id }}</a> {{ r.first_name }}: {{ r.reason }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<div class="lead-actions">
+  <nav class="filters" aria-label="Filter by tier">
+    <a href="{{ url_for('leads') }}" class="chip {% if not v.tier %}on{% endif %}">All</a>
+    <a href="{{ url_for('leads', tier='hot') }}" class="chip {% if v.tier == 'hot' %}on{% endif %}">Hot</a>
+    <a href="{{ url_for('leads', tier='warm') }}" class="chip {% if v.tier == 'warm' %}on{% endif %}">Warm</a>
+    <a href="{{ url_for('leads', tier='cold') }}" class="chip {% if v.tier == 'cold' %}on{% endif %}">Cold</a>
+  </nav>
+  <form method="post" action="{{ url_for('run_alerts') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button type="submit" class="primary">Run the alert check (dry-run)</button>
+  </form>
+</div>
+
+{% if v.rows %}
+<div class="table-wrap">
+<table class="queue leads">
+  <thead><tr><th>Score</th><th>Lead</th><th>Source</th><th>Top reason</th><th>Flags</th><th>Alert</th></tr></thead>
+  <tbody>
+  {% for r in v.rows %}
+    <tr>
+      <td><span class="score {{ r.tier }}">{{ r.score }}</span></td>
+      <td><a href="{{ url_for('lead', sid=r.submission_id) }}">{{ r.first_name }}</a><br><span class="muted small">{{ r.lead_id }} · {{ r.submission_id }}</span></td>
+      <td>{{ r.source }}</td>
+      <td>{{ r.top_reason }}</td>
+      <td>{% for f in r.flags %}<span class="flag">{{ f }}</span>{% endfor %}</td>
+      <td>{{ r.status }}{% if r.changed %}<br><span class="flag">changed since the check: decided at {{ r.saved_score }}, now {{ r.score }}</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="card muted">No leads to show.</p>
+{% endif %}
+{% endblock %}

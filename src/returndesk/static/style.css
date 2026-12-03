@@ -104,3 +104,18 @@ details summary { cursor: pointer; color: var(--navy); font-size: 13px; }
   .log .nowrap { white-space: normal; }
 }
 .hint { margin: -4px 0 8px; font-size: 12px; color: var(--muted); }
+.summary { margin: 4px 0; }
+.summary .badge { margin: 0 2px; }
+.review-box { border-left: 4px solid var(--human); }
+.review-box ul { margin: 0; padding-left: 18px; }
+.lead-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 8px 0 12px; }
+.lead-actions .filters { margin: 0; }
+.score { display: inline-block; min-width: 32px; text-align: center; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+.score.big { font-size: 16px; padding: 5px 12px; }
+.score.hot { background: var(--ready-bg); color: var(--ready); }
+.score.warm { background: var(--info-bg); color: var(--info); }
+.score.cold { background: var(--notyet-bg); color: var(--notyet); }
+@media (max-width: 760px) {
+  .leads th:nth-child(3), .leads td:nth-child(3), .leads th:nth-child(4), .leads td:nth-child(4),
+  .leads th:nth-child(5), .leads td:nth-child(5) { display: none; }
+}

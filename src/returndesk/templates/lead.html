@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ d.lead.submission_id }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('leads') }}">&larr; All leads</a></p>
+<div class="case-head">
+  <h1>{{ d.lead.first_name or '-' }} · {{ d.lead.lead_id }} · {{ d.lead.submission_id }}</h1>
+  <span class="score big {{ d.score.tier }}">{{ d.score.score }} / 10 · {{ d.score.tier }}</span>
+</div>
+{% for n in d.notes %}<p class="flash warn">{{ n }}</p>{% endfor %}
+{% if d.review_reason %}<p class="flags-line">For the Sales lead: <span class="flag">{{ d.review_reason }}</span></p>{% endif %}
+
+<div class="grid">
+  <div class="col">
+    <section class="card">
+      <h2>The lead</h2>
+      <dl class="facts">
+        <dt>First name</dt><dd>{{ d.lead.first_name or '-' }}</dd>
+        <dt>Phone</dt><dd>{{ d.lead.phone or '-' }}</dd>
+        <dt>Source</dt><dd>{{ d.source }}</dd>
+        <dt>Arrived</dt><dd>{{ d.lead.received_at }}</dd>
+        <dt>Interested in</dt><dd>{{ d.lead.product_interest or '-' }}</dd>
+      </dl>
+    </section>
+    <section class="card">
+      <h2>What they did</h2>
+      {% if d.actions %}<ul>{% for a in d.actions %}<li>{{ a }}</li>{% endfor %}</ul>{% else %}<p class="muted">Nothing recorded.</p>{% endif %}
+    </section>
+    <section class="card">
+      <h2>Chat message</h2>
+      {% if d.lead.chat_message %}
+        <p class="email">{{ d.lead.chat_message }}</p>
+        {% if d.reading and d.reading.intent %}
+          <p class="small">Read by {{ d.reading.model }} as <b>{{ d.reading.intent | replace('_', ' ') }}</b> (confidence {{ '%.2f' % d.reading.confidence }}). Code decides what that is worth.</p>
+        {% else %}<p class="muted small">No saved reading for this message, so it counts as unclear.</p>{% endif %}
+      {% else %}<p class="muted">No chat message.</p>{% endif %}
+    </section>
+  </div>
+  <div class="col">
+    <section class="card">
+      <h2>Why this score</h2>
+      <table class="fields">
+        <thead><tr><th>Rule</th><th>What</th><th>Points</th></tr></thead>
+        <tbody>
+        {% for rule, label, points in d.points %}<tr><td>{{ rule }}</td><td>{{ label }}</td><td>{{ '+%d' % points if points else '0' }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      <p>Score <b>{{ d.score.score }}</b> (kept between 1 and 10), tier <b>{{ d.score.tier }}</b>.{% if d.flags %} Flags: {% for f in d.flags %}<span class="flag">{{ f }}</span>{% endfor %}{% endif %}</p>
+      <p class="muted small">Every point comes from code. The AI only reads the chat message.</p>
+    </section>
+    <section class="card refund">
+      <h2>Sales alert</h2>
+      <p><b>{{ d.status }}</b>{% if d.mode == 'dry_run' and d.alert %} · dry-run, nothing was sent{% endif %}</p>
+      {% if d.changed %}<p class="flag">Changed since the check: the alert was decided at {{ d.alert.score }}, the score is now {{ d.score.score }}.</p>{% endif %}
+      {% if d.message %}
+        <p class="small">The WhatsApp message the sales team would receive ({{ d.template_status }}):</p>
+        <p class="email">{{ d.message }}</p>
+      {% endif %}
+      {% if d.log %}
+        <p class="small"><b>Alert log</b></p>
+        <ul class="small">{% for e in d.log %}<li>{{ e.at }} · {{ e.event | replace('_', ' ') }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if not d.alert %}<p class="muted small">The alert check has not run for this submission yet.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

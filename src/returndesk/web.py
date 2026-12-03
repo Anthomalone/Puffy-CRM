@@ -11,7 +11,8 @@ import secrets
 
 from flask import Flask, abort, flash, redirect, render_template, request, send_file, session, url_for
 
-from . import store
+from . import lead_views, store, whatsapp_360
+from .lead_desk import process_leads
 from .data import DATA_DIR
 from .draft_checks import check_draft, check_subject
 from .image_check import ATTACHMENT_TYPES, resolve_attachment
@@ -40,7 +41,7 @@ def warning_text(code: str) -> str:
     return WARNING_LABEL.get(code, code)
 
 
-def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
+def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path=None) -> Flask:
     app = Flask(__name__)
     app.config["SECRET_KEY"] = secret or os.environ.get("APP_SECRET") or secrets.token_hex(32)
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -48,6 +49,10 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
     injected = ctx is not None
     state = {"ctx": ctx or load_context(data_dir or DATA_DIR), "signature": None}
     db_file = db_path or state["ctx"].data_dir / "app.sqlite"
+    leads_db_file = leads_db_path or state["ctx"].data_dir / "leads.sqlite"
+
+    def leads_db():
+        return store.connect(leads_db_file)
 
     def current_ctx():
         """The saved data as it is on disk now: reloaded whenever a data file changes."""
@@ -249,6 +254,41 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         session.get("checked_edits", {}).pop(rid, None)
         session.modified = True
         return result
+
+    @app.get("/leads")
+    def leads():
+        tier = request.args.get("tier", "")
+        tier = tier if tier in ("hot", "warm", "cold") else ""
+        conn = leads_db()
+        view = lead_views.overview(current_ctx().data_dir, conn, tier)
+        conn.close()
+        return render_template("leads.html", v=view)
+
+    @app.get("/leads/<sid>")
+    def lead(sid):
+        conn = leads_db()
+        d = lead_views.detail(current_ctx().data_dir, conn, sid)
+        conn.close()
+        if d is None:
+            abort(404)
+        return render_template("lead.html", d=d)
+
+    @app.post("/leads/run-alerts")
+    def run_alerts():
+        """The dry-run alert check only: nothing is ever sent from the page."""
+        check_csrf()
+        data = lead_views.load(current_ctx().data_dir)
+        settings = whatsapp_360.Settings.from_env()
+        conn = leads_db()
+        results = process_leads(conn, data["leads"], data["readings"], "dry_run",
+                                lambda params: whatsapp_360.dry_run(params, settings))
+        conn.close()
+        new = sum(1 for _, is_new, _ in results if is_new)
+        queued = sum(1 for d, is_new, _ in results if is_new and d.outcome == "queued")
+        log.info("lead alert check (dry-run): submissions=%d new=%d queued=%d", len(results), new, queued)
+        flash(f"Alert check done (dry-run, nothing sent): {len(results)} submissions, {new} new, "
+              f"{queued} alerts queued.", "ok")
+        return redirect(url_for("leads"))
 
     @app.get("/log")
     def audit_log():
