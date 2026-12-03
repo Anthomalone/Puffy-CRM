@@ -73,4 +73,4 @@ None blocking. Assumption: first names only (no surnames), since sales needs a n
 
 - `python scripts/make_leads.py` prints "60 submissions, 58 leads".
 - `python -m pytest tests/test_lead_data.py`: 10 passed (counts; fictional phones and example.com emails; scenario mix; AC6 and AC7 profiles; strong, middle and weak profiles per tier; duplicates within 24 hours; special chats; demo week; same seed gives identical files; committed files match the generator).
-- Opened `data/leads.csv`: 60 rows, first names only, 555-01xx phones, chat messages on about half of the rows.
+- Opened `data/leads.csv`: 60 rows, first names only, 555-01xx phones, chat messages on 36 of the 60 rows.
