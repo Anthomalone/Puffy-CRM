@@ -121,6 +121,9 @@ def post(client, url, rid, **form):
     else:
         with client.session_transaction() as sess:
             form.setdefault("csrf", sess["csrf"])
+    seen = re.search(r'name="seen" value="([^"]*)"', html)
+    if seen:
+        form.setdefault("seen", seen.group(1))
     return client.post(url, data=form, follow_redirects=True)
 
 

@@ -75,6 +75,7 @@
       {% if edit %}
         <form method="post" action="{{ url_for('approve_edited', rid=v.request_id) }}">
           <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="seen" value="{{ seen }}">
           <label>Subject <input name="subject" value="{{ edit.subject }}" maxlength="200"></label>
           <label>Reply <textarea name="body" rows="12" maxlength="5000">{{ edit.body }}</textarea></label>
           {% if edit.warnings %}
@@ -116,6 +117,7 @@
       <p class="small">{% if v.status == 'ready_for_approval' %}Approve marks the refund ready for Finance and approves the reply.{% else %}Approve approves the reply only. No refund is queued for this status.{% endif %} Nothing is sent.</p>
       <form method="post" class="stack">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="seen" value="{{ seen }}">
         <label>Your name <input name="approver" value="{{ approver }}" maxlength="60" required></label>
         <p class="hint">Use a nickname. Do not type customer details here: decisions are kept in the audit log.</p>
         <div class="actions">
@@ -125,6 +127,7 @@
       {% if v.draft %}
       <form method="post" action="{{ url_for('check_edit', rid=v.request_id) }}" class="stack">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="seen" value="{{ seen }}">
         <input type="hidden" name="subject" value="{{ v.draft.subject }}">
         <input type="hidden" name="body" value="{{ v.draft.body }}">
         <input type="hidden" name="approver" value="{{ approver }}">
@@ -133,6 +136,7 @@
       {% endif %}
       <form method="post" action="{{ url_for('reject', rid=v.request_id) }}" class="stack reject">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="seen" value="{{ seen }}">
         <label>Your name <input name="approver" value="{{ approver }}" maxlength="60" required></label>
         <p class="hint">Use a nickname. Do not type customer details here: decisions are kept in the audit log.</p>
         <label>Reason for rejecting <input name="reason" maxlength="300" required></label>

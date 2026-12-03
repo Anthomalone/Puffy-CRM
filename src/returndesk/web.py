@@ -13,9 +13,9 @@ from flask import Flask, abort, flash, redirect, render_template, request, send_
 
 from . import store
 from .data import DATA_DIR
-from .draft_checks import check_draft
+from .draft_checks import check_draft, check_subject
 from .image_check import ATTACHMENT_TYPES, resolve_attachment
-from .view import REQUEST_ID, STATUS_LABEL, case_view, household_info, load_context, queue_rows, snapshot
+from .view import DATA_FILES, REQUEST_ID, STATUS_LABEL, case_view, household_info, load_context, queue_rows, snapshot
 
 log = logging.getLogger("returndesk.web")
 
@@ -31,6 +31,8 @@ WARNING_LABEL = {
 
 
 def warning_text(code: str) -> str:
+    if code.startswith("subject:"):
+        return "the subject line " + warning_text(code.split(":", 1)[1])
     if code.startswith("missing_item:"):
         return f"does not ask for the {code.split(':', 1)[1]}"
     if code.startswith("extra_item:"):
@@ -43,9 +45,24 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
     app.config["SECRET_KEY"] = secret or os.environ.get("APP_SECRET") or secrets.token_hex(32)
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
-    ctx = ctx or load_context(data_dir or DATA_DIR)
-    db_file = db_path or ctx.data_dir / "app.sqlite"
-    app.config["CTX"] = ctx
+    injected = ctx is not None
+    state = {"ctx": ctx or load_context(data_dir or DATA_DIR), "signature": None}
+    db_file = db_path or state["ctx"].data_dir / "app.sqlite"
+
+    def current_ctx():
+        """The saved data as it is on disk now: reloaded whenever a data file changes."""
+        if injected:
+            return state["ctx"]
+        base = state["ctx"].data_dir
+        signature = tuple((n, (base / n).stat().st_mtime_ns if (base / n).exists() else 0) for n in DATA_FILES)
+        if signature != state["signature"]:
+            state["ctx"], state["signature"] = load_context(base), signature
+        return state["ctx"]
+
+    def seen_token(v, run) -> str:
+        """What the person saw: the data version, the case status and next step, and the demo run."""
+        c = current_ctx()
+        return hashlib.sha256(f"{c.fingerprint}|{v.status}|{v.next_step}|{run}".encode()).hexdigest()[:16]
 
     def db():
         return store.connect(db_file)
@@ -74,7 +91,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         return render_template("message.html", title="Not found", text="There is no such case or file."), 404
 
     def view_or_404(rid):
-        v = case_view(ctx, rid)
+        v = case_view(current_ctx(), rid)
         if v is None:
             abort(404)
         return v
@@ -85,7 +102,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         conn = db()
         decisions = store.all_decisions(conn)
         conn.close()
-        rows = queue_rows(ctx)
+        rows = queue_rows(current_ctx())
         counts = {s: sum(r["status"] == s for r in rows) for s in STATUS_LABEL}
         shown = [r for r in rows if not wanted or r["status"] == wanted]
         return render_template("queue.html", rows=shown, counts=counts, wanted=wanted, decisions=decisions,
@@ -96,22 +113,44 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         v = view_or_404(rid)
         conn = db()
         decision = store.get_decision(conn, rid)
+        run = store.current_run(conn)
         conn.close()
         return render_template("case.html", v=v, decision=decision, edit=None,
-                               approver=session.get("approver", ""))
+                               approver=session.get("approver", ""), seen=seen_token(v, run))
 
     @app.get("/receipt/<rid>")
     def receipt(rid):
-        if not REQUEST_ID.match(rid) or rid not in ctx.requests:
+        c = current_ctx()
+        if not REQUEST_ID.match(rid) or rid not in c.requests:
             abort(404)
-        path = resolve_attachment(ctx.data_dir, ctx.requests[rid].get("receipt_file"))
+        path = resolve_attachment(c.data_dir, c.requests[rid].get("receipt_file"))
         if path is None:
             abort(404)
         return send_file(path, mimetype=ATTACHMENT_TYPES[path.suffix.lower()])
 
+    def stale(rid, v):
+        """True when the case changed since the person opened it (data updated or demo reset).
+        A case that is already decided is left to the store, which reports who decided it."""
+        conn = db()
+        decided = store.get_decision(conn, rid) is not None
+        run = store.current_run(conn)
+        if not decided and request.form.get("seen", "") != seen_token(v, run):
+            store.refuse(conn, rid, request.form.get("approver", ""),
+                         "The case changed since it was opened (data updated or demo reset).",
+                         dict(_versions(v, current_ctx()), status=v.status))
+            conn.close()
+            flash("This case changed since you opened it (the data was updated or the demo was reset). "
+                  "Nothing was saved. Please review it again.", "warn")
+            return True
+        conn.close()
+        return False
+
     def save(rid, v, action, *, final_subject=None, final_body=None, edited=False, warnings=None, reason=None):
+        ctx = current_ctx()
         approver = request.form.get("approver", "")
         session["approver"] = approver.strip()[:store.MAX_NAME]
+        if stale(rid, v):
+            return redirect(url_for("case", rid=rid))
         refund = v.refund if (action == "approved" and v.status == "ready_for_approval") else None
         snap = snapshot(v, ctx, final_subject=final_subject, final_body=final_body, edited=edited,
                         edit_warnings=warnings)
@@ -157,12 +196,14 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         return (request.form.get("subject", "")[:MAX_SUBJECT], request.form.get("body", "")[:MAX_BODY])
 
     def text_key(rid, subject, body) -> str:
-        return hashlib.sha256(f"{rid}\0{subject}\0{body}".encode("utf-8")).hexdigest()
+        """The exact subject and reply, on the exact case state the person reviewed."""
+        seen = request.form.get("seen", "")
+        return hashlib.sha256(f"{rid}\0{seen}\0{subject}\0{body}".encode("utf-8")).hexdigest()
 
     def refuse_no_draft(v, rid):
         conn = db()
         store.refuse(conn, rid, request.form.get("approver", ""), "There is no draft to approve.",
-                     dict(_versions(v, ctx), action="approved", status=v.status))
+                     dict(_versions(v, current_ctx()), action="approved", status=v.status))
         conn.close()
         flash("There is no draft for this case, so it cannot be approved. Reject it with a reason instead.", "error")
         return redirect(url_for("case", rid=rid))
@@ -172,20 +213,23 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
         """Step one of an edit: show the warnings. Saves nothing and leaves the decision open."""
         check_csrf()
         v = view_or_404(rid)
+        if stale(rid, v):
+            return redirect(url_for("case", rid=rid))
         subject, body = edited_text()
-        codes = check_draft(body, v.brief) if v.brief else []
+        codes = check_subject(subject) + (check_draft(body, v.brief) if v.brief else [])
         warnings = [warning_text(c) for c in codes]
         conn = db()
         decision = store.get_decision(conn, rid)
         conn.execute("BEGIN IMMEDIATE")  # the warning names and length only, never the edited text
         store.record_event(conn, "edit_checked", rid, request.form.get("approver", ""),
-                           dict(_versions(v, ctx), status=v.status, warnings=codes, edited_length=len(body)))
+                           dict(_versions(v, current_ctx()), status=v.status, warnings=codes, edited_length=len(body)))
         conn.execute("COMMIT")
         conn.close()
         checked = dict(session.get("checked_edits", {}))
         checked[rid] = text_key(rid, subject, body)  # only this exact text can then be approved
         session["checked_edits"] = checked
         return render_template("case.html", v=v, decision=decision, approver=request.form.get("approver", ""),
+                               seen=request.form.get("seen", ""),
                                edit={"subject": subject, "body": body, "warnings": warnings, "checked": True})
 
     @app.post("/case/<rid>/approve-edited")
@@ -200,7 +244,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None) -> Flask:
             # This exact text was not checked: show the warnings first, save nothing.
             flash("The reply changed since it was last checked. Review the warnings below, then approve.", "warn")
             return check_edit(rid)
-        warnings = check_draft(body, v.brief) if v.brief else []
+        warnings = check_subject(subject) + (check_draft(body, v.brief) if v.brief else [])
         result = save(rid, v, "approved", final_subject=subject, final_body=body, edited=True, warnings=warnings)
         session.get("checked_edits", {}).pop(rid, None)
         session.modified = True

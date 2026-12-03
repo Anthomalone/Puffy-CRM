@@ -67,6 +67,16 @@ def _found(patterns, text):
     return any(re.search(p, text, re.I) for p in (patterns if isinstance(patterns, list) else [patterns]))
 
 
+def check_subject(subject: str) -> list:
+    """An edited subject line gets the same promise, denial and code checks as the reply."""
+    failed = []
+    for name, patterns in (("amount", AMOUNT), ("timing_promise", TIMING), ("refund_promise", PROMISE),
+                           ("denial", DENIAL), ("internal_code", INTERNAL)):
+        if _found(patterns, subject or ""):
+            failed.append("subject:" + name)
+    return failed
+
+
 def check_draft(body: str, brief: Brief) -> list:
     """Return the names of the checks that failed (an empty list means the draft passes)."""
     failed = []

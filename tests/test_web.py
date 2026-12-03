@@ -34,6 +34,9 @@ def token(client, rid="REQ-020"):
 
 def post(client, url, rid, **form):
     form.setdefault("csrf", token(client, rid))
+    found = re.search(r'name="seen" value="([^"]*)"', client.get(f"/case/{rid}").get_data(as_text=True))
+    if found:
+        form.setdefault("seen", found.group(1))
     return client.post(url, data=form, follow_redirects=True)
 
 
@@ -234,3 +237,57 @@ def test_codex6_a_second_refund_for_the_same_household_is_refused_at_queue_time(
     assert decision(db, "REQ-011")["refund_ready"] == 1
     html = post(client, "/case/REQ-020/approve", "REQ-020", approver="Sam").get_data(as_text=True)
     assert "pass the limit of 2 (R4)" in html and decision(db, "REQ-020") is None and len(refunds(db)) == 1
+
+
+def test_codex2_5_a_page_left_open_across_a_demo_reset_saves_nothing(setup):
+    client, _, db = setup
+    html = client.get("/case/REQ-020").get_data(as_text=True)
+    seen = re.search(r'name="seen" value="([^"]*)"', html).group(1)
+    store.reset(store.connect(db), {})
+    r = post(client, "/case/REQ-020/approve", "REQ-020", approver="Sam", seen=seen)
+    assert "changed since you opened it" in r.get_data(as_text=True) and decision(db, "REQ-020") is None
+
+
+def test_codex2_5_a_form_without_the_seen_marker_saves_nothing(setup):
+    client, _, db = setup
+    post(client, "/case/REQ-020/approve", "REQ-020", approver="Sam", seen="")
+    assert decision(db, "REQ-020") is None
+
+
+def test_codex2_5_the_server_sees_corrected_data_without_a_restart(tmp_path):
+    import shutil
+    from returndesk.data import DATA_DIR
+    data = tmp_path / "data"
+    shutil.copytree(DATA_DIR, data, ignore=shutil.ignore_patterns("app.sqlite", "runs"))
+    app = create_app(data_dir=data, db_path=tmp_path / "app.sqlite", secret="t")
+    client = app.test_client()
+    seen_before = re.search(r'name="seen" value="([^"]*)"', client.get("/case/REQ-020").get_data(as_text=True)).group(1)
+    import csv
+    import io
+    orders = (data / "orders.csv").read_text()
+    order_id = next(l for l in (data / "requests.csv").read_text().splitlines() if l.startswith("REQ-020")).split(",")[1]
+    rows = list(csv.DictReader(io.StringIO(orders)))
+    for r in rows:
+        if r["order_id"] == order_id:
+            r["amount_usd"] = "0"
+    out = io.StringIO()
+    w = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
+    w.writeheader(); w.writerows(rows)
+    (data / "orders.csv").write_text(out.getvalue())
+    html = client.get("/case/REQ-020").get_data(as_text=True)
+    assert "Refund packet" not in html  # the corrected amount is seen at once
+    with client.session_transaction() as sess:
+        csrf = sess["csrf"]
+    client.post("/case/REQ-020/approve", data={"csrf": csrf, "seen": seen_before, "approver": "Sam"})
+    assert store.get_decision(store.connect(tmp_path / "app.sqlite"), "REQ-020") is None
+
+
+def test_codex2_3_an_edited_subject_with_a_promise_is_warned_about(setup):
+    client, ctx, db = setup
+    body = ctx.drafts["REQ-020"]["body"]
+    html = post(client, "/case/REQ-020/check-edit", "REQ-020", approver="Sam",
+                subject="Your $500 refund is approved", body=body).get_data(as_text=True)
+    assert "the subject line mentions an amount of money" in html and "passes the checks" not in html
+    post(client, "/case/REQ-020/approve-edited", "REQ-020", approver="Sam", subject="Your $500 refund is approved", body=body)
+    d = decision(db, "REQ-020")
+    assert "subject:amount" in d["snapshot"]["edit_warnings"]
