@@ -80,3 +80,18 @@ def test_snapshot_holds_what_the_approver_saw(ctx):
     assert snap["status"] == "ready_for_approval" and snap["original_body"] == v.draft["body"]
     assert snap["final_body"] == "b" and snap["edited"] and snap["edit_warnings"] == ["amount"]
     assert snap["reader_model"] and snap["writer_model"] and len(snap["data_fingerprint"]) == 12
+
+
+def test_codex3_a_draft_with_an_old_earliest_date_is_not_used(ctx):
+    ctx.drafts["REQ-022"]["earliest_date"] = "2026-02-20"
+    assert case_view(ctx, "REQ-022").draft is None
+
+
+def test_codex3_a_draft_for_other_missing_items_is_not_used(ctx):
+    ctx.drafts["REQ-028"]["missing"] = ["letterhead"]
+    assert case_view(ctx, "REQ-028").draft is None
+
+
+def test_codex3_a_draft_that_fails_todays_checks_is_not_used(ctx):
+    ctx.drafts["REQ-020"]["body"] = ctx.drafts["REQ-020"]["body"].replace("Puffy Support Team", "Refund tomorrow.\n\nPuffy Support Team")
+    assert case_view(ctx, "REQ-020").draft is None

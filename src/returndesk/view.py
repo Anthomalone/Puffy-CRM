@@ -13,7 +13,7 @@ from typing import Optional
 from . import policy
 from .case import READY, decide_case
 from .data import DATA_DIR, load_orders, load_requests
-from .draft_checks import Brief, subject_for
+from .draft_checks import Brief, check_draft, subject_for
 from .pipeline import assess, load_saved_extractions, make_brief
 from .rules import Order
 from .versions import policy_version
@@ -105,7 +105,7 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
     draft = brief = None
     if order is not None:
         brief = make_brief(order, decision)
-        if saved_draft and saved_draft.get("next_step") == decision.next_step and saved_draft.get("body"):
+        if _draft_still_fits(saved_draft, decision, brief):
             draft = {k: saved_draft.get(k) for k in ("subject", "body", "source", "model")}
             draft["subject"] = subject_for(brief)  # the saved model subject is never shown or approved
             draft["prompt_version"] = saved_draft.get("prompt_version") or "not recorded"
@@ -132,6 +132,16 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
         draft=draft, brief=brief, refund=refund, order_facts=facts,
         first_name=(order.customer_name.split()[0] if order and order.customer_name else "unknown"),
         product=f"{order.model} {order.size}" if order else "unknown order")
+
+
+def _draft_still_fits(saved: Optional[dict], decision, brief) -> bool:
+    """A saved draft is used only if it was written for today's facts and still passes today's checks."""
+    if not saved or not saved.get("body") or saved.get("next_step") != decision.next_step:
+        return False
+    today_date = decision.earliest_date.isoformat() if decision.earliest_date else None
+    if saved.get("earliest_date") != today_date or list(saved.get("missing") or []) != list(decision.missing):
+        return False
+    return check_draft(saved["body"], brief) == []
 
 
 def _amount(order, ctx, request) -> int:
