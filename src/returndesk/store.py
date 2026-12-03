@@ -163,6 +163,15 @@ def decide(conn, request_id: str, action: str, approver: str, status: str, snaps
         raise InvalidDecision(problem)
     if action == "rejected":
         reason = reason.strip()
+    if refund is not None and action == "approved" and status == "ready_for_approval":
+        try:
+            valid_amount = int(refund.get("amount_usd")) > 0
+        except (TypeError, ValueError):
+            valid_amount = False
+        if not valid_amount:
+            problem = "The order amount is missing or not valid, so no refund can be queued."
+            refuse(conn, request_id, approver, problem, dict(versions, action=action, status=status))
+            raise InvalidDecision(problem)
     refund_ready = action == "approved" and status == "ready_for_approval" and refund is not None
     now = _now()
     conn.execute("BEGIN IMMEDIATE")

@@ -111,3 +111,10 @@ def test_codex4_a_swapped_receipt_image_is_not_trusted(ctx, tmp_path):
 def test_codex4_a_reading_without_an_image_fingerprint_is_not_trusted(ctx):
     del ctx.extractions["REQ-020"]["image_sha256"]
     assert case_view(ctx, "REQ-020").status == "needs_human"
+
+
+@pytest.mark.parametrize("amount", ["", "abc", "0", "-50"])
+def test_codex7_a_bad_order_amount_never_becomes_a_refund(ctx, amount):
+    ctx.order_rows[ctx.requests["REQ-020"]["order_id"]]["amount_usd"] = amount
+    v = case_view(ctx, "REQ-020")
+    assert v.refund is None and v.status == "needs_human" and "R8_invalid_amount" in v.reasons

@@ -67,3 +67,10 @@ def test_reset_clears_decisions_only(conn):
     approve(conn)
     store.reset(conn)
     assert store.get_decision(conn, "REQ-020") is None and store.refund_rows(conn) == []
+
+
+@pytest.mark.parametrize("amount", [0, -5, "x", None])
+def test_codex7_the_store_refuses_a_refund_with_a_bad_amount(conn, amount):
+    with pytest.raises(store.InvalidDecision):
+        approve(conn, refund={"order_id": "ORD-1", "amount_usd": amount, "financed": "no"})
+    assert store.refund_rows(conn) == [] and store.get_decision(conn, "REQ-020") is None

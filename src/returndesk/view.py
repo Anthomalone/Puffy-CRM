@@ -111,7 +111,14 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
             draft["prompt_version"] = saved_draft.get("prompt_version") or "not recorded"
     refund = None
     if decision.status == READY and order is not None:
-        refund = {"order_id": order.order_id, "amount_usd": _amount(order, ctx, request), "financed": _financed(ctx, request)}
+        amount = _amount(order, ctx, request)
+        if amount > 0:
+            refund = {"order_id": order.order_id, "amount_usd": amount, "financed": _financed(ctx, request)}
+        else:  # a missing, zero or negative order amount never becomes a refund packet: a person looks at it
+            decision.status, decision.next_step = "needs_human", "holding"
+            decision.reasons = list(decision.reasons) + ["R8_invalid_amount"]
+            brief = make_brief(order, decision)
+            draft = draft if _draft_still_fits(saved_draft, decision, brief) else None
 
     facts = []
     if order is not None:
