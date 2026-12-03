@@ -64,3 +64,9 @@ No chat reading (F12), no alerts (F13), no screen (F14), no batch report (F15). 
 ## Questions
 
 None blocking. The weights are a first version for the demo; the Sales lead would tune them after seeing the reasons on real leads.
+
+## Verification
+
+- `python -m pytest`: 328 passed, including 31 new rule tests (L1 source points and unknown sources; L2 each action, page-view thresholds and odd values; L5 the 1-to-10 limit and the 3/4 and 6/7 tier edges; reasons; chat points added and still limited) and 4 gold tests.
+- Gold: 60 of 60 submissions in the expected tier; cold scores 1 to 2, warm 5 to 6, hot 7 to 10.
+- `python scripts/score_leads.py`: 22 hot, 19 warm, 19 cold; the AC6 lead scores 8 (cart +3, Google Ads +2, quiz +2, 4 product pages +1); the AC7 lead scores 1 (organic search +1).
