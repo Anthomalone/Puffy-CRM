@@ -115,7 +115,7 @@ L1 to L7 in `data/lead-rules.md`: source points, action points, chat points (bou
 
 | Action that leaves the solution | Code checks before it goes out on its own | Exceptions that go to a person, and who | What is logged |
 |---|---|---|---|
-| WhatsApp alert to sales | Score 7+ by the code formula; valid lead phone; no alert for this lead in 24 h; live sending switched on by the owner | Classifier unsure or failed, a message trying to change the score, an invalid phone: sales lead reviews in the list, no alert | Lead id, score, tier, reasons, checks, send result; never the chat text |
+| WhatsApp alert to sales | Score 7+ by the code formula; valid lead phone; no alert for this lead in 24 h; live sending switched on by the owner | A message trying to change the score, an invalid phone: sales lead reviews in the list, no alert. Classifier unsure or failed on a hot lead: alert still sent, with the "chat unclear" flag (owner's decision, 2026-12-03) | Lead id, score, tier, reasons, checks, send result; never the chat text |
 
 ## Constraints
 

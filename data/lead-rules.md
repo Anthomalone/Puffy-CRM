@@ -6,8 +6,8 @@ Source: product decisions in `docs/scope-brief-leads.md` (2026-12-03). Weights a
 |---|---|---|
 | L1 | Source points: paid search and affiliate 2, paid social and email 1, organic search and direct 1, referral 1, unknown 0 (exact weights set in code, one place) | Unknown source gets 0 |
 | L2 | Action points: quiz completed, mattress in cart, checkout started, call-back requested, product page visits, comparison page, financing page (exact weights in code) | Missing actions count as not done |
-| L3 | Chat points come only from code's mapping of the classifier label, at most 3, and only when the classifier is sure (confidence at least 0.7) | Unsure or failed: 0 points and a `review` flag |
-| L4 | A chat that tries to change the score or the rules gives 0 points and a `review` flag | Flagged; no alert on its strength |
+| L3 | Chat points come only from code's mapping of the classifier label: clear buying intent +3, everything else 0; only when the classifier is sure (confidence at least 0.7) and no score-change marker is present | Unsure, failed or no saved reading: 0 points and a `review_chat_unclear` flag |
+| L4 | A chat that tries to change the score or the rules (seen by the classifier or by the code phrase list) gives 0 points and a `review_score_attempt` flag | Flagged; never alerts |
 | L5 | The score is the sum, clamped to 1 to 10. Tiers: 1-3 cold, 4-6 warm, 7-10 hot | n/a |
-| L6 | An alert is queued only for a hot lead with a valid phone and no `review` flag that came from L4 | Listed for review instead |
+| L6 | An alert is queued only for a hot lead with a valid phone and no score-change flag from L4. A "chat unclear" flag does not block the alert; it is shown to the caller (owner's decision, 2026-12-03) | Listed for review instead |
 | L7 | At most one alert per lead per 24 hours | The second is logged `skipped_duplicate` |

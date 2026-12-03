@@ -84,4 +84,6 @@ One decision for the owner (the project's documents disagree): should a hot lead
 - Rule L6 and the answer key say yes: the score comes from what the visitor did, so a vague "ok" should not stop a call-back; the flag is shown to the caller.
 Recommendation: alert, with the flag shown (L6), and correct the brief and PRD wording to match. A score-change attempt never alerts in either case (AC8).
 
+**Decided by the owner (2026-12-03): alert, with the "chat unclear" flag shown.** The scope brief, PRD and `data/lead-rules.md` were updated to match.
+
 Assumption: questions and comparisons add 0 points (reason above); only clear buying intent adds +3.

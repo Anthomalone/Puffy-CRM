@@ -29,7 +29,7 @@ Fast call-backs on high-intent leads are a direct revenue lever for a mattress b
 
 | Action that leaves the solution | Code checks before it goes out | Exceptions that go to a person |
 |---|---|---|
-| WhatsApp alert to sales | Score 7 or more by the code formula; lead has a valid phone; not already alerted in the last 24 hours; live sending switched on | Classifier unsure or failed, a message that tries to change the score, a missing or invalid phone: listed for review, no alert |
+| WhatsApp alert to sales | Score 7 or more by the code formula; lead has a valid phone; not already alerted in the last 24 hours; no score-change attempt in the chat; live sending switched on | A message that tries to change the score, or a missing or invalid phone: listed for review, no alert. An unclear or unread chat on a hot lead still alerts, with the "chat unclear" flag shown to the caller (owner's decision, 2026-12-03) |
 
 Every alert sent, skipped or refused is logged with the score, reasons and checks (never the full chat text).
 
