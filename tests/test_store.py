@@ -14,7 +14,8 @@ def conn(tmp_path):
 
 def approve(conn, rid="REQ-020", status="ready_for_approval", refund=REFUND, **kw):
     return store.decide(conn, rid, "approved", kw.pop("approver", "Sam"), status, {"status": status},
-                        final_subject="s", final_body="Hi", refund=refund, **kw)
+                        final_subject="s", final_body="Hi", refund=refund,
+                        household=kw.pop("household", {"order_ids": ["ORD-1"], "prior": 0}), **kw)
 
 
 def test_R10_first_decision_wins_and_queues_one_refund(conn):
@@ -74,3 +75,34 @@ def test_codex7_the_store_refuses_a_refund_with_a_bad_amount(conn, amount):
     with pytest.raises(store.InvalidDecision):
         approve(conn, refund={"order_id": "ORD-1", "amount_usd": amount, "financed": "no"})
     assert store.refund_rows(conn) == [] and store.get_decision(conn, "REQ-020") is None
+
+
+def test_codex2_1_the_household_limit_is_checked_inside_the_locked_step(conn):
+    house = {"order_ids": ["ORD-1", "ORD-2"], "prior": 1}
+    approve(conn, "REQ-020", household=house)
+    with pytest.raises(store.InvalidDecision) as err:
+        store.decide(conn, "REQ-011", "approved", "Sam", "ready_for_approval", {"status": "ready_for_approval"},
+                     final_subject="s", final_body="Hi", refund={"order_id": "ORD-2", "amount_usd": 10, "financed": "no"},
+                     household=house)
+    assert "limit of 2" in str(err.value) and len(store.refund_rows(conn)) == 1
+    assert store.audit_events(conn)[0]["event"] == "refused_invalid"
+
+
+def test_codex2_1_two_connections_cannot_both_take_the_last_slot(tmp_path):
+    """Two approvals from two connections (like two server threads) for one household's last slot."""
+    db = tmp_path / "app.sqlite"
+    a, b = store.connect(db), store.connect(db)
+    house = {"order_ids": ["ORD-1", "ORD-2"], "prior": 1}
+    store.decide(a, "REQ-020", "approved", "A", "ready_for_approval", {}, final_body="Hi",
+                 refund={"order_id": "ORD-1", "amount_usd": 10, "financed": "no"}, household=house)
+    with pytest.raises(store.InvalidDecision):
+        store.decide(b, "REQ-011", "approved", "B", "ready_for_approval", {}, final_body="Hi",
+                     refund={"order_id": "ORD-2", "amount_usd": 10, "financed": "no"}, household=house)
+    assert len(store.refund_rows(a)) == 1
+
+
+def test_codex2_1_an_unknown_household_queues_no_refund(conn):
+    with pytest.raises(store.InvalidDecision):
+        store.decide(conn, "REQ-020", "approved", "Sam", "ready_for_approval", {}, final_body="Hi",
+                     refund={"order_id": "ORD-1", "amount_usd": 10, "financed": "no"}, household=None)
+    assert store.refund_rows(conn) == []

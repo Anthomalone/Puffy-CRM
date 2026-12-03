@@ -203,3 +203,12 @@ def queue_rows(ctx: Context) -> list:
         rows.append({"request_id": rid, "first_name": v.first_name, "product": v.product,
                      "status": v.status, "status_label": v.status_label, "flags": v.review_flags})
     return rows
+
+
+def household_info(ctx: Context, view: "CaseView"):
+    """For the R4 check at queue time: every order of this household and its earlier-return count."""
+    household = ctx.order_rows.get(view.request["order_id"], {}).get("household_id")
+    if not household or view.order is None or view.order.prior_returns is None:
+        return None
+    order_ids = [oid for oid, row in ctx.order_rows.items() if row.get("household_id") == household]
+    return {"household_id": household, "order_ids": order_ids, "prior": view.order.prior_returns}

@@ -14,7 +14,7 @@ from pathlib import Path
 from . import store
 from .draft_checks import check_draft, format_date
 from .pricing import PRICE_PER_MTOK
-from .view import Context, case_view, snapshot
+from .view import Context, case_view, household_info, snapshot
 
 COST_LIMIT = 0.05
 AC3_SCENARIOS = {"no_receipt", "missing_model", "missing_date", "missing_letterhead"}
@@ -203,7 +203,8 @@ def simulate_approvals(ctx: Context) -> dict:
             for attempt in (1, 2):
                 try:
                     store.decide(conn, rid, "approved", "Batch", v.status, snapshot(v, ctx, final_body=body),
-                                 final_subject="s", final_body=body, refund=forced)
+                                 final_subject="s", final_body=body, refund=forced,
+                                 household=household_info(ctx, v))
                     approved += 1
                 except store.AlreadyDecided:
                     second_refused += attempt == 2

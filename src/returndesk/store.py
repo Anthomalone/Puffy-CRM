@@ -11,6 +11,7 @@ from pathlib import Path
 
 MAX_NAME = 60
 MAX_REASON = 300
+MAX_HOUSEHOLD_RETURNS = 2  # R4, the same value as policy.MAX_PRIOR_RETURNS
 VERSION_KEYS = ["reader_model", "reader_prompt_version", "writer_model", "writer_prompt_version",
                 "policy_version", "data_fingerprint"]
 
@@ -139,7 +140,7 @@ def refund_rows(conn) -> list:
 
 
 def decide(conn, request_id: str, action: str, approver: str, status: str, snapshot: dict, *,
-           final_subject=None, final_body=None, edited=False, reason=None, refund=None) -> dict:
+           final_subject=None, final_body=None, edited=False, reason=None, refund=None, household=None) -> dict:
     """Save the one decision for a request, and the refund row when it is an approved ready case.
 
     `status` must be computed by the server, never taken from a form. `refund` is
@@ -168,14 +169,29 @@ def decide(conn, request_id: str, action: str, approver: str, status: str, snaps
             valid_amount = int(refund.get("amount_usd")) > 0
         except (TypeError, ValueError):
             valid_amount = False
-        if not valid_amount:
+        problem = None
+        if household is None:
+            problem = "The household could not be identified, so no refund can be queued (R4)."
+        elif not valid_amount:
             problem = "The order amount is missing or not valid, so no refund can be queued."
+        if problem:
             refuse(conn, request_id, approver, problem, dict(versions, action=action, status=status))
             raise InvalidDecision(problem)
     refund_ready = action == "approved" and status == "ready_for_approval" and refund is not None
     now = _now()
     conn.execute("BEGIN IMMEDIATE")
     try:
+        if refund_ready:  # R4 at queue time, inside the same locked step as the insert
+            marks = ",".join("?" for _ in household["order_ids"]) or "''"
+            queued = conn.execute(f"SELECT COUNT(*) FROM refund_queue WHERE request_id != ? AND order_id IN ({marks})",
+                                  [request_id, *household["order_ids"]]).fetchone()[0]
+            if household["prior"] + queued >= MAX_HOUSEHOLD_RETURNS:
+                problem = (f"This household already has {household['prior']} earlier returns and {queued} refund(s) "
+                           f"queued here, so this would pass the limit of {MAX_HOUSEHOLD_RETURNS} (R4).")
+                record_event(conn, "refused_invalid", request_id, approver,
+                             dict(versions, action=action, status=status, reason=problem))
+                conn.execute("COMMIT")
+                raise InvalidDecision(problem)
         existing = get_decision(conn, request_id)
         if existing:
             record_event(conn, "refused_already_decided", request_id, approver,

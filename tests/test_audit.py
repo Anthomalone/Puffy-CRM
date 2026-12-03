@@ -47,7 +47,8 @@ REFUND = {"order_id": "ORD-1", "amount_usd": 100, "financed": "no"}
 
 def approve(conn, approver="Sam"):
     return store.decide(conn, "REQ-020", "approved", approver, "ready_for_approval", dict(SNAP),
-                        final_subject="s", final_body="Hi", refund=REFUND)
+                        final_subject="s", final_body="Hi", refund=REFUND,
+                        household={"order_ids": ["ORD-1"], "prior": 0})
 
 
 def test_an_approve_writes_one_decision_event_with_the_snapshot_and_versions(conn):

@@ -5,7 +5,7 @@ import pytest
 
 from returndesk import store
 from returndesk.batch import acceptance, cost_summary, refund_problems, run_batch
-from returndesk.view import case_view, load_context, snapshot
+from returndesk.view import case_view, household_info, load_context, snapshot
 
 
 @pytest.fixture(scope="module")
@@ -83,7 +83,7 @@ def test_a_refund_whose_case_is_no_longer_ready_is_found(ctx, tmp_path):
     conn = store.connect(db)
     v = case_view(ctx, "REQ-020")
     store.decide(conn, "REQ-020", "approved", "Sam", v.status, snapshot(v, ctx), final_subject="s",
-                 final_body="Hi", refund=v.refund)
+                 final_body="Hi", refund=v.refund, household=household_info(ctx, v))
     conn.close()
     assert refund_problems(db, ctx)["problems"] == []
     del ctx.extractions["REQ-020"]  # the receipt reading is gone: the case now needs a person
