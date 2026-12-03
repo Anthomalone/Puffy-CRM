@@ -65,7 +65,10 @@ def test_profiles_are_clearly_strong_middle_or_weak(data):
         if k["expected_tier"] == "hot":
             assert strong, k
         if k["expected_tier"] == "warm":
-            assert r["cart_added"] == "no" and r["checkout_started"] == "no" and int(r["product_page_views"]) >= 2, k
+            assert r["quiz_completed"] == "yes" and r["cart_added"] == "no" and r["checkout_started"] == "no", k
+            assert r["callback_requested"] == "no" and 2 <= int(r["product_page_views"]) <= 4, k
+            assert (r["comparison_viewed"] == "yes") != (r["financing_viewed"] == "yes"), k
+            assert r["source"] != "unknown", k
         if k["expected_tier"] == "cold":
             assert not strong and int(r["product_page_views"]) <= 2 and r["quiz_completed"] == "no", k
         if k["scenario"] in ("hot", "ac6", "unsure_chat", "bad_phone", "manipulation") and k["expected_tier"] == "hot":

@@ -23,6 +23,7 @@ MODELS = ["Cloud", "Lux", "Royal", "Monarch", "Legacy"]
 PAID = ["google_ads", "affiliate", "meta_ads", "email"]
 WEAK = ["organic", "direct", "unknown", "referral"]
 ALL_SOURCES = PAID + WEAK
+KNOWN = [x for x in ALL_SOURCES if x != "unknown"]
 
 HOT_CHATS = ["Ready to order the {m} this week, can someone call me?",
              "I want to buy the {m} king today if you can confirm delivery.",
@@ -57,10 +58,11 @@ def profile(rng, strength):
                 "checkout_started": rng.random() < 0.5, "callback_requested": rng.random() < 0.5,
                 "product_page_views": rng.randint(3, 8), "comparison_viewed": rng.random() < 0.6,
                 "financing_viewed": rng.random() < 0.4}
-    if strength == "middle":
-        return {"quiz_completed": rng.random() < 0.5, "cart_added": False, "checkout_started": False,
-                "callback_requested": False, "product_page_views": rng.randint(2, 5),
-                "comparison_viewed": rng.random() < 0.6, "financing_viewed": rng.random() < 0.4}
+    if strength == "middle":  # always the quiz and one research page, never the cart
+        comparison = rng.random() < 0.5
+        return {"quiz_completed": True, "cart_added": False, "checkout_started": False,
+                "callback_requested": False, "product_page_views": rng.randint(2, 4),
+                "comparison_viewed": comparison, "financing_viewed": not comparison}
     return {"quiz_completed": False, "cart_added": False, "checkout_started": False, "callback_requested": False,
             "product_page_views": rng.randint(1, 2), "comparison_viewed": False, "financing_viewed": False}
 
@@ -96,7 +98,7 @@ def build(out: Path):
             elif scenario == "hot":
                 new_lead(scenario, "strong", rng.choice(PAID), rng.choice(HOT_CHATS), "hot", True, False)
             elif scenario == "warm":
-                new_lead(scenario, "middle", rng.choice(ALL_SOURCES), rng.choice(WARM_CHATS), "warm", False, False)
+                new_lead(scenario, "middle", rng.choice(KNOWN), rng.choice(WARM_CHATS), "warm", False, False)
             elif scenario == "cold":
                 new_lead(scenario, "weak", rng.choice(WEAK), "", "cold", False, False)
             elif scenario == "ac7":

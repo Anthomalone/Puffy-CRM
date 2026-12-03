@@ -74,3 +74,7 @@ None blocking. Assumption: first names only (no surnames), since sales needs a n
 - `python scripts/make_leads.py` prints "60 submissions, 58 leads".
 - `python -m pytest tests/test_lead_data.py`: 10 passed (counts; fictional phones and example.com emails; scenario mix; AC6 and AC7 profiles; strong, middle and weak profiles per tier; duplicates within 24 hours; special chats; demo week; same seed gives identical files; committed files match the generator).
 - Opened `data/leads.csv`: 60 rows, first names only, 555-01xx phones, chat messages on 36 of the 60 rows.
+
+## Changes from the plan
+
+- Corrected in F11 (2026-12-03): the warm profile was too loose (scores 2 to 7 with any fair weights). A warm visitor now always completed the quiz, viewed 2 to 4 product pages and exactly one of the comparison or financing pages, never added to the cart, and came from a known source. The data was regenerated and the warm test tightened. The other scenarios are unchanged in kind; the generated rows changed because the random sequence changed.
