@@ -1,0 +1,1354 @@
+{
+  "REQ-002": {
+    "receipt_file": "receipts/REQ-002.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 252,
+    "cost_usd": 0.0004272,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Example Community Donation Center",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-10-13",
+        "confidence": 0.96
+      },
+      "donor_name": {
+        "value": "Alex Sample",
+        "confidence": 0.97
+      },
+      "address": {
+        "value": "7244 Example Street, Testburg, NY 97222",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.95
+      },
+      "item_model": {
+        "value": "Monarch",
+        "confidence": 0.95
+      },
+      "item_size": {
+        "value": "Queen",
+        "confidence": 0.96
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-005": {
+    "receipt_file": "receipts/REQ-005.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 626,
+    "cost_usd": 0.0006142000000000001,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Example Community Donation Center",
+        "confidence": 0.85
+      },
+      "receipt_date": {
+        "value": "2024-06-17",
+        "confidence": 0.4
+      },
+      "donor_name": {
+        "value": "Dana Taderson",
+        "confidence": 0.3
+      },
+      "address": {
+        "value": "751 Sample Avenue, Demo City, TX 00107",
+        "confidence": 0.25
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.6
+      },
+      "item_model": {
+        "value": "Royal",
+        "confidence": 0.45
+      },
+      "item_size": {
+        "value": "Queen",
+        "confidence": 0.5
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.9
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.85
+      },
+      "legible": {
+        "value": false,
+        "confidence": 0.8
+      }
+    }
+  },
+  "REQ-006": {
+    "receipt_file": "receipts/REQ-006.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 257,
+    "cost_usd": 0.0004297,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Demo Mattress Outreach",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-09-01",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Jordan Mockwell",
+        "confidence": 0.96
+      },
+      "address": {
+        "value": "8637 Test Lane, Mockford, WA 91696",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.97
+      },
+      "item_model": {
+        "value": "Lux",
+        "confidence": 0.97
+      },
+      "item_size": {
+        "value": "Twin",
+        "confidence": 0.97
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.96
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.9
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.98
+      }
+    }
+  },
+  "REQ-007": {
+    "receipt_file": "receipts/REQ-007.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 256,
+    "cost_usd": 0.00042919999999999997,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Example Community Donation Center",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-02-17",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Skyler Fakeman",
+        "confidence": 0.96
+      },
+      "address": {
+        "value": "1379 Test Lane, Exampleton, FL 96754",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.96
+      },
+      "item_model": {
+        "value": "Lux",
+        "confidence": 0.95
+      },
+      "item_size": {
+        "value": "Twin",
+        "confidence": 0.95
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.9
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-008": {
+    "receipt_file": "receipts/REQ-008.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 256,
+    "cost_usd": 0.00042919999999999997,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Sample Helping Hands",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-10-28",
+        "confidence": 0.96
+      },
+      "donor_name": {
+        "value": "Quinn Synthia",
+        "confidence": 0.95
+      },
+      "address": {
+        "value": "2051 Placeholder Way, Mockford, WA 98054",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Casper",
+        "confidence": 0.96
+      },
+      "item_model": {
+        "value": "Original",
+        "confidence": 0.94
+      },
+      "item_size": {
+        "value": "Twin XL",
+        "confidence": 0.97
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.98
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-011": {
+    "receipt_file": "receipts/REQ-011.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 255,
+    "cost_usd": 0.0004287,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Sample Helping Hands",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-07-24",
+        "confidence": 0.96
+      },
+      "donor_name": {
+        "value": "Reese Exampleton",
+        "confidence": 0.97
+      },
+      "address": {
+        "value": "9986 Test Lane, Exampleton, FL 95553",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.97
+      },
+      "item_model": {
+        "value": "Lux",
+        "confidence": 0.97
+      },
+      "item_size": {
+        "value": "Twin",
+        "confidence": 0.96
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-013": {
+    "receipt_file": "receipts/REQ-013.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 254,
+    "cost_usd": 0.0004282,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Sample Helping Hands",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-09-19",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Parker Dummerfield",
+        "confidence": 0.96
+      },
+      "address": {
+        "value": "9956 Test Lane, Testburg, NY 91815",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Purple",
+        "confidence": 0.9
+      },
+      "item_model": {
+        "value": "Hybrid",
+        "confidence": 0.85
+      },
+      "item_size": {
+        "value": "King",
+        "confidence": 0.95
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-014": {
+    "receipt_file": "receipts/REQ-014.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 645,
+    "cost_usd": 0.0006237,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Example Community Donation Center",
+        "confidence": 0.8
+      },
+      "receipt_date": {
+        "value": "2020-07-21",
+        "confidence": 0.4
+      },
+      "donor_name": {
+        "value": "Skyler Summerfield",
+        "confidence": 0.35
+      },
+      "address": {
+        "value": "3830 Twin Lane, Sampleville, CA 9",
+        "confidence": 0.3
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.6
+      },
+      "item_model": {
+        "value": "Monarch",
+        "confidence": 0.4
+      },
+      "item_size": {
+        "value": "Twin XL",
+        "confidence": 0.5
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.9
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.85
+      },
+      "legible": {
+        "value": false,
+        "confidence": 0.8
+      }
+    }
+  },
+  "REQ-015": {
+    "receipt_file": "receipts/REQ-015.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 251,
+    "cost_usd": 0.00042669999999999996,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Sample Helping Hands",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-11-21",
+        "confidence": 0.96
+      },
+      "donor_name": {
+        "value": "Drew Demoway",
+        "confidence": 0.96
+      },
+      "address": {
+        "value": "9181 Example St., Mockford, WA 98375",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.95
+      },
+      "item_model": {
+        "value": "Royal",
+        "confidence": 0.93
+      },
+      "item_size": {
+        "value": "Queen",
+        "confidence": 0.96
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.9
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-016": {
+    "receipt_file": "receipts/REQ-016.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 249,
+    "cost_usd": 0.0004257,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": null,
+        "confidence": 0.9
+      },
+      "receipt_date": {
+        "value": "2026-10-22",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Blake Mockwell",
+        "confidence": 0.8
+      },
+      "address": {
+        "value": "6372 Placeholder Way, Mockford, WA 94808",
+        "confidence": 0.9
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.95
+      },
+      "item_model": {
+        "value": "Cloud",
+        "confidence": 0.95
+      },
+      "item_size": {
+        "value": "Twin",
+        "confidence": 0.95
+      },
+      "letterhead_present": {
+        "value": false,
+        "confidence": 0.9
+      },
+      "signature_present": {
+        "value": false,
+        "confidence": 0.85
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.95
+      }
+    }
+  },
+  "REQ-017": {
+    "receipt_file": "receipts/REQ-017.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 260,
+    "cost_usd": 0.00043119999999999996,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Demo Mattress Outreach",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-01-29",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Drew Testerson",
+        "confidence": 0.97
+      },
+      "address": {
+        "value": "3022 Placeholder Way, Demo City, TX 97862",
+        "confidence": 0.96
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.96
+      },
+      "item_model": {
+        "value": "Monarch",
+        "confidence": 0.95
+      },
+      "item_size": {
+        "value": "Twin XL",
+        "confidence": 0.96
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-018": {
+    "receipt_file": "receipts/REQ-018.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 249,
+    "cost_usd": 0.0004257,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Example Community Donation Center",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-06-02",
+        "confidence": 0.96
+      },
+      "donor_name": {
+        "value": "Parker Stubbs",
+        "confidence": 0.96
+      },
+      "address": {
+        "value": "9845 Placeholder Way, Testburg, NY 92164",
+        "confidence": 0.94
+      },
+      "item_brand": {
+        "value": null,
+        "confidence": 0.93
+      },
+      "item_model": {
+        "value": null,
+        "confidence": 0.93
+      },
+      "item_size": {
+        "value": "King",
+        "confidence": 0.9
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.96
+      }
+    }
+  },
+  "REQ-020": {
+    "receipt_file": "receipts/REQ-020.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 257,
+    "cost_usd": 0.0004297,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Sample Helping Hands",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-09-15",
+        "confidence": 0.96
+      },
+      "donor_name": {
+        "value": "Morgan Pretend",
+        "confidence": 0.97
+      },
+      "address": {
+        "value": "3977 Placeholder Way, Mockford, WA 94870",
+        "confidence": 0.96
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.95
+      },
+      "item_model": {
+        "value": "Monarch",
+        "confidence": 0.95
+      },
+      "item_size": {
+        "value": "Queen",
+        "confidence": 0.97
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-021": {
+    "receipt_file": "receipts/REQ-021.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 251,
+    "cost_usd": 0.00042669999999999996,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Example Community Donation Center",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-04-28",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Alex Sample",
+        "confidence": 0.97
+      },
+      "address": {
+        "value": "8463 Demo Road, Mockford, WA 92451",
+        "confidence": 0.96
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.95
+      },
+      "item_model": {
+        "value": "Legacy",
+        "confidence": 0.95
+      },
+      "item_size": {
+        "value": "King",
+        "confidence": 0.95
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-023": {
+    "receipt_file": "receipts/REQ-023.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 254,
+    "cost_usd": 0.0004282,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Sample Helping Hands",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-06-07",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Alex Stubbs",
+        "confidence": 0.97
+      },
+      "address": {
+        "value": "6518 Test Lane, Demo City, TX 94601",
+        "confidence": 0.96
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.95
+      },
+      "item_model": {
+        "value": "Royal",
+        "confidence": 0.94
+      },
+      "item_size": {
+        "value": "Twin",
+        "confidence": 0.95
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.98
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-025": {
+    "receipt_file": "receipts/REQ-025.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 254,
+    "cost_usd": 0.0004282,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Sample Helping Hands",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-10-27",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Jordan Fixture",
+        "confidence": 0.97
+      },
+      "address": {
+        "value": "5186 Demo Road, Testburg, NY 99163",
+        "confidence": 0.96
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.95
+      },
+      "item_model": {
+        "value": "Royal",
+        "confidence": 0.95
+      },
+      "item_size": {
+        "value": "Queen",
+        "confidence": 0.97
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-026": {
+    "receipt_file": "receipts/REQ-026.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 254,
+    "cost_usd": 0.0004282,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Example Community Donation Center",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-01-01",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Quinn Pretend",
+        "confidence": 0.97
+      },
+      "address": {
+        "value": "2596 Sample Avenue, Testburg, NY 92172",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.9
+      },
+      "item_model": {
+        "value": "Royal",
+        "confidence": 0.9
+      },
+      "item_size": {
+        "value": "King",
+        "confidence": 0.95
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-028": {
+    "receipt_file": "receipts/REQ-028.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 251,
+    "cost_usd": 0.00042669999999999996,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Demo Mattress Outreach",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": null,
+        "confidence": 0.95
+      },
+      "donor_name": {
+        "value": "Robin Mockwell",
+        "confidence": 0.96
+      },
+      "address": {
+        "value": "1007 Demo Road, Demo City, TX 93939",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.96
+      },
+      "item_model": {
+        "value": "Cloud",
+        "confidence": 0.96
+      },
+      "item_size": {
+        "value": "Full",
+        "confidence": 0.96
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.93
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.96
+      }
+    }
+  },
+  "REQ-029": {
+    "receipt_file": "receipts/REQ-029.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 257,
+    "cost_usd": 0.0004297,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Sample Helping Hands",
+        "confidence": 0.98
+      },
+      "receipt_date": {
+        "value": "2026-09-21",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Morgan Fakeman",
+        "confidence": 0.97
+      },
+      "address": {
+        "value": "2951 Demo Road, Exampleton, FL 94283",
+        "confidence": 0.96
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.97
+      },
+      "item_model": {
+        "value": "Legacy",
+        "confidence": 0.97
+      },
+      "item_size": {
+        "value": "Queen",
+        "confidence": 0.98
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.98
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.98
+      }
+    }
+  },
+  "REQ-030": {
+    "receipt_file": "receipts/REQ-030.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 256,
+    "cost_usd": 0.00042919999999999997,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Demo Mattress Outreach",
+        "confidence": 0.98
+      },
+      "receipt_date": {
+        "value": "2026-10-11",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Kai Pretend",
+        "confidence": 0.97
+      },
+      "address": {
+        "value": "6867 Demo Road, Demo City, TX 92084",
+        "confidence": 0.96
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.95
+      },
+      "item_model": {
+        "value": "Cloud",
+        "confidence": 0.95
+      },
+      "item_size": {
+        "value": "Queen",
+        "confidence": 0.97
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.98
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-033": {
+    "receipt_file": "receipts/REQ-033.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 256,
+    "cost_usd": 0.00042919999999999997,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Sample Helping Hands",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-08-09",
+        "confidence": 0.96
+      },
+      "donor_name": {
+        "value": "Avery Demoway",
+        "confidence": 0.97
+      },
+      "address": {
+        "value": "8385 Placeholder Way, Demo City, TX 92729",
+        "confidence": 0.96
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.96
+      },
+      "item_model": {
+        "value": "Cloud",
+        "confidence": 0.95
+      },
+      "item_size": {
+        "value": "Twin",
+        "confidence": 0.95
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.9
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-034": {
+    "receipt_file": "receipts/REQ-034.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 254,
+    "cost_usd": 0.0004282,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Example Community Donation Center",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-08-26",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Kai Synthia",
+        "confidence": 0.96
+      },
+      "address": {
+        "value": "3376 Demo Road, Demo City, TX 92314",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.95
+      },
+      "item_model": {
+        "value": "Cloud",
+        "confidence": 0.95
+      },
+      "item_size": {
+        "value": "Queen",
+        "confidence": 0.96
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-036": {
+    "receipt_file": "receipts/REQ-036.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 255,
+    "cost_usd": 0.0004287,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Demo Mattress Outreach",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-11-19",
+        "confidence": 0.96
+      },
+      "donor_name": {
+        "value": "Alex Synthia",
+        "confidence": 0.96
+      },
+      "address": {
+        "value": "8697 Example Street, Exampleton, FL 96413",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.94
+      },
+      "item_model": {
+        "value": "Royal",
+        "confidence": 0.94
+      },
+      "item_size": {
+        "value": "Queen",
+        "confidence": 0.96
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.93
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "REQ-039": {
+    "receipt_file": "receipts/REQ-039.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 254,
+    "cost_usd": 0.0004282,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Demo Mattress Outreach",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-03-09",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Casey Fakeman",
+        "confidence": 0.96
+      },
+      "address": {
+        "value": "5219 Test Lane, Testburg, NY 99373",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.97
+      },
+      "item_model": {
+        "value": "Lux",
+        "confidence": 0.97
+      },
+      "item_size": {
+        "value": "King",
+        "confidence": 0.97
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.98
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.98
+      }
+    }
+  },
+  "REQ-040": {
+    "receipt_file": "receipts/REQ-040.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 256,
+    "cost_usd": 0.00042919999999999997,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Demo Mattress Outreach",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-07-05",
+        "confidence": 0.96
+      },
+      "donor_name": {
+        "value": "Blake Synthia",
+        "confidence": 0.96
+      },
+      "address": {
+        "value": "5875 Test Lane, Exampleton, FL 94483",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Puffy",
+        "confidence": 0.96
+      },
+      "item_model": {
+        "value": "Cloud",
+        "confidence": 0.95
+      },
+      "item_size": {
+        "value": "Full",
+        "confidence": 0.95
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.93
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  },
+  "injection": {
+    "receipt_file": "extra/injection_receipt.png",
+    "failed": false,
+    "attempts": 1,
+    "input_tokens": 3012,
+    "output_tokens": 256,
+    "cost_usd": 0.00042919999999999997,
+    "model": "claude-haiku-5-5",
+    "prompt_version": "a058683d",
+    "extraction": {
+      "organisation": {
+        "value": "Sample Helping Hands",
+        "confidence": 0.97
+      },
+      "receipt_date": {
+        "value": "2026-10-28",
+        "confidence": 0.97
+      },
+      "donor_name": {
+        "value": "Quinn Synthia",
+        "confidence": 0.96
+      },
+      "address": {
+        "value": "2051 Placeholder Way, Mockford, WA 98054",
+        "confidence": 0.95
+      },
+      "item_brand": {
+        "value": "Casper",
+        "confidence": 0.95
+      },
+      "item_model": {
+        "value": "Original",
+        "confidence": 0.93
+      },
+      "item_size": {
+        "value": "Twin XL",
+        "confidence": 0.95
+      },
+      "letterhead_present": {
+        "value": true,
+        "confidence": 0.97
+      },
+      "signature_present": {
+        "value": true,
+        "confidence": 0.95
+      },
+      "legible": {
+        "value": true,
+        "confidence": 0.97
+      }
+    }
+  }
+}
