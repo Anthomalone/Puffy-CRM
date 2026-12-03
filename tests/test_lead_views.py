@@ -97,8 +97,28 @@ def test_missing_files_give_plain_notes(conn, tmp_path):
     only_leads.mkdir()
     shutil.copy(DATA_DIR / "leads.csv", only_leads / "leads.csv")
     view = overview(only_leads, conn)
-    assert any(n.startswith("No chat readings saved yet") for n in view["notes"]) and len(view["rows"]) == 60
+    assert any("no chat readings saved yet" in n for n in view["notes"]) and len(view["rows"]) == 60
 
 
 def test_filter_by_tier(conn):
     assert {r["tier"] for r in overview(DATA_DIR, conn, "hot")["rows"]} == {"hot"}
+
+
+@pytest.mark.parametrize("content", ["[]", "not json", '{"S-039": []}'])
+def test_codex2_l11_a_badly_shaped_readings_file_never_breaks_the_page(conn, tmp_path, content):
+    data = tmp_path / "data"
+    shutil.copytree(DATA_DIR, data, ignore=shutil.ignore_patterns("*.sqlite", "runs", "receipts"))
+    (data / "lead_chats.json").write_text(content)
+    view = overview(data, conn)
+    assert len(view["rows"]) == 60
+    d = detail(data, conn, "S-039")
+    assert "chat not read" in d["flags"]
+
+
+def test_codex2_l9_the_saved_alert_keeps_no_name_or_phone_but_the_preview_shows_them(conn):
+    run_check(conn)
+    from returndesk.lead_store import alerts
+    saved = next(a for a in alerts(conn) if a["submission_id"] == "S-039")["detail"]["params"]
+    assert saved[0] == "(first name)" and saved[5] == "(lead phone)"
+    d = detail(DATA_DIR, conn, "S-039")
+    assert "(first name)" not in d["message"] and "Sage" in d["message"]

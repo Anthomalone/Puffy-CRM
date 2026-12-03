@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from returndesk import store, whatsapp_360  # noqa: E402
 from returndesk.data import DATA_DIR  # noqa: E402
+from returndesk.lead_chat_rules import load_readings  # noqa: E402
 from returndesk.lead_desk import process_leads, resend  # noqa: E402
 from returndesk.leads import load_leads  # noqa: E402
 
@@ -36,16 +37,27 @@ LIVE_DB = DATA_DIR / "leads-live.sqlite"  # the one record of real sends; never 
 DRY_RUN_DB = DATA_DIR / "leads.sqlite"
 
 
+def store_refusal(conn, mode, submission_id):
+    from returndesk.lead_store import _log, setup
+    setup(conn)
+    conn.execute("BEGIN IMMEDIATE")
+    _log(conn, mode, str(submission_id)[:40], "(unknown)", "resend_refused", {"reason": "no such submission"})
+    conn.execute("COMMIT")
+
+
 def main(live, resend_id, db_path):
     if live and db_path is not None:
         sys.exit("--db cannot be used with --live: real sends are always recorded in data/leads-live.sqlite.")
     mode, send = sender(live)
     conn = store.connect(LIVE_DB if live else (db_path or DRY_RUN_DB))
     path = DATA_DIR / "lead_chats.json"
-    readings = json.loads(path.read_text()) if path.exists() else {}
+    readings, problem = load_readings(path)
+    if problem:
+        print(f"Note: {problem}; chats count as not read, and hot leads with a chat are held for review.")
     if resend_id:
         lead = next((x for x in load_leads() if x.submission_id == resend_id), None)
         if lead is None:
+            store_refusal(conn, mode, resend_id)
             sys.exit(f"No submission called {resend_id}.")
         try:
             print(f"{resend_id}: {resend(conn, lead, readings, mode, send)['result']}")

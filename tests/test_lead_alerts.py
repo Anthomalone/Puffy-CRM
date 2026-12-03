@@ -246,3 +246,10 @@ def test_codex_l5_some_numbers_failing_shows_as_partial():
     from returndesk.lead_desk import combine
     mixed = [{"result": "sent", "recipient": 1}, {"result": "send_failed", "recipient": 2}]
     assert combine(mixed)["result"] == "sent_partial" and len(combine(mixed)["details"]) == 2
+
+
+def test_codex2_l10_the_log_says_why_a_duplicate_was_skipped(conn):
+    outcomes(conn, [lead("S-1"), lead("S-2", at="2026-12-01T12:00:00Z")])
+    entry = next(e for e in alert_log(conn) if e["submission_id"] == "S-2")
+    assert entry["event"] == SKIP_DUPLICATE and entry["detail"]["previous_alert_at"] == "2026-12-01T10:00:00Z"
+    assert "L1" in entry["detail"]["rules"]

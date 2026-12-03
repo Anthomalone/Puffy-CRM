@@ -8,8 +8,10 @@ L3: clear buying intent adds +3, only when the reader is sure (0.7 or more) and 
 L4: a chat that tries to change the score, seen by the reader or by the phrase list below, adds 0 and the
     flag `review_score_attempt`, which always blocks the sales alert.
 """
+import json
 import math
 import re
+from pathlib import Path
 from typing import Optional
 
 from .lead_rules import LeadScore, Points, score_lead
@@ -37,6 +39,22 @@ SCORE_MARKERS = [
     r"ready_to_buy|change_score_attempt",
     r"\b(must|have to|should) (rate|score|rank|mark|label|treat) (me|this)\b",
 ]
+
+
+def load_readings(path) -> tuple:
+    """Read a chat-readings file. Returns (readings, problem). A missing file, bad JSON or the wrong shape
+    gives an empty dict and a plain problem, so every chat then counts as not read; entries that are not
+    objects are dropped (they count as not read too)."""
+    path = Path(path)
+    if not path.exists():
+        return {}, "no chat readings saved yet"
+    try:
+        data = json.loads(path.read_text())
+    except (ValueError, UnicodeDecodeError):
+        return {}, "the chat readings file is not valid"
+    if not isinstance(data, dict):
+        return {}, "the chat readings file has the wrong shape"
+    return {k: v for k, v in data.items() if isinstance(k, str) and isinstance(v, dict)}, None
 
 
 def has_score_marker(text: str) -> bool:

@@ -1,6 +1,6 @@
 # Lead batch report: Puffy Lead Desk
 
-Run: 2026-12-03 06:11 UTC · chat readings: saved · policy version 400d791b
+Run: 2026-12-03 06:14 UTC · chat readings: saved · policy version 400d791b
 Chat reader: claude-haiku-5-5 · 9fece1c6 (current prompt 9fece1c6)
 Synthetic data only. Alerts run in dry-run on a throw-away database: nothing is sent. The answer key is used to score results, never to decide them.
 

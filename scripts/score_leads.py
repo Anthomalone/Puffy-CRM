@@ -9,12 +9,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from returndesk.data import DATA_DIR  # noqa: E402
-from returndesk.lead_chat_rules import score_with_chat  # noqa: E402
+from returndesk.lead_chat_rules import load_readings, score_with_chat  # noqa: E402
 from returndesk.leads import load_leads  # noqa: E402
 
 if __name__ == "__main__":
     path = DATA_DIR / "lead_chats.json"
-    readings = json.loads(path.read_text()) if path.exists() else {}
+    readings, _ = load_readings(path)
     scored = sorted(((score_with_chat(lead, readings), lead) for lead in load_leads()),
                     key=lambda x: (-x[0].score, x[1].received_at))
     for s, lead in scored:

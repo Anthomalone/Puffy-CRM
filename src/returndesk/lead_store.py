@@ -89,13 +89,15 @@ def record_decision(conn, lead, score, mode):
             return AlertDecision(lead.submission_id, lead.lead_id, existing[0], score.score, score.tier,
                                  score.reasons, score.flags, lead.received_at, d.get("params"), d), False
         decision = decide_alert(lead, score, last_counted_alert(conn, lead, mode))
-        detail = dict(decision.detail, params=decision.params, reasons=decision.reasons, flags=decision.flags)
+        detail = dict(decision.detail, params=masked(decision.params), reasons=decision.reasons, flags=decision.flags)
         conn.execute("INSERT INTO lead_alerts (submission_id, mode, lead_id, received_at, outcome, score, tier, detail,"
                      " created_at) VALUES (?,?,?,?,?,?,?,?,?)",
                      (lead.submission_id, mode, lead.lead_id, lead.received_at, decision.outcome, decision.score,
                       decision.tier, json.dumps(detail, default=str), _now()))
         _log(conn, mode, lead.submission_id, lead.lead_id, decision.outcome,
-             {"score": decision.score, "tier": decision.tier, "flags": decision.flags})
+             {"score": decision.score, "tier": decision.tier, "flags": decision.flags,
+              "rules": sorted({p.rule for p in score.points}), "reason_count": len(decision.reasons),
+              **{k: v for k, v in decision.detail.items() if k in ("previous_alert_at", "reason")}})
         conn.execute("COMMIT")
         return decision, True
     except Exception:
@@ -122,6 +124,16 @@ def record_bad_data(conn, lead, reason: str, mode: str) -> AlertDecision:
         conn.execute("ROLLBACK")
         raise
     return decision
+
+
+def masked(params):
+    """The saved copy of the alert keeps no first name or phone (the live send uses the copy in memory; the
+    screen rebuilds the preview from the lead record)."""
+    if not params:
+        return params
+    out = list(params)
+    out[0], out[5] = "(first name)", "(lead phone)"
+    return out
 
 
 def reserve_send(conn, decision: AlertDecision, mode: str, **detail) -> None:

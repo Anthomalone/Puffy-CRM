@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import store, whatsapp_360
 from .lead_alerts import QUEUED, SKIP_ATTEMPT, SKIP_DUPLICATE, SKIP_PHONE
-from .lead_chat_rules import SCORE_ATTEMPT, chat_points, checked_reading, score_with_chat
+from .lead_chat_rules import SCORE_ATTEMPT, chat_points, checked_reading, load_readings, score_with_chat
 from .lead_desk import process_leads
 from .lead_rules import score_lead
 from .lead_store import alerts
@@ -37,7 +37,7 @@ def _dry_send(params):
 
 def run(data_dir: Path, readings_path: Path = None) -> dict:
     leads = load_leads(data_dir)
-    readings = json.loads(Path(readings_path or data_dir / "lead_chats.json").read_text())
+    readings, readings_problem = load_readings(Path(readings_path or data_dir / "lead_chats.json"))
     key = {k["submission_id"]: k for k in json.loads((data_dir / "leads_expected.json").read_text())}
     with tempfile.TemporaryDirectory() as tmp:
         conn = store.connect(Path(tmp) / "batch.sqlite")
@@ -45,10 +45,12 @@ def run(data_dir: Path, readings_path: Path = None) -> dict:
         modes = {a["mode"] for a in alerts(conn)}
         conn.close()
     by_sid = {lead.submission_id: lead for lead in leads}
+    processed_ids = [d.submission_id for d, _, _ in processed]
     rows = [{"sid": d.submission_id, "lead": by_sid[d.submission_id], "decision": d,
              "score": score_with_chat(by_sid[d.submission_id], readings), "key": key[d.submission_id]}
             for d, _, _ in processed if d.submission_id in by_sid and d.submission_id in key]
-    return {"rows": rows, "readings": readings, "modes": modes, "data_dir": data_dir, "key_ids": list(key)}
+    return {"rows": rows, "readings": readings, "modes": modes, "data_dir": data_dir, "key_ids": list(key),
+            "processed_ids": processed_ids, "readings_problem": readings_problem}
 
 
 def _pick(r, scenario):
@@ -161,10 +163,14 @@ def cost_summary(r) -> dict:
 def check_ac10(r, cost) -> Check:
     rows, problems = r["rows"], []
     expected = set(r["key_ids"])
-    got = [x["sid"] for x in rows]
+    got = r["processed_ids"]  # every processed submission, before any filtering
     if len(got) != len(set(got)) or set(got) != expected:
-        problems.append(f"submissions {len(set(got))} of {len(expected)} expected"
-                        + (f", missing {', '.join(sorted(expected - set(got)))}" if expected - set(got) else ""))
+        missing, extra = sorted(expected - set(got)), sorted(set(got) - expected)
+        problems.append(f"submissions {len(set(got))} processed, {len(expected)} expected"
+                        + (f", missing {', '.join(missing)}" if missing else "")
+                        + (f", not in the key {', '.join(extra)}" if extra else ""))
+    if r.get("readings_problem"):
+        problems.append(f"chat readings: {r['readings_problem']}")
     for x in rows:
         explained = bool(x["score"].points) or x["score"].score == 1  # a score of 1 may have no points
         if not 1 <= x["score"].score <= 10 or not explained:

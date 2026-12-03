@@ -112,3 +112,17 @@ def test_codex_l10_failed_stale_or_invalid_readings_fail_ac10_even_with_a_cost(d
     edit_readings(data, "S-002", **change)
     c = results(data)["AC10"]
     assert not c.passed and f"1 chat reading(s) {kind}" in c.reason
+
+
+def test_codex2_l8_an_extra_submission_not_in_the_key_fails_ac10(data):
+    lines = (data / "leads.csv").read_text().splitlines()
+    extra = lines[1].replace(lines[1].split(",")[0], "S-061", 1)
+    (data / "leads.csv").write_text("\n".join(lines + [extra]) + "\n")
+    c = results(data)["AC10"]
+    assert not c.passed and "not in the key S-061" in c.reason
+
+
+def test_codex2_l11_a_badly_shaped_readings_file_fails_the_batch_clearly(data):
+    (data / "lead_chats.json").write_text("[]")
+    c = results(data)["AC10"]
+    assert not c.passed and "wrong shape" in c.reason

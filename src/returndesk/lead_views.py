@@ -8,8 +8,8 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from .lead_alerts import QUEUED, clean_phone
-from .lead_chat_rules import CHAT_ONLY, SCORE_ATTEMPT, UNREAD, checked_reading, score_with_chat
+from .lead_alerts import QUEUED, clean_name, clean_phone
+from .lead_chat_rules import CHAT_ONLY, SCORE_ATTEMPT, UNREAD, checked_reading, load_readings, score_with_chat
 from .lead_rules import SOURCE_LABEL
 from .lead_store import alert_log, alerts, setup
 from .leads import load_leads
@@ -39,15 +39,10 @@ def load(data_dir: Path) -> dict:
         leads = load_leads(data_dir)
     except FileNotFoundError:
         leads = []
-    path = data_dir / "lead_chats.json"
-    try:
-        readings = json.loads(path.read_text()) if path.exists() else None
-    except ValueError:
-        readings = None
-    if readings is None:
-        readings = {}
-        if any(lead.chat_message.strip() for lead in leads):
-            notes.append("No chat readings saved yet, so chats show as not read and hot leads with a chat are held for review.")
+    readings, problem = load_readings(data_dir / "lead_chats.json")
+    if problem and any(lead.chat_message.strip() for lead in leads):
+        notes.append(f"Chat readings: {problem}, so chats show as not read and hot leads with a chat are "
+                     "held for review.")
     if not leads:
         notes.append("No leads yet.")
     return {"leads": leads, "readings": readings, "notes": notes}
@@ -142,7 +137,9 @@ def detail(data_dir: Path, conn, submission_id: str, live_conn=None):
     checked = checked_reading(lead, data["readings"].get(submission_id))  # never show an unchecked reading
     reading = ({"intent": checked.intent, "confidence": checked.confidence,
                 "model": data["readings"][submission_id].get("model", "")} if checked else None)
-    params = alert["detail"].get("params") if alert else None
+    params = list(alert["detail"].get("params") or []) if alert else None
+    if params and len(params) == 7:  # the saved copy is masked: the preview takes name and phone from the lead
+        params[0], params[5] = clean_name(lead.first_name), clean_phone(lead.phone) or "-"
     return {
         "lead": lead, "source": SOURCE_LABEL.get(lead.source, SOURCE_LABEL["unknown"]),
         "actions": [label for name, label in ACTIONS if getattr(lead, name)]
