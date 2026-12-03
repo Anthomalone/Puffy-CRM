@@ -29,7 +29,7 @@ def sender(live):
     settings = whatsapp_360.Settings.from_env()
     if settings.missing():
         sys.exit("Live sending is off. Nothing was sent. Missing in .env.local: " + ", ".join(settings.missing()))
-    return "live", lambda params: whatsapp_360.send_live(params, settings)
+    return "live", whatsapp_360.live_sender(settings)
 
 
 LIVE_DB = DATA_DIR / "leads-live.sqlite"  # the one record of real sends; never chosen on the command line

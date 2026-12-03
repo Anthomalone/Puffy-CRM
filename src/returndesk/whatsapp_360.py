@@ -86,11 +86,20 @@ def stored_message(template: str, params: list, recipients: int) -> dict:
     return {"template": TEMPLATE_NAME, "parameters": params, "to": f"{recipients} recipient(s)"}
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow a redirect: it would carry the D360-API-KEY header to another address."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
 def urllib_transport(url: str, headers: dict, body: dict, timeout: int):
-    """The real network call. Returns (status code, parsed JSON or {})."""
+    """The real network call, with redirects refused. Returns (status code, parsed JSON or {})."""
     request = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with _OPENER.open(request, timeout=timeout) as response:
             return response.status, json.loads(response.read() or b"{}")
     except urllib.error.HTTPError as err:
         try:
@@ -109,7 +118,15 @@ def _error_category(status: int, data) -> str:
     return f"http_{status}" + (f"_{code}" if code in KNOWN_ERROR_CODES else "")
 
 
-def send_live(params: list, settings: Settings, transport=urllib_transport) -> list:
+def live_sender(settings: Settings, transport=None):
+    """The send function for lead_desk's checked, logged dispatch (process_leads and resend), which is the
+    only way a real message should go out: it applies L6/L7, reserves the send and logs every result."""
+    if settings.missing():
+        raise LiveNotReady("Live sending is off. Missing: " + ", ".join(settings.missing()))
+    return lambda params: _transmit(params, settings, transport or urllib_transport)
+
+
+def _transmit(params: list, settings: Settings, transport=urllib_transport) -> list:
     """One try per recipient. Results are: sent (with a checked wamid id), send_failed (the provider said no),
     or send_unknown (a timeout or an unclear answer: it may have been delivered, so it is never resent
     automatically). Results never contain the key, a number or the provider's own text."""
@@ -145,7 +162,14 @@ def send_live(params: list, settings: Settings, transport=urllib_transport) -> l
         elif 200 <= status < 300:  # accepted but without a usable id: delivery unknown
             log.warning("whatsapp send unclear recipient=%d status=%s", n, status)
             results.append({"result": "send_unknown", "recipient": n, "status": status, "error": "no_message_id"})
-        else:
+        elif status >= 500 or status == 408:  # the server may have accepted it before failing: unknown
+            log.warning("whatsapp send unclear recipient=%d status=%s", n, status)
+            results.append({"result": "send_unknown", "recipient": n, "status": status,
+                            "error": _error_category(status, data)})
+        elif 300 <= status < 400:  # a redirect was refused, so nothing was delivered
+            log.warning("whatsapp send refused a redirect recipient=%d status=%s", n, status)
+            results.append({"result": "send_failed", "recipient": n, "status": status, "error": "redirect_refused"})
+        else:  # a clear rejection (4xx): nothing was delivered
             log.warning("whatsapp send failed recipient=%d status=%s", n, status)
             results.append({"result": "send_failed", "recipient": n, "status": status,
                             "error": _error_category(status, data)})

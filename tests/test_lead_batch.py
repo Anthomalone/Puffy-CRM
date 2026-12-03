@@ -40,7 +40,7 @@ def test_all_five_pass_on_the_saved_data_and_name_their_cases():
 def test_the_batch_never_calls_the_real_sender(monkeypatch):
     def boom(*args, **kwargs):
         raise AssertionError("the real WhatsApp sender was called")
-    monkeypatch.setattr(whatsapp_360, "send_live", boom)
+    monkeypatch.setattr(whatsapp_360, "_transmit", boom)
     monkeypatch.setenv("LEAD_ALERTS_LIVE", "yes")
     monkeypatch.setenv("D360_API_KEY", "not-real")
     monkeypatch.setenv("D360_TEMPLATE_NAME", "hot_lead_alert")
