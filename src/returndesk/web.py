@@ -118,6 +118,10 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
             log.warning("refused form: bad or missing token route=%s", request.path)  # never the token or form
             abort(400)
 
+    def remembered_name() -> str:
+        """The name typed earlier in this browser, forgotten once the demo is reset or restarted (round 3 #3)."""
+        return session.get("approver", "") if session.get("approver_epoch") == state["epoch"] else ""
+
     def approver_name() -> str:
         """The approver name from the form. Hosted: one 40-character cut used by every route."""
         raw = request.form.get("approver", "")
@@ -173,7 +177,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         run = store.current_run(conn)
         conn.close()
         return render_template("case.html", v=v, decision=decision, edit=None,
-                               approver=session.get("approver", ""), seen=seen_token(v, run))
+                               approver=remembered_name(), seen=seen_token(v, run))
 
     @app.get("/receipt/<rid>")
     def receipt(rid):
@@ -215,6 +219,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
             flash("Please tick \"I have read the customer's message\" first. Nothing was saved.", "error")
             return redirect(url_for("case", rid=rid))
         session["approver"] = approver.strip()[:store.MAX_NAME]
+        session["approver_epoch"] = state["epoch"]
         if stale(rid, v):
             return redirect(url_for("case", rid=rid))
         refund = v.refund if (action == "approved" and v.status == "ready_for_approval") else None

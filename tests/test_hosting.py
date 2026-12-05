@@ -269,3 +269,11 @@ def test_codex_r2_4_a_wrong_password_logs_the_route_pattern_never_the_address(ho
     client.get("/someone@example.com/555-0101", base_url=HTTPS, headers=auth("guess-guess-guess"))
     assert "route=/case/<rid>" in caplog.text and "route=unknown page" in caplog.text
     assert "someone@example.com" not in caplog.text and "REQ-020" not in caplog.text
+
+
+def test_codex_r3_3_a_reset_forgets_the_remembered_approver_name(hosted):
+    client, _ = hosted
+    post(client, "/case/REQ-022/reject", "/case/REQ-022", approver="Earlier Visitor", reason="Test reason")
+    assert 'value="Earlier Visitor"' in get(client, "/case/REQ-020").get_data(as_text=True)
+    post(client, "/demo/reset", "/log")
+    assert 'value="Earlier Visitor"' not in get(client, "/case/REQ-020").get_data(as_text=True)
