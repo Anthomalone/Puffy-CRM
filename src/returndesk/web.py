@@ -451,11 +451,11 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
               "ok" if leads_cleared else "warn")
         return redirect(url_for("audit_log"))
 
-    # codex #3 and #7: every form post (approve, reject, edit, reset, alert check, customer form) runs one at a
-    # time, so a reset can never fall between a check and the write it guards, or delete a file being written.
+    # codex #3 and #7, round 2 #1: every page and form post runs one at a time, so a reset can never fall
+    # between reading a case and stamping its form, between a check and its write, or delete a file in use.
     demo_lock = threading.RLock()
     for rule in app.url_map.iter_rules():
-        if "POST" in (rule.methods or ()):
+        if rule.endpoint != "static":
             view = app.view_functions[rule.endpoint]
 
             @wraps(view)

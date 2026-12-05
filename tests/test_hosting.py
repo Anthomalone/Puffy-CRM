@@ -244,3 +244,10 @@ def test_codex_6_hosted_reset_leaves_nothing_a_visitor_typed(hosted):
     conn = store.connect(data / "app.sqlite")
     assert store.audit_events(conn) == [] and store.all_decisions(conn) == {}
     assert "Visitor Typed Name" not in get(client, "/log").get_data(as_text=True)
+
+
+def test_codex_r2_1_page_loads_also_take_turns_with_reset(monkeypatch, fresh_data):
+    monkeypatch.delenv("HOSTED", raising=False)
+    app = create_app(data_dir=fresh_data, secret="t")
+    for endpoint in ("case", "queue", "leads", "lead", "audit_log", "start_return", "return_sent", "receipt"):
+        assert getattr(app.view_functions[endpoint], "demo_locked", False), endpoint
