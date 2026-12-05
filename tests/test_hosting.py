@@ -261,3 +261,11 @@ def test_codex_r2_2_a_form_from_before_a_reset_is_refused(hosted):
     old["csrf"] = form_fields(client, "/return")["csrf"]  # even with a fresh CSRF token
     assert client.post("/return", base_url=HTTPS, headers=auth(), data=old).status_code == 400
     assert store.customer_requests(store.connect(data / "app.sqlite")) == []
+
+
+def test_codex_r2_4_a_wrong_password_logs_the_route_pattern_never_the_address(hosted, caplog):
+    client, _ = hosted
+    client.get("/case/REQ-020", base_url=HTTPS, headers=auth("guess-guess-guess"))
+    client.get("/someone@example.com/555-0101", base_url=HTTPS, headers=auth("guess-guess-guess"))
+    assert "route=/case/<rid>" in caplog.text and "route=unknown page" in caplog.text
+    assert "someone@example.com" not in caplog.text and "REQ-020" not in caplog.text

@@ -128,7 +128,9 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         """Hosted only: every page, form and file sits behind the browser's password box."""
         if hosted and not hosting.password_ok(request.headers.get("Authorization", ""), demo_password):
             if request.headers.get("Authorization"):
-                log.warning("refused: wrong demo password route=%s", request.path)  # never the password
+                # round 2 #4: the route pattern only (for example /case/<rid>), never the raw address or password
+                log.warning("refused: wrong demo password route=%s",
+                            request.url_rule.rule if request.url_rule else "unknown page")
             return Response("Password required.", 401, {"WWW-Authenticate": 'Basic realm="Puffy demo"'})
         return None
 
