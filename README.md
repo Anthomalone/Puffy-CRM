@@ -5,6 +5,8 @@ An interview demo of AI-assisted CRM automation for a mattress brand. It has two
 - **Return Desk** checks 365-night-trial return requests and the donation receipts that come with them.
 - **Lead Desk** scores website leads from 1 to 10 and gets the hot ones a sales callback.
 
+**Live demo:** https://puffy-crm.onrender.com (password on request). It runs on Render's free plan, so the first visit after a quiet spell can take up to a minute to wake up.
+
 > **Not affiliated with Puffy.** This is a personal interview concept. Every customer, order, lead, receipt and phone number here is made up. Nothing is sent and nothing is paid.
 
 ![Return requests queue](docs/images/queue.png)
