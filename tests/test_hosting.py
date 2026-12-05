@@ -235,3 +235,12 @@ def test_codex_3_an_approval_opened_before_a_reset_is_refused_after_it(hosted):
     post(client, "/demo/reset", "/log")
     client.post("/case/REQ-020/approve", base_url=HTTPS, headers=auth(), data=dict(fields, approver="Interviewer"))
     assert store.get_decision(store.connect(data / "app.sqlite"), "REQ-020") is None
+
+
+def test_codex_6_hosted_reset_leaves_nothing_a_visitor_typed(hosted):
+    client, data = hosted
+    post(client, "/case/REQ-022/reject", "/case/REQ-022", approver="Visitor Typed Name", reason="Visitor typed reason")
+    post(client, "/demo/reset", "/log")
+    conn = store.connect(data / "app.sqlite")
+    assert store.audit_events(conn) == [] and store.all_decisions(conn) == {}
+    assert "Visitor Typed Name" not in get(client, "/log").get_data(as_text=True)

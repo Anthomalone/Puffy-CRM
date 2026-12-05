@@ -10,6 +10,7 @@ import os
 import re
 import secrets
 import threading
+from pathlib import Path
 from functools import wraps
 
 from flask import Flask, Response, abort, flash, redirect, render_template, request, send_file, session, url_for
@@ -54,7 +55,8 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
     app.config["SESSION_COOKIE_SECURE"] = hosted  # the hosted link is https only
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
     injected = ctx is not None
-    state = {"ctx": ctx or load_context(data_dir or DATA_DIR), "signature": None}
+    state = {"ctx": ctx or load_context(data_dir or DATA_DIR), "signature": None,
+             "epoch": secrets.token_hex(8)}  # changes whenever the hosted demo database is replaced
     db_file = db_path or state["ctx"].data_dir / "app.sqlite"
     leads_db_file = leads_db_path or state["ctx"].data_dir / "leads.sqlite"
 
@@ -86,15 +88,21 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
     def seen_token(v, run) -> str:
         """What the person saw: the data version, the case status and next step, and the demo run."""
         c = current_ctx()
-        return hashlib.sha256(f"{c.fingerprint}|{v.status}|{v.next_step}|{run}".encode()).hexdigest()[:16]
+        return hashlib.sha256(f"{c.fingerprint}|{v.status}|{v.next_step}|{run}|{state['epoch']}".encode()
+                              ).hexdigest()[:16]
 
     def db():
         return store.connect(db_file)
 
-    if hosted:  # F17: visitor-typed messages never outlive a restart of the shared demo
-        conn = db()
-        store.clear_customer_requests(conn)
-        conn.close()
+    def fresh_demo_database():
+        """Hosted only (codex #6): replace the demo database, so nothing a visitor typed (messages, names,
+        reasons, edited replies) outlives a reset or a restart. This computer's own log is never touched."""
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            Path(str(db_file) + suffix).unlink(missing_ok=True)
+        state["epoch"] = secrets.token_hex(8)  # forms opened before the reset no longer match
+
+    if hosted:
+        fresh_demo_database()
 
     def csrf_token() -> str:
         if "csrf" not in session:
@@ -430,11 +438,10 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         if not hosted:
             abort(404)
         check_csrf()
-        ctx = current_ctx()
         conn = db()
-        cleared = store.reset(conn, {"policy_version": ctx.policy_version, "data_fingerprint": ctx.fingerprint,
-                                     "source": "hosted reset button"})
+        cleared = len(store.all_decisions(conn))
         conn.close()
+        fresh_demo_database()
         leads_cleared = hosting.reset_lead_file(leads_db_file)
         log.info("hosted demo reset: decisions=%d leads_cleared=%s", cleared, leads_cleared)
         flash(f"Demo reset: {cleared} decision(s) cleared"
