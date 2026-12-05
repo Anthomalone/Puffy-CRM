@@ -34,6 +34,17 @@ On the case screen, a support agent sees the email, the receipt, the order, why 
 
 ![A return case](docs/images/case.png)
 
+### The customer's side (clickable)
+
+Open **Start a return** to play the customer:
+1. Pick one of the made-up customers.
+2. Attach their donation receipt, no receipt, or another customer's receipt.
+3. Write a message and send it.
+
+The request lands at the top of the team desk straight away, tagged *New · from the form*. Its status comes from the same rules as the samples. The demo makes no AI call here: the receipt uses Claude's earlier saved reading of that sample image, and the reply is a fixed template that code checks. Each form request carries a "message not checked by AI" flag, so the approver reads it.
+
+![Start a return](docs/images/return-form.png)
+
 ## Lead Desk
 
 Every website lead gets a score from 1 to 10. The score comes from rules L1–L9 in [`data/lead-rules.md`](data/lead-rules.md), and the parts are:

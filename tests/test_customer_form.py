@@ -199,3 +199,8 @@ def test_f17_hosted_start_wipes_form_requests(monkeypatch, tmp_path):
     monkeypatch.setenv("APP_SECRET", "test-secret-not-real")
     create_app(db_path=tmp_path / "app.sqlite", leads_db_path=tmp_path / "leads.sqlite")
     assert store.customer_requests(db(tmp_path)) == []
+
+
+def test_f17_my_own_receipt_is_chosen_when_the_form_opens(client):
+    html = client.get("/return").get_data(as_text=True)
+    assert re.search(r'name="receipt" value="own" checked', html)

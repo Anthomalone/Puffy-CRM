@@ -24,7 +24,7 @@
 
     <fieldset class="receipt-choice">
       <legend>Donation receipt</legend>
-      <label class="inline"><input type="radio" name="receipt" value="own" {% if form.receipt in ('', 'own') %}checked{% endif %}> Attach my donation receipt</label>
+      <label class="inline"><input type="radio" name="receipt" value="own" {% if form.get('receipt', 'own') in ('', 'own') %}checked{% endif %}> Attach my donation receipt</label>
       <label class="inline"><input type="radio" name="receipt" value="none" {% if form.receipt == 'none' %}checked{% endif %}> I don't have a receipt yet</label>
       <label class="inline"><input type="radio" name="receipt" value="other" {% if form.receipt == 'other' %}checked{% endif %}> Attach another customer's receipt (to test the checks):
         <select name="receipt_other" aria-label="Which customer's receipt">
