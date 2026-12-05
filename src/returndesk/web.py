@@ -9,6 +9,8 @@ import logging
 import os
 import re
 import secrets
+import threading
+from functools import wraps
 
 from flask import Flask, Response, abort, flash, redirect, render_template, request, send_file, session, url_for
 
@@ -431,6 +433,19 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
               "ok" if leads_cleared else "warn")
         return redirect(url_for("audit_log"))
 
+    # codex #3 and #7: every form post (approve, reject, edit, reset, alert check, customer form) runs one at a
+    # time, so a reset can never fall between a check and the write it guards, or delete a file being written.
+    demo_lock = threading.RLock()
+    for rule in app.url_map.iter_rules():
+        if "POST" in (rule.methods or ()):
+            view = app.view_functions[rule.endpoint]
+
+            @wraps(view)
+            def locked(*args, _view=view, **kwargs):
+                with demo_lock:
+                    return _view(*args, **kwargs)
+            locked.demo_locked = True
+            app.view_functions[rule.endpoint] = locked
     return app
 
 

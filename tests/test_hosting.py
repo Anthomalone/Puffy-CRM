@@ -219,3 +219,19 @@ def test_codex_2_a_mistyped_hosted_value_also_refuses(monkeypatch):
     monkeypatch.setenv("HOSTED", "on-ish")
     with pytest.raises(SystemExit):
         runpy.run_path(str(Path(__file__).resolve().parent.parent / "wsgi.py"))
+
+
+def test_codex_3_7_every_form_post_runs_one_at_a_time(monkeypatch, fresh_data):
+    monkeypatch.delenv("HOSTED", raising=False)
+    app = create_app(data_dir=fresh_data, secret="t")
+    posts = [r.endpoint for r in app.url_map.iter_rules() if "POST" in r.methods]
+    assert {"approve", "reject", "check_edit", "approve_edited", "run_alerts", "demo_reset", "send_return"} <= set(posts)
+    assert all(getattr(app.view_functions[e], "demo_locked", False) for e in posts)
+
+
+def test_codex_3_an_approval_opened_before_a_reset_is_refused_after_it(hosted):
+    client, data = hosted
+    fields = form_fields(client, "/case/REQ-020")  # opened before the reset
+    post(client, "/demo/reset", "/log")
+    client.post("/case/REQ-020/approve", base_url=HTTPS, headers=auth(), data=dict(fields, approver="Interviewer"))
+    assert store.get_decision(store.connect(data / "app.sqlite"), "REQ-020") is None
