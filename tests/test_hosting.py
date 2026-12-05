@@ -204,3 +204,18 @@ def test_f8_reset_refuses_a_lead_file_with_live_rows(tmp_path):
     conn.commit()
     conn.close()
     assert hosting.reset_lead_file(db) is False and db.exists()
+
+
+def test_codex_2_the_hosted_entry_point_refuses_to_start_without_hosted_mode(monkeypatch):
+    import runpy
+    monkeypatch.delenv("HOSTED", raising=False)
+    with pytest.raises(SystemExit) as err:
+        runpy.run_path(str(Path(__file__).resolve().parent.parent / "wsgi.py"))
+    assert "HOSTED=1" in str(err.value)
+
+
+def test_codex_2_a_mistyped_hosted_value_also_refuses(monkeypatch):
+    import runpy
+    monkeypatch.setenv("HOSTED", "on-ish")
+    with pytest.raises(SystemExit):
+        runpy.run_path(str(Path(__file__).resolve().parent.parent / "wsgi.py"))
