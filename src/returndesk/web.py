@@ -7,16 +7,21 @@ import hashlib
 import hmac
 import logging
 import os
+import re
 import secrets
+import threading
+from pathlib import Path
+from functools import wraps
 
-from flask import Flask, abort, flash, redirect, render_template, request, send_file, session, url_for
+from flask import Flask, Response, abort, flash, redirect, render_template, request, send_file, session, url_for
 
-from . import lead_views, store, whatsapp_360
+from . import hosting, lead_views, store, whatsapp_360
 from .lead_desk import process_leads
 from .data import DATA_DIR
 from .draft_checks import check_draft, check_subject
 from .image_check import ATTACHMENT_TYPES, resolve_attachment
-from .view import DATA_FILES, REQUEST_ID, STATUS_LABEL, case_view, household_info, load_context, queue_rows, snapshot
+from .view import (CUSTOMER_FORM, DATA_FILES, REQUEST_ID, STATUS_LABEL, case_view, household_info, load_context,
+                   queue_rows, snapshot, with_customer_requests)
 
 log = logging.getLogger("returndesk.web")
 
@@ -43,11 +48,15 @@ def warning_text(code: str) -> str:
 
 def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path=None) -> Flask:
     app = Flask(__name__)
+    hosted = hosting.is_hosted()
+    demo_password = hosting.check_settings() if hosted else None  # refuses to start when unsafe (F8)
     app.config["SECRET_KEY"] = secret or os.environ.get("APP_SECRET") or secrets.token_hex(32)
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SECURE"] = hosted  # the hosted link is https only
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
     injected = ctx is not None
-    state = {"ctx": ctx or load_context(data_dir or DATA_DIR), "signature": None}
+    state = {"ctx": ctx or load_context(data_dir or DATA_DIR), "signature": None,
+             "epoch": secrets.token_hex(8)}  # changes whenever the hosted demo database is replaced
     db_file = db_path or state["ctx"].data_dir / "app.sqlite"
     leads_db_file = leads_db_path or state["ctx"].data_dir / "leads.sqlite"
 
@@ -60,6 +69,13 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         return store.connect(live_file) if live_file.exists() else None
 
     def current_ctx():
+        """The saved sample data plus the requests sent from the customer form (F17)."""
+        conn = db()
+        rows = store.customer_requests(conn)
+        conn.close()
+        return with_customer_requests(file_ctx(), rows)
+
+    def file_ctx():
         """The saved data as it is on disk now: reloaded whenever a data file changes."""
         if injected:
             return state["ctx"]
@@ -70,12 +86,26 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         return state["ctx"]
 
     def seen_token(v, run) -> str:
-        """What the person saw: the data version, the case status and next step, and the demo run."""
+        """What the person saw: this case and its exact message and receipt (round 3 #1), the data version,
+        the case status and next step, the refund amount, and the demo run."""
         c = current_ctx()
-        return hashlib.sha256(f"{c.fingerprint}|{v.status}|{v.next_step}|{run}".encode()).hexdigest()[:16]
+        shown = "|".join([v.request_id, hashlib.sha256((v.request.get("body") or "").encode("utf-8")).hexdigest(),
+                          v.request.get("receipt_file") or "", str((v.refund or {}).get("amount_usd", ""))])
+        return hashlib.sha256(f"{shown}|{c.fingerprint}|{v.status}|{v.next_step}|{run}|{state['epoch']}".encode()
+                              ).hexdigest()[:16]
 
     def db():
         return store.connect(db_file)
+
+    def fresh_demo_database():
+        """Hosted only (codex #6): replace the demo database, so nothing a visitor typed (messages, names,
+        reasons, edited replies) outlives a reset or a restart. This computer's own log is never touched."""
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            Path(str(db_file) + suffix).unlink(missing_ok=True)
+        state["epoch"] = secrets.token_hex(8)  # forms opened before the reset no longer match
+
+    if hosted:
+        fresh_demo_database()
 
     def csrf_token() -> str:
         if "csrf" not in session:
@@ -85,10 +115,32 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
     def check_csrf():
         sent, good = request.form.get("csrf", ""), session.get("csrf")
         if not good or not hmac.compare_digest(sent.encode("utf-8"), good.encode("utf-8")):
-            log.warning("refused form: bad or missing token route=%s", request.path)  # never the token or form
+            log.warning("refused form: bad or missing token route=%s",  # round 3 #5: route pattern only
+                        request.url_rule.rule if request.url_rule else "unknown page")
             abort(400)
 
-    app.jinja_env.globals.update(csrf_token=csrf_token, status_label=STATUS_LABEL)
+    def remembered_name() -> str:
+        """The name typed earlier in this browser, forgotten once the demo is reset or restarted (round 3 #3)."""
+        return session.get("approver", "") if session.get("approver_epoch") == state["epoch"] else ""
+
+    def approver_name() -> str:
+        """The approver name from the form. Hosted: one 40-character cut used by every route."""
+        raw = request.form.get("approver", "")
+        return hosting.approver_name(raw) if hosted else raw
+
+    app.jinja_env.globals.update(csrf_token=csrf_token, status_label=STATUS_LABEL, hosted=hosted,
+                                 name_limit=hosting.NAME_LIMIT if hosted else store.MAX_NAME)
+
+    @app.before_request
+    def password_gate():
+        """Hosted only: every page, form and file sits behind the browser's password box."""
+        if hosted and not hosting.password_ok(request.headers.get("Authorization", ""), demo_password):
+            if request.headers.get("Authorization"):
+                # round 2 #4: the route pattern only (for example /case/<rid>), never the raw address or password
+                log.warning("refused: wrong demo password route=%s",
+                            request.url_rule.rule if request.url_rule else "unknown page")
+            return Response("Password required.", 401, {"WWW-Authenticate": 'Basic realm="Puffy demo"'})
+        return None
 
     @app.errorhandler(400)
     def expired(_):
@@ -126,7 +178,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         run = store.current_run(conn)
         conn.close()
         return render_template("case.html", v=v, decision=decision, edit=None,
-                               approver=session.get("approver", ""), seen=seen_token(v, run))
+                               approver=remembered_name(), seen=seen_token(v, run))
 
     @app.get("/receipt/<rid>")
     def receipt(rid):
@@ -145,7 +197,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         decided = store.get_decision(conn, rid) is not None
         run = store.current_run(conn)
         if not decided and request.form.get("seen", "") != seen_token(v, run):
-            store.refuse(conn, rid, request.form.get("approver", ""),
+            store.refuse(conn, rid, approver_name(),
                          "The case changed since it was opened (data updated or demo reset).",
                          dict(_versions(v, current_ctx()), status=v.status))
             conn.close()
@@ -157,8 +209,18 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
 
     def save(rid, v, action, *, final_subject=None, final_body=None, edited=False, warnings=None, reason=None):
         ctx = current_ctx()
-        approver = request.form.get("approver", "")
+        approver = approver_name()
+        if (action == "approved" and v.request.get("source") == CUSTOMER_FORM
+                and request.form.get("read_message") != "yes"):
+            # codex #4: no AI read this message, so a person confirms reading it before any approval
+            conn = db()
+            store.refuse(conn, rid, approver, "The customer's message was not confirmed as read.",
+                         dict(_versions(v, current_ctx()), action=action, status=v.status))
+            conn.close()
+            flash("Please tick \"I have read the customer's message\" first. Nothing was saved.", "error")
+            return redirect(url_for("case", rid=rid))
         session["approver"] = approver.strip()[:store.MAX_NAME]
+        session["approver_epoch"] = state["epoch"]
         if stale(rid, v):
             return redirect(url_for("case", rid=rid))
         refund = v.refund if (action == "approved" and v.status == "ready_for_approval") else None
@@ -166,6 +228,8 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
                         edit_warnings=warnings)
         if action == "rejected":
             snap["reject_reason"] = (reason or "").strip()
+        if v.request.get("source") == CUSTOMER_FORM and action == "approved":
+            snap["message_read_confirmed"] = True  # round 3 #4: the tick is part of the audit record
         conn = db()
         try:
             d = store.decide(conn, rid, action, approver, v.status, snap, final_subject=final_subject,
@@ -212,7 +276,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
 
     def refuse_no_draft(v, rid):
         conn = db()
-        store.refuse(conn, rid, request.form.get("approver", ""), "There is no draft to approve.",
+        store.refuse(conn, rid, approver_name(), "There is no draft to approve.",
                      dict(_versions(v, current_ctx()), action="approved", status=v.status))
         conn.close()
         flash("There is no draft for this case, so it cannot be approved. Reject it with a reason instead.", "error")
@@ -231,14 +295,14 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         conn = db()
         decision = store.get_decision(conn, rid)
         conn.execute("BEGIN IMMEDIATE")  # the warning names and length only, never the edited text
-        store.record_event(conn, "edit_checked", rid, request.form.get("approver", ""),
+        store.record_event(conn, "edit_checked", rid, approver_name(),
                            dict(_versions(v, current_ctx()), status=v.status, warnings=codes, edited_length=len(body)))
         conn.execute("COMMIT")
         conn.close()
         checked = dict(session.get("checked_edits", {}))
         checked[rid] = text_key(rid, subject, body)  # only this exact text can then be approved
         session["checked_edits"] = checked
-        return render_template("case.html", v=v, decision=decision, approver=request.form.get("approver", ""),
+        return render_template("case.html", v=v, decision=decision, approver=approver_name(),
                                seen=request.form.get("seen", ""),
                                edit={"subject": subject, "body": body, "warnings": warnings, "checked": True})
 
@@ -260,13 +324,95 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         session.modified = True
         return result
 
+    def sample_customers():
+        """F17: one entry per order that has a sample request: its demo date and its own receipt, if any."""
+        c = file_ctx()
+        customers = {}
+        for rid in sorted(c.requests):
+            r = c.requests[rid]
+            order = c.orders.get(r["order_id"])
+            if order is None or r["order_id"] in customers or not r.get("request_date"):
+                continue
+            customers[r["order_id"]] = {"order_id": r["order_id"], "request_date": r["request_date"],
+                                        "first_name": order.customer_name.split()[0] if order.customer_name else "",
+                                        "product": f"{order.model} {order.size}",
+                                        "receipt_file": r.get("receipt_file") or ""}
+        return customers
+
+    def return_form(error=None, form=None, status=200):
+        customers = sample_customers()
+        receipts = [(c["order_id"], c["receipt_file"]) for c in customers.values() if c["receipt_file"]]
+        return render_template("return_form.html", customers=list(customers.values()), receipts=receipts,
+                               error=error, form=form or {},
+                               form_token=f"{state['epoch']}-{secrets.token_urlsafe(18)}",
+                               max_message=store.MAX_MESSAGE), status
+
+    @app.get("/return")
+    def start_return():
+        return return_form()
+
+    @app.post("/return")
+    def send_return():
+        """F17: a customer starts a return. Every field is checked here; nothing from the form decides a status."""
+        check_csrf()
+        form = {k: request.form.get(k, "") for k in ("order_id", "receipt", "receipt_other", "message", "form_token")}
+        customers = sample_customers()
+        customer = customers.get(form["order_id"])
+        message = form["message"].strip()
+        receipt_file = None
+        if form["receipt"] == "own" and customer and customer["receipt_file"]:
+            receipt_file = customer["receipt_file"]
+        elif form["receipt"] == "other" and form["receipt_other"] in customers:
+            receipt_file = customers[form["receipt_other"]]["receipt_file"] or None
+        if customer is None:
+            return return_form("Please choose one of the sample customers.", form, 400)
+        if form["receipt"] != "none" and not receipt_file:
+            return return_form("Please choose a receipt from the list, or No receipt.", form, 400)
+        if "\x00" in form["message"]:  # codex #8: refused here, never a server error from the database
+            return return_form("Your message contains a character we cannot accept. Please retype it.", None, 400)
+        if not 1 <= len(message) <= store.MAX_MESSAGE:
+            return return_form(f"Please write a message (1 to {store.MAX_MESSAGE} characters).", form, 400)
+        if (not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", form["form_token"])
+                or not form["form_token"].startswith(state["epoch"] + "-")):  # round 2 #2: from before a reset
+            return return_form("This form has expired. Please try again.", None, 400)
+        conn = db()
+        try:
+            rid, created = store.add_customer_request(conn, customer["order_id"], customer["request_date"], message,
+                                                      receipt_file, form["form_token"])
+        except store.DemoFull:
+            return return_form("The demo is full. Please ask the team to reset it.", form, 503)
+        finally:
+            conn.close()
+        log.info("customer request saved request=%s order=%s new=%s", rid, customer["order_id"], created)
+        if created:  # round 3 #4: every form request and its routing is logged with its checks, never the message
+            v = case_view(current_ctx(), rid)
+            conn = db()
+            conn.execute("BEGIN IMMEDIATE")
+            store.record_event(conn, "form_received", rid, None, dict(
+                _versions(v, current_ctx()), status=v.status, next_step=v.next_step, reasons=v.reasons,
+                missing=v.missing, review_flags=v.review_flags,
+                handed_to_person=v.status == "needs_human",
+                rule_results=[[r, ok] for r, ok, _ in v.rule_results]))
+            conn.execute("COMMIT")
+            conn.close()
+        return redirect(url_for("return_sent", rid=rid))
+
+    @app.get("/return/sent/<rid>")
+    def return_sent(rid):
+        c = current_ctx()
+        r = c.requests.get(rid)
+        if r is None or r.get("source") != CUSTOMER_FORM:
+            abort(404)
+        first = c.orders[r["order_id"]].customer_name.split()[0] if r["order_id"] in c.orders else ""
+        return render_template("return_sent.html", rid=rid, first_name=first, order_id=r["order_id"])
+
     @app.get("/leads")
     def leads():
         tier = request.args.get("tier", "")
         tier = tier if tier in ("hot", "warm", "cold") else ""
         conn = leads_db()
         live = live_leads_db()
-        view = lead_views.overview(current_ctx().data_dir, conn, tier, live)
+        view = lead_views.overview(file_ctx().data_dir, conn, tier, live)
         conn.close()
         if live:
             live.close()
@@ -276,7 +422,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
     def lead(sid):
         conn = leads_db()
         live = live_leads_db()
-        d = lead_views.detail(current_ctx().data_dir, conn, sid, live)
+        d = lead_views.detail(file_ctx().data_dir, conn, sid, live)
         conn.close()
         if live:
             live.close()
@@ -288,7 +434,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
     def run_alerts():
         """The dry-run alert check only: nothing is ever sent from the page."""
         check_csrf()
-        data = lead_views.load(current_ctx().data_dir)
+        data = lead_views.load(file_ctx().data_dir)
         settings = whatsapp_360.Settings.from_env()
         conn = leads_db()
         results = process_leads(conn, data["leads"], data["readings"], "dry_run",
@@ -314,11 +460,42 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         return render_template("log.html", runs=sorted(runs.items(), reverse=True), current=run, resets=resets,
                                labels=EVENT_LABEL, total=len(events))
 
+    @app.post("/demo/reset")
+    def demo_reset():
+        """Hosted only: clear every decision and the dry-run lead alerts so the next visitor starts clean."""
+        if not hosted:
+            abort(404)
+        check_csrf()
+        conn = db()
+        cleared = len(store.all_decisions(conn))
+        conn.close()
+        fresh_demo_database()
+        leads_cleared = hosting.reset_lead_file(leads_db_file)
+        log.info("hosted demo reset: decisions=%d leads_cleared=%s", cleared, leads_cleared)
+        flash(f"Demo reset: {cleared} decision(s) cleared"
+              + (" and the lead alerts cleared." if leads_cleared else ". The lead alerts could not be cleared."),
+              "ok" if leads_cleared else "warn")
+        return redirect(url_for("audit_log"))
+
+    # codex #3 and #7, round 2 #1: every page and form post runs one at a time, so a reset can never fall
+    # between reading a case and stamping its form, between a check and its write, or delete a file in use.
+    demo_lock = threading.RLock()
+    for rule in app.url_map.iter_rules():
+        if rule.endpoint != "static":
+            view = app.view_functions[rule.endpoint]
+
+            @wraps(view)
+            def locked(*args, _view=view, **kwargs):
+                with demo_lock:
+                    return _view(*args, **kwargs)
+            locked.demo_locked = True
+            app.view_functions[rule.endpoint] = locked
     return app
 
 
 EVENT_LABEL = {"approved": "Approved", "rejected": "Rejected", "refused_already_decided": "Refused: already decided",
-               "refused_invalid": "Refused: invalid", "edit_checked": "Edit checked", "demo_reset": "Demo reset"}
+               "refused_invalid": "Refused: invalid", "edit_checked": "Edit checked", "demo_reset": "Demo reset",
+               "form_received": "Request received from the form"}
 
 
 def _versions(v, ctx) -> dict:

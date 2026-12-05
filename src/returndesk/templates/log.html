@@ -4,6 +4,14 @@
 <h1>Audit log</h1>
 <p class="lead">Every action on this screen, newest first. The screen and ordinary database commands cannot change or delete these rows; the log file on this computer is the trust boundary until it is stored elsewhere.</p>
 
+{% if hosted %}
+<form method="post" action="{{ url_for('demo_reset') }}" class="card stack">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <p class="small">Shared demo: clear every decision, every request sent from the form, this log and the dry-run lead alerts, so the next person starts clean.</p>
+  <div class="actions"><button type="submit" class="danger">Reset demo</button></div>
+</form>
+{% endif %}
+
 {% if not runs %}
 <p class="card muted">Nothing has been recorded yet. Approve, edit or reject a case and it appears here.</p>
 {% endif %}

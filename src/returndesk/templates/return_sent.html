@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Request received{% endblock %}
+{% block content %}
+<section class="customer">
+  <p class="eyebrow">Puffy · Customer side</p>
+  <h1>Thank you{% if first_name %}, {{ first_name }}{% endif %}</h1>
+  <div class="card">
+    <p>We received your return request <b>{{ rid }}</b> for order {{ order_id }}.</p>
+    <p>Our support team will review it and reply to you by email. You don't need to do anything else for now.</p>
+  </div>
+  <div class="card demo-switch">
+    <p class="eyebrow">Demo · switch to the Puffy team's side</p>
+    <p>See how the team receives it: the status decided by code, the reasons, and a reply waiting for approval.</p>
+    <div class="actions">
+      <a class="button primary" href="{{ url_for('case', rid=rid) }}">See it in the team desk →</a>
+      <a href="{{ url_for('start_return') }}">Send another request</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

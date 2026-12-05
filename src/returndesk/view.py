@@ -14,13 +14,16 @@ from typing import Optional
 from . import policy
 from .case import READY, decide_case
 from .data import DATA_DIR, load_orders, load_requests
-from .draft_checks import Brief, check_draft, subject_for
+from .draft_checks import Brief, check_draft, fallback_draft, subject_for
 from .pipeline import assess, load_saved_extractions, make_brief
 from .rules import Order
 from .schemas import ReceiptExtraction
 from .versions import policy_version, text_sha256
 
 log = logging.getLogger("returndesk.view")
+CUSTOMER_FORM = "customer_form"
+FLAG_NOT_MODEL_CHECKED = "message_not_checked_by_AI"
+FLAG_OTHER_REQUEST = "another_request_for_this_order"
 REQUEST_ID = re.compile(r"^REQ-\d{3}$")
 STATUS_LABEL = {"ready_for_approval": "Ready for approval", "not_yet_eligible": "Not yet eligible",
                 "needs_info": "Needs information", "needs_human": "Needs a person"}
@@ -58,6 +61,30 @@ def load_context(data_dir: Path = DATA_DIR) -> Context:
                    digest.hexdigest()[:12], order_rows, policy_version())
 
 
+def receipt_reading_for(ctx: "Context", receipt_file: str) -> Optional[dict]:
+    """F17: the saved, earlier reading of a sample receipt image, found by its file (never a new AI call)."""
+    for saved in ctx.extractions.values():
+        if receipt_file and isinstance(saved, dict) and saved.get("receipt_file") == receipt_file:
+            return saved
+    return None
+
+
+def with_customer_requests(ctx: "Context", rows: list) -> "Context":
+    """F17: the context plus the requests sent from the customer form. The data fingerprint is unchanged:
+    it covers the sample files only. The sample requests are never changed."""
+    if not rows:
+        return ctx
+    requests = dict(ctx.requests)
+    for r in rows:
+        requests[r["request_id"]] = {
+            "request_id": r["request_id"], "order_id": r["order_id"], "request_date": r["request_date"],
+            "from_email": ctx.order_rows.get(r["order_id"], {}).get("email", ""),  # the made-up order's email
+            "subject": f"Return request {r['order_id']}", "body": r["body"],
+            "receipt_file": r.get("receipt_file") or "", "source": CUSTOMER_FORM}
+    return Context(ctx.data_dir, ctx.orders, requests, ctx.extractions, ctx.drafts, ctx.fingerprint,
+                   ctx.order_rows, ctx.policy_version)
+
+
 @dataclass
 class CaseView:
     request_id: str
@@ -86,9 +113,11 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
         return None
     request = ctx.requests[request_id]
     order = ctx.orders.get(request["order_id"])
-    saved_read = ctx.extractions.get(request_id)
+    from_form = request.get("source") == CUSTOMER_FORM
+    saved_read = (receipt_reading_for(ctx, request.get("receipt_file", "")) if from_form
+                  else ctx.extractions.get(request_id))
     eligibility, proof = assess(request, order, saved_read, ctx.data_dir)
-    saved_draft = ctx.drafts.get(request_id)
+    saved_draft = None if from_form else ctx.drafts.get(request_id)
     same_email = bool(saved_draft) and saved_draft.get("email_sha256") == text_sha256(request.get("body", ""))
     if not same_email:  # a draft or a judgement made for another email is never used
         saved_draft = None
@@ -122,6 +151,8 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
             draft["subject"] = subject_for(brief)  # the saved model subject is never shown or approved
             draft["prompt_version"] = saved_draft.get("prompt_version") or "not recorded"
             draft["check_history"] = saved_draft.get("check_history", "not recorded")
+        elif from_form:
+            draft = _template_draft(brief)
     refund = None
     if decision.status == READY and order is not None:
         amount = _amount(order, ctx, request)
@@ -131,7 +162,8 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
             decision.status, decision.next_step = "needs_human", "holding"
             decision.reasons = list(decision.reasons) + ["R8_invalid_amount"]
             brief = make_brief(order, decision)
-            draft = draft if _draft_still_fits(saved_draft, decision, brief) else None
+            draft = (_template_draft(brief) if from_form
+                     else draft if _draft_still_fits(saved_draft, decision, brief) else None)
 
     facts = []
     if order is not None:
@@ -147,11 +179,31 @@ def case_view(ctx: Context, request_id: str) -> Optional[CaseView]:
         request_id=request_id, request=request, order=order, status=decision.status,
         status_label=STATUS_LABEL[decision.status], next_step=decision.next_step, reasons=decision.reasons,
         missing=decision.missing, earliest_date=decision.earliest_date.isoformat() if decision.earliest_date else None,
-        review_flags=sorted(set(decision.review_flags + (saved_draft or {}).get("review_flags", []))),
+        review_flags=sorted(set(decision.review_flags + (saved_draft or {}).get("review_flags", [])
+                                + _form_flags(ctx, request_id, request))),
         rule_results=rule_results, receipt=receipt, has_receipt_file=bool(request.get("receipt_file")),
         draft=draft, brief=brief, refund=refund, order_facts=facts,
         first_name=(order.customer_name.split()[0] if order and order.customer_name else "unknown"),
         product=f"{order.model} {order.size}" if order else "unknown order")
+
+
+def _template_draft(brief) -> Optional[dict]:
+    """F17: the fixed, code-written reply for a form request (no AI call), shown only if it passes the checks."""
+    subject, body = fallback_draft(brief)
+    if check_draft(body, brief):
+        return None
+    return {"subject": subject, "body": body, "source": "template", "model": "fixed template (no AI call)",
+            "prompt_version": "template", "check_history": "passed the checks"}
+
+
+def _form_flags(ctx, request_id, request) -> list:
+    """F17: a form message is not checked by the model, and a second request on one order needs a look."""
+    if request.get("source") != CUSTOMER_FORM:
+        return []
+    flags = [FLAG_NOT_MODEL_CHECKED]
+    if any(rid != request_id and r.get("order_id") == request["order_id"] for rid, r in ctx.requests.items()):
+        flags.append(FLAG_OTHER_REQUEST)
+    return flags
 
 
 def _draft_still_fits(saved: Optional[dict], decision, brief) -> bool:
@@ -201,7 +253,8 @@ def snapshot(view: CaseView, ctx: Context, *, final_subject=None, final_body=Non
 
 def queue_rows(ctx: Context) -> list:
     rows = []
-    for rid in sorted(ctx.requests):
+    form_first = sorted((r for r in ctx.requests if ctx.requests[r].get("source") == CUSTOMER_FORM), reverse=True)
+    for rid in form_first + sorted(r for r in ctx.requests if r not in form_first):
         try:
             v = case_view(ctx, rid)
         except Exception as err:  # one broken case never takes down the queue
@@ -211,7 +264,8 @@ def queue_rows(ctx: Context) -> list:
                          "flags": ["case_error"]})
             continue
         rows.append({"request_id": rid, "first_name": v.first_name, "product": v.product,
-                     "status": v.status, "status_label": v.status_label, "flags": v.review_flags})
+                     "status": v.status, "status_label": v.status_label, "flags": v.review_flags,
+                     "from_form": v.request.get("source") == CUSTOMER_FORM})
     return rows
 
 

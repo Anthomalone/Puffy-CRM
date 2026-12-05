@@ -12,6 +12,9 @@ from pathlib import Path
 MAX_NAME = 60
 MAX_REASON = 300
 MAX_HOUSEHOLD_RETURNS = 2  # R4, the same value as policy.MAX_PRIOR_RETURNS
+MAX_CUSTOMER_REQUESTS = 200  # F17: ids stay REQ-101 to REQ-300
+FIRST_CUSTOMER_NUMBER = 101
+MAX_MESSAGE = 1000
 VERSION_KEYS = ["reader_model", "reader_prompt_version", "writer_model", "writer_prompt_version",
                 "policy_version", "data_fingerprint"]
 
@@ -43,6 +46,15 @@ BEGIN
   WHERE NOT EXISTS (SELECT 1 FROM decisions WHERE request_id = NEW.request_id
                     AND action = 'approved' AND status_at_decision = 'ready_for_approval');
 END;
+CREATE TABLE IF NOT EXISTS customer_requests (
+  request_id TEXT PRIMARY KEY,
+  order_id TEXT NOT NULL,
+  request_date TEXT NOT NULL,
+  body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 1000),
+  receipt_file TEXT,
+  form_token TEXT NOT NULL UNIQUE,
+  sent_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS audit_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   at TEXT NOT NULL,
@@ -68,6 +80,48 @@ class AlreadyDecided(Exception):
 
 class InvalidDecision(ValueError):
     pass
+
+
+class DemoFull(Exception):
+    """F17: the demo already holds the maximum number of form requests."""
+
+
+def add_customer_request(conn, order_id: str, request_date: str, body: str, receipt_file, form_token: str):
+    """Save one request sent from the customer form. Returns (request_id, created).
+
+    The same one-time form token always gives back the same request, so a double click saves one request.
+    The message is stored here only: it is never written to the audit log.
+    """
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        row = conn.execute("SELECT request_id FROM customer_requests WHERE form_token = ?", (form_token,)).fetchone()
+        if row:
+            conn.execute("COMMIT")
+            return row["request_id"], False
+        count = conn.execute("SELECT COUNT(*) FROM customer_requests").fetchone()[0]
+        if count >= MAX_CUSTOMER_REQUESTS:
+            conn.execute("COMMIT")
+            raise DemoFull()
+        last = conn.execute("SELECT MAX(CAST(substr(request_id, 5) AS INTEGER)) FROM customer_requests").fetchone()[0]
+        request_id = f"REQ-{(last or FIRST_CUSTOMER_NUMBER - 1) + 1:03d}"
+        conn.execute("INSERT INTO customer_requests (request_id, order_id, request_date, body, receipt_file,"
+                     " form_token, sent_at) VALUES (?,?,?,?,?,?,?)",
+                     (request_id, order_id, request_date, body, receipt_file or "", form_token, _now()))
+        conn.execute("COMMIT")
+        return request_id, True
+    except DemoFull:
+        raise
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
+
+
+def customer_requests(conn) -> list:
+    return [dict(r) for r in conn.execute("SELECT * FROM customer_requests ORDER BY request_id")]
+
+
+def clear_customer_requests(conn) -> int:
+    return conn.execute("DELETE FROM customer_requests").rowcount
 
 
 def connect(path) -> sqlite3.Connection:
@@ -181,6 +235,16 @@ def decide(conn, request_id: str, action: str, approver: str, status: str, snaps
     now = _now()
     conn.execute("BEGIN IMMEDIATE")
     try:
+        if refund_ready:  # one refund per order, whatever the request (F17), in the same locked step
+            same_order = conn.execute("SELECT request_id FROM refund_queue WHERE order_id = ? AND request_id != ?",
+                                      (refund["order_id"], request_id)).fetchone()
+            if same_order:
+                problem = (f"A refund for order {refund['order_id']} is already queued from {same_order[0]}, "
+                           "so no second refund can be queued (one refund per order).")
+                record_event(conn, "refused_invalid", request_id, approver,
+                             dict(versions, action=action, status=status, reason=problem))
+                conn.execute("COMMIT")
+                raise InvalidDecision(problem)
         if refund_ready:  # R4 at queue time, inside the same locked step as the insert
             marks = ",".join("?" for _ in household["order_ids"]) or "''"
             queued = conn.execute(f"SELECT COUNT(*) FROM refund_queue WHERE request_id != ? AND order_id IN ({marks})",
@@ -233,5 +297,6 @@ def reset(conn, versions=None) -> int:
     record_event(conn, "demo_reset", detail=dict(versions or {}, cleared_decisions=cleared))
     conn.execute("DELETE FROM refund_queue")
     conn.execute("DELETE FROM decisions")
+    conn.execute("DELETE FROM customer_requests")  # F17: the form requests go with the demo run
     conn.execute("COMMIT")
     return cleared

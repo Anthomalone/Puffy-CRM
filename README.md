@@ -5,6 +5,8 @@ An interview demo of AI-assisted CRM automation for a mattress brand. It has two
 - **Return Desk** checks 365-night-trial return requests and the donation receipts that come with them.
 - **Lead Desk** scores website leads from 1 to 10 and gets the hot ones a sales callback.
 
+**Live demo:** https://puffy-crm.onrender.com (password on request). It runs on Render's free plan, so the first visit after a quiet spell can take up to a minute to wake up.
+
 > **Not affiliated with Puffy.** This is a personal interview concept. Every customer, order, lead, receipt and phone number here is made up. Nothing is sent and nothing is paid.
 
 ![Return requests queue](docs/images/queue.png)
@@ -33,6 +35,17 @@ A request arrives with an order and an optional photo of a donation receipt. The
 On the case screen, a support agent sees the email, the receipt, the order, why the request got its status, and the draft. The agent approves, edits or rejects. A refund is queued only after approval, and only once.
 
 ![A return case](docs/images/case.png)
+
+### The customer's side (clickable)
+
+Open **Start a return** to play the customer:
+1. Pick one of the made-up customers.
+2. Attach their donation receipt, no receipt, or another customer's receipt.
+3. Write a message and send it.
+
+The request lands at the top of the team desk straight away, tagged *New · from the form*. Its status comes from the same rules as the samples. The demo makes no AI call here: the receipt uses Claude's earlier saved reading of that sample image, and the reply is a fixed template that code checks. Each form request carries a "message not checked by AI" flag, so the approver reads it.
+
+![Start a return](docs/images/return-form.png)
 
 ## Lead Desk
 

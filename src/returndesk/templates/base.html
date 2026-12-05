@@ -9,9 +9,9 @@
 <body>
   <header class="top">
     <a class="brand" href="{{ url_for('queue') }}">Puffy<span>Return Desk</span></a>
-    <nav><a href="{{ url_for('queue') }}">Requests</a><a href="{{ url_for('leads') }}">Leads</a><a href="{{ url_for('audit_log') }}">Audit log</a></nav>
+    <nav><a class="nav-customer" href="{{ url_for('start_return') }}">Start a return</a><a href="{{ url_for('queue') }}">Requests</a><a href="{{ url_for('leads') }}">Leads</a><a href="{{ url_for('audit_log') }}">Audit log</a></nav>
   </header>
-  <div class="subbar">Interview demo · <b>made-up data</b> · nothing is sent or paid</div>
+  <div class="subbar">Interview demo · <b>made-up data</b> · nothing is sent or paid{% if hosted %} · shared demo, resets on restart{% endif %}</div>
   <main>
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for cat, msg in messages %}<p class="flash {{ cat }}" role="status">{{ msg }}</p>{% endfor %}

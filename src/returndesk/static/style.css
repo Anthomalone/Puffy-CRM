@@ -119,3 +119,20 @@ details summary { cursor: pointer; color: var(--navy); font-size: 13px; }
   .leads th:nth-child(3), .leads td:nth-child(3), .leads th:nth-child(4), .leads td:nth-child(4),
   .leads th:nth-child(5), .leads td:nth-child(5) { display: none; }
 }
+
+/* F17 customer form */
+.customer { max-width: 720px; margin: 0 auto; }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+.demo-note { background: var(--cream); color: var(--gold-dark); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.customer-form select { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #c9ced8; border-radius: 6px; font: inherit; color: var(--ink); background: #fff; }
+.receipt-choice { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 12px 0; }
+.receipt-choice legend { font-size: 13px; color: var(--muted); padding: 0 4px; }
+label.inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; }
+label.inline input[type=radio] { width: auto; margin: 0; display: inline; }
+label.inline select { flex: 1 1 200px; }
+.new-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.nav-customer { border: 1px solid var(--gold); border-radius: 6px; padding: 2px 8px; }
+a.button { display: inline-block; text-decoration: none; padding: 8px 14px; border-radius: 6px; }
+a.button.primary { background: var(--navy); color: #fff; }
+label.confirm { font-size: 14px; margin: 8px 0; align-items: flex-start; flex-wrap: nowrap; }
+label.confirm input { margin-top: 3px; }

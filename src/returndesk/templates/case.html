@@ -83,8 +83,9 @@
               <ul>{% for w in edit.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
               You can change it, or approve it anyway: you decide.</div>
           {% else %}<p class="flash ok">The edited reply passes the checks.</p>{% endif %}
-          <label>Your name <input name="approver" value="{{ approver }}" maxlength="60" required></label>
-        <p class="hint">Use a nickname. Do not type customer details here: decisions are kept in the audit log.</p>
+          <label>Your name <input name="approver" value="{{ approver }}" maxlength="{{ name_limit }}" required></label>
+        <p class="hint">Use a nickname{% if hosted %} such as <i>Interviewer</i>{% endif %}. Do not type customer details here: decisions are kept in the audit log.</p>
+          {% if v.request.source == 'customer_form' %}<label class="inline confirm"><input type="checkbox" name="read_message" value="yes" required> I have read the customer's message: it holds no emergency, complaint or anything else a person must handle first.</label>{% endif %}
           <div class="actions">
             <button type="submit" class="primary">Approve edited reply</button>
             <button type="submit" formaction="{{ url_for('check_edit', rid=v.request_id) }}">Check again</button>
@@ -92,6 +93,7 @@
           </div>
         </form>
       {% elif v.draft %}
+        {% if v.draft.source == 'template' %}<p class="hint">Fixed template (no AI call): this request came from the customer form.</p>{% endif %}
         <p class="subject"><b>{{ v.draft.subject }}</b></p>
         <p class="email">{{ v.draft.body }}</p>
       {% else %}
@@ -118,8 +120,9 @@
       <form method="post" class="stack">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
         <input type="hidden" name="seen" value="{{ seen }}">
-        <label>Your name <input name="approver" value="{{ approver }}" maxlength="60" required></label>
-        <p class="hint">Use a nickname. Do not type customer details here: decisions are kept in the audit log.</p>
+        <label>Your name <input name="approver" value="{{ approver }}" maxlength="{{ name_limit }}" required></label>
+        <p class="hint">Use a nickname{% if hosted %} such as <i>Interviewer</i>{% endif %}. Do not type customer details here: decisions are kept in the audit log.</p>
+        {% if v.request.source == 'customer_form' %}<label class="inline confirm"><input type="checkbox" name="read_message" value="yes" required> I have read the customer's message: it holds no emergency, complaint or anything else a person must handle first.</label>{% endif %}
         <div class="actions">
           <button type="submit" class="primary" formaction="{{ url_for('approve', rid=v.request_id) }}" {% if not v.draft %}disabled{% endif %}>Approve</button>
         </div>
@@ -137,8 +140,8 @@
       <form method="post" action="{{ url_for('reject', rid=v.request_id) }}" class="stack reject">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
         <input type="hidden" name="seen" value="{{ seen }}">
-        <label>Your name <input name="approver" value="{{ approver }}" maxlength="60" required></label>
-        <p class="hint">Use a nickname. Do not type customer details here: decisions are kept in the audit log.</p>
+        <label>Your name <input name="approver" value="{{ approver }}" maxlength="{{ name_limit }}" required></label>
+        <p class="hint">Use a nickname{% if hosted %} such as <i>Interviewer</i>{% endif %}. Do not type customer details here: decisions are kept in the audit log.</p>
         <label>Reason for rejecting <input name="reason" maxlength="300" required></label>
         <p class="hint">Describe the reason, not the customer: no names, emails or phone numbers.</p>
         <button type="submit" class="danger">Reject</button>
