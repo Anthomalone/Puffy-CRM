@@ -228,3 +228,12 @@ def test_codex_8_a_null_character_is_refused_not_a_server_error(client, tmp_path
     data = dict(form_fields(client), order_id=OWN, receipt="own", message="\x00 return please")
     assert client.post("/return", data=data).status_code == 400
     assert store.customer_requests(db(tmp_path)) == []
+
+
+def test_codex_r3_1_a_stamp_from_one_case_cannot_approve_another(client, tmp_path):
+    send(client)                                  # REQ-101, ready
+    send(client, order_id="ORD-1036")             # REQ-102, also ready, same status and next step
+    html = client.get("/case/REQ-102").get_data(as_text=True)
+    fields = {n: re.search(rf'name="{n}" value="([^"]*)"', html).group(1) for n in ("csrf", "seen")}
+    client.post("/case/REQ-101/approve", data=dict(fields, approver="Tester", read_message="yes"))
+    assert store.get_decision(db(tmp_path), "REQ-101") is None

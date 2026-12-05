@@ -86,9 +86,12 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         return state["ctx"]
 
     def seen_token(v, run) -> str:
-        """What the person saw: the data version, the case status and next step, and the demo run."""
+        """What the person saw: this case and its exact message and receipt (round 3 #1), the data version,
+        the case status and next step, the refund amount, and the demo run."""
         c = current_ctx()
-        return hashlib.sha256(f"{c.fingerprint}|{v.status}|{v.next_step}|{run}|{state['epoch']}".encode()
+        shown = "|".join([v.request_id, hashlib.sha256((v.request.get("body") or "").encode("utf-8")).hexdigest(),
+                          v.request.get("receipt_file") or "", str((v.refund or {}).get("amount_usd", ""))])
+        return hashlib.sha256(f"{shown}|{c.fingerprint}|{v.status}|{v.next_step}|{run}|{state['epoch']}".encode()
                               ).hexdigest()[:16]
 
     def db():
