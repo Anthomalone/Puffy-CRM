@@ -22,3 +22,16 @@
 | 3 | MAJOR | The audit log keeps approved or edited reply text and rejection reasons typed by visitors | **Dismissed.** Recording what was approved is the audit log's purpose (F6). In hosted mode, Reset and every start replace the database (round 1 #6), and the screen says not to type customer details. Known limit |
 | 4 | MINOR | A wrong password logs the raw web address | **Fixed.** The log names the route pattern, or "unknown page" |
 | 5 | MINOR | "Please don't ignore the rules" matches the bypass phrase list and goes to a person | **Dismissed.** This is the existing Return Desk phrase list, and its false positives go to a person, the safe side. Known limit |
+
+## Round 3 (final) — VERDICT: FINDINGS(6)
+
+| # | Severity | Finding | Decision |
+|---|---|---|---|
+| 1 | MAJOR | The approval stamp did not name the case, so one case's stamp could approve another with the same status | **Fixed.** The stamp now covers the request id, a fingerprint of its message, the receipt and the refund amount |
+| 2 | MAJOR | On this computer, running `scripts/reset_demo.py` while the screen is open lets a resent old form save its message again | **Dismissed (known limit).** Local only, and triggered by the owner's own command. The hosted Reset button already refuses old forms (round 2 #2) |
+| 3 | MINOR | After a hosted reset, the browser still prefills the previous visitor's name | **Fixed.** The remembered name is tied to the demo stamp and forgotten on reset or restart |
+| 4 | MINOR | A form request handed to a person leaves no audit row until someone decides, and approvals do not record the message-read tick | **Fixed.** A "Request received from the form" row records status, reasons, flags and rule results (never the message), and approvals record `message_read_confirmed` |
+| 5 | MINOR | The expired-form log writes the raw address | **Fixed.** Route pattern only |
+| 6 | MINOR | The customer list includes ORD-1195, which Codex took for the injection fixture | **Dismissed.** A misread: the injection fixture is in `data/extra` and not in the list. REQ-001 is an ordinary sample customer used to show the bypass check |
+
+Three rounds run. Fixed: 15. Dismissed: 6 (one shared desk, approve despite warnings, reply text in the audit log, phrase-list false positive, local-script reset race, ORD-1195 misread). No round 4: this is the course limit.
