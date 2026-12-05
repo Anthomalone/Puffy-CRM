@@ -85,6 +85,7 @@
           {% else %}<p class="flash ok">The edited reply passes the checks.</p>{% endif %}
           <label>Your name <input name="approver" value="{{ approver }}" maxlength="{{ name_limit }}" required></label>
         <p class="hint">Use a nickname{% if hosted %} such as <i>Interviewer</i>{% endif %}. Do not type customer details here: decisions are kept in the audit log.</p>
+          {% if v.request.source == 'customer_form' %}<label class="inline confirm"><input type="checkbox" name="read_message" value="yes" required> I have read the customer's message: it holds no emergency, complaint or anything else a person must handle first.</label>{% endif %}
           <div class="actions">
             <button type="submit" class="primary">Approve edited reply</button>
             <button type="submit" formaction="{{ url_for('check_edit', rid=v.request_id) }}">Check again</button>
@@ -121,6 +122,7 @@
         <input type="hidden" name="seen" value="{{ seen }}">
         <label>Your name <input name="approver" value="{{ approver }}" maxlength="{{ name_limit }}" required></label>
         <p class="hint">Use a nickname{% if hosted %} such as <i>Interviewer</i>{% endif %}. Do not type customer details here: decisions are kept in the audit log.</p>
+        {% if v.request.source == 'customer_form' %}<label class="inline confirm"><input type="checkbox" name="read_message" value="yes" required> I have read the customer's message: it holds no emergency, complaint or anything else a person must handle first.</label>{% endif %}
         <div class="actions">
           <button type="submit" class="primary" formaction="{{ url_for('approve', rid=v.request_id) }}" {% if not v.draft %}disabled{% endif %}>Approve</button>
         </div>

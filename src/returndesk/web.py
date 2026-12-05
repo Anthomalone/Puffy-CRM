@@ -192,6 +192,15 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
     def save(rid, v, action, *, final_subject=None, final_body=None, edited=False, warnings=None, reason=None):
         ctx = current_ctx()
         approver = approver_name()
+        if (action == "approved" and v.request.get("source") == CUSTOMER_FORM
+                and request.form.get("read_message") != "yes"):
+            # codex #4: no AI read this message, so a person confirms reading it before any approval
+            conn = db()
+            store.refuse(conn, rid, approver, "The customer's message was not confirmed as read.",
+                         dict(_versions(v, current_ctx()), action=action, status=v.status))
+            conn.close()
+            flash("Please tick \"I have read the customer's message\" first. Nothing was saved.", "error")
+            return redirect(url_for("case", rid=rid))
         session["approver"] = approver.strip()[:store.MAX_NAME]
         if stale(rid, v):
             return redirect(url_for("case", rid=rid))

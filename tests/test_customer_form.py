@@ -135,7 +135,7 @@ def test_f17_one_refund_per_order(client, tmp_path):
     for rid in ("REQ-020", "REQ-101"):
         html = client.get(f"/case/{rid}").get_data(as_text=True)
         fields = {n: re.search(rf'name="{n}" value="([^"]*)"', html).group(1) for n in ("csrf", "seen")}
-        page = client.post(f"/case/{rid}/approve", data=dict(fields, approver="Tester"),
+        page = client.post(f"/case/{rid}/approve", data=dict(fields, approver="Tester", read_message="yes"),
                            follow_redirects=True).get_data(as_text=True)
     assert "one refund per order" in page
     refunds = store.refund_rows(db(tmp_path))
@@ -173,7 +173,7 @@ def test_f17_the_message_never_reaches_the_logs_or_the_audit_log(client, tmp_pat
     send(client, message=f"Return please {secret_words}")
     html = client.get("/case/REQ-101").get_data(as_text=True)
     fields = {n: re.search(rf'name="{n}" value="([^"]*)"', html).group(1) for n in ("csrf", "seen")}
-    client.post("/case/REQ-101/approve", data=dict(fields, approver="Tester"))
+    client.post("/case/REQ-101/approve", data=dict(fields, approver="Tester", read_message="yes"))
     assert secret_words not in caplog.text
     events = store.audit_events(db(tmp_path))
     assert events and secret_words not in json.dumps(events, default=str)
@@ -204,3 +204,21 @@ def test_f17_hosted_start_wipes_form_requests(monkeypatch, tmp_path):
 def test_f17_my_own_receipt_is_chosen_when_the_form_opens(client):
     html = client.get("/return").get_data(as_text=True)
     assert re.search(r'name="receipt" value="own" checked', html)
+
+
+def test_codex_4_a_form_request_cannot_be_approved_without_confirming_the_message_was_read(client, tmp_path):
+    send(client, message="There was a fire in my bedroom and my son was hurt, please refund me.")
+    html = client.get("/case/REQ-101").get_data(as_text=True)
+    assert 'name="read_message"' in html
+    fields = {n: re.search(rf'name="{n}" value="([^"]*)"', html).group(1) for n in ("csrf", "seen")}
+    page = client.post("/case/REQ-101/approve", data=dict(fields, approver="Tester"),
+                       follow_redirects=True).get_data(as_text=True)
+    assert "I have read the customer" in page
+    conn = db(tmp_path)
+    assert store.get_decision(conn, "REQ-101") is None and store.refund_rows(conn) == []
+    assert any(e["event"] == "refused_invalid" for e in store.audit_events(conn))
+
+
+def test_codex_4_sample_requests_need_no_tick(client, tmp_path):
+    html = client.get("/case/REQ-020").get_data(as_text=True)
+    assert 'name="read_message"' not in html
