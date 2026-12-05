@@ -222,3 +222,9 @@ def test_codex_4_a_form_request_cannot_be_approved_without_confirming_the_messag
 def test_codex_4_sample_requests_need_no_tick(client, tmp_path):
     html = client.get("/case/REQ-020").get_data(as_text=True)
     assert 'name="read_message"' not in html
+
+
+def test_codex_8_a_null_character_is_refused_not_a_server_error(client, tmp_path):
+    data = dict(form_fields(client), order_id=OWN, receipt="own", message="\x00 return please")
+    assert client.post("/return", data=data).status_code == 400
+    assert store.customer_requests(db(tmp_path)) == []

@@ -354,6 +354,8 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
             return return_form("Please choose one of the sample customers.", form, 400)
         if form["receipt"] != "none" and not receipt_file:
             return return_form("Please choose a receipt from the list, or No receipt.", form, 400)
+        if "\x00" in form["message"]:  # codex #8: refused here, never a server error from the database
+            return return_form("Your message contains a character we cannot accept. Please retype it.", None, 400)
         if not 1 <= len(message) <= store.MAX_MESSAGE:
             return return_form(f"Please write a message (1 to {store.MAX_MESSAGE} characters).", form, 400)
         if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", form["form_token"]):
