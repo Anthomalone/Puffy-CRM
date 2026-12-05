@@ -330,7 +330,8 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         customers = sample_customers()
         receipts = [(c["order_id"], c["receipt_file"]) for c in customers.values() if c["receipt_file"]]
         return render_template("return_form.html", customers=list(customers.values()), receipts=receipts,
-                               error=error, form=form or {}, form_token=secrets.token_urlsafe(18),
+                               error=error, form=form or {},
+                               form_token=f"{state['epoch']}-{secrets.token_urlsafe(18)}",
                                max_message=store.MAX_MESSAGE), status
 
     @app.get("/return")
@@ -358,7 +359,8 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
             return return_form("Your message contains a character we cannot accept. Please retype it.", None, 400)
         if not 1 <= len(message) <= store.MAX_MESSAGE:
             return return_form(f"Please write a message (1 to {store.MAX_MESSAGE} characters).", form, 400)
-        if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", form["form_token"]):
+        if (not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", form["form_token"])
+                or not form["form_token"].startswith(state["epoch"] + "-")):  # round 2 #2: from before a reset
             return return_form("This form has expired. Please try again.", None, 400)
         conn = db()
         try:

@@ -251,3 +251,13 @@ def test_codex_r2_1_page_loads_also_take_turns_with_reset(monkeypatch, fresh_dat
     app = create_app(data_dir=fresh_data, secret="t")
     for endpoint in ("case", "queue", "leads", "lead", "audit_log", "start_return", "return_sent", "receipt"):
         assert getattr(app.view_functions[endpoint], "demo_locked", False), endpoint
+
+
+def test_codex_r2_2_a_form_from_before_a_reset_is_refused(hosted):
+    client, data = hosted
+    old = dict(form_fields(client, "/return"), order_id="ORD-1140", receipt="own", message="Return please")
+    client.post("/return", base_url=HTTPS, headers=auth(), data=old)
+    post(client, "/demo/reset", "/log")
+    old["csrf"] = form_fields(client, "/return")["csrf"]  # even with a fresh CSRF token
+    assert client.post("/return", base_url=HTTPS, headers=auth(), data=old).status_code == 400
+    assert store.customer_requests(store.connect(data / "app.sqlite")) == []
