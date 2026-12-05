@@ -227,6 +227,8 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
                         edit_warnings=warnings)
         if action == "rejected":
             snap["reject_reason"] = (reason or "").strip()
+        if v.request.get("source") == CUSTOMER_FORM and action == "approved":
+            snap["message_read_confirmed"] = True  # round 3 #4: the tick is part of the audit record
         conn = db()
         try:
             d = store.decide(conn, rid, action, approver, v.status, snap, final_subject=final_subject,
@@ -381,6 +383,17 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         finally:
             conn.close()
         log.info("customer request saved request=%s order=%s new=%s", rid, customer["order_id"], created)
+        if created:  # round 3 #4: every form request and its routing is logged with its checks, never the message
+            v = case_view(current_ctx(), rid)
+            conn = db()
+            conn.execute("BEGIN IMMEDIATE")
+            store.record_event(conn, "form_received", rid, None, dict(
+                _versions(v, current_ctx()), status=v.status, next_step=v.next_step, reasons=v.reasons,
+                missing=v.missing, review_flags=v.review_flags,
+                handed_to_person=v.status == "needs_human",
+                rule_results=[[r, ok] for r, ok, _ in v.rule_results]))
+            conn.execute("COMMIT")
+            conn.close()
         return redirect(url_for("return_sent", rid=rid))
 
     @app.get("/return/sent/<rid>")
@@ -480,7 +493,8 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
 
 
 EVENT_LABEL = {"approved": "Approved", "rejected": "Rejected", "refused_already_decided": "Refused: already decided",
-               "refused_invalid": "Refused: invalid", "edit_checked": "Edit checked", "demo_reset": "Demo reset"}
+               "refused_invalid": "Refused: invalid", "edit_checked": "Edit checked", "demo_reset": "Demo reset",
+               "form_received": "Request received from the form"}
 
 
 def _versions(v, ctx) -> dict:
