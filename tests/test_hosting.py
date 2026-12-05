@@ -164,7 +164,8 @@ def test_f8_the_name_is_cut_to_40_on_check_edit(hosted):
 # step 4: fresh start and the reset button
 def test_f8_a_fresh_start_on_empty_data_shows_both_desks(hosted):
     client, data = hosted
-    assert not (data / "app.sqlite").exists()
+    conn = store.connect(data / "app.sqlite")  # F17: hosted start wipes form requests, which creates the file
+    assert store.all_decisions(conn) == {} and store.customer_requests(conn) == []
     assert get(client, "/").get_data(as_text=True).count('href="/case/REQ-') == 40
     assert "60</b> submissions" in get(client, "/leads").get_data(as_text=True)
 

@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import logging
 import os
+import re
 import secrets
 
 from flask import Flask, Response, abort, flash, redirect, render_template, request, send_file, session, url_for
@@ -16,7 +17,8 @@ from .lead_desk import process_leads
 from .data import DATA_DIR
 from .draft_checks import check_draft, check_subject
 from .image_check import ATTACHMENT_TYPES, resolve_attachment
-from .view import DATA_FILES, REQUEST_ID, STATUS_LABEL, case_view, household_info, load_context, queue_rows, snapshot
+from .view import (CUSTOMER_FORM, DATA_FILES, REQUEST_ID, STATUS_LABEL, case_view, household_info, load_context,
+                   queue_rows, snapshot, with_customer_requests)
 
 log = logging.getLogger("returndesk.web")
 
@@ -63,6 +65,13 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         return store.connect(live_file) if live_file.exists() else None
 
     def current_ctx():
+        """The saved sample data plus the requests sent from the customer form (F17)."""
+        conn = db()
+        rows = store.customer_requests(conn)
+        conn.close()
+        return with_customer_requests(file_ctx(), rows)
+
+    def file_ctx():
         """The saved data as it is on disk now: reloaded whenever a data file changes."""
         if injected:
             return state["ctx"]
@@ -79,6 +88,11 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
 
     def db():
         return store.connect(db_file)
+
+    if hosted:  # F17: visitor-typed messages never outlive a restart of the shared demo
+        conn = db()
+        store.clear_customer_requests(conn)
+        conn.close()
 
     def csrf_token() -> str:
         if "csrf" not in session:
@@ -278,13 +292,80 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
         session.modified = True
         return result
 
+    def sample_customers():
+        """F17: one entry per order that has a sample request: its demo date and its own receipt, if any."""
+        c = file_ctx()
+        customers = {}
+        for rid in sorted(c.requests):
+            r = c.requests[rid]
+            order = c.orders.get(r["order_id"])
+            if order is None or r["order_id"] in customers or not r.get("request_date"):
+                continue
+            customers[r["order_id"]] = {"order_id": r["order_id"], "request_date": r["request_date"],
+                                        "first_name": order.customer_name.split()[0] if order.customer_name else "",
+                                        "product": f"{order.model} {order.size}",
+                                        "receipt_file": r.get("receipt_file") or ""}
+        return customers
+
+    def return_form(error=None, form=None, status=200):
+        customers = sample_customers()
+        receipts = [(c["order_id"], c["receipt_file"]) for c in customers.values() if c["receipt_file"]]
+        return render_template("return_form.html", customers=list(customers.values()), receipts=receipts,
+                               error=error, form=form or {}, form_token=secrets.token_urlsafe(18),
+                               max_message=store.MAX_MESSAGE), status
+
+    @app.get("/return")
+    def start_return():
+        return return_form()
+
+    @app.post("/return")
+    def send_return():
+        """F17: a customer starts a return. Every field is checked here; nothing from the form decides a status."""
+        check_csrf()
+        form = {k: request.form.get(k, "") for k in ("order_id", "receipt", "receipt_other", "message", "form_token")}
+        customers = sample_customers()
+        customer = customers.get(form["order_id"])
+        message = form["message"].strip()
+        receipt_file = None
+        if form["receipt"] == "own" and customer and customer["receipt_file"]:
+            receipt_file = customer["receipt_file"]
+        elif form["receipt"] == "other" and form["receipt_other"] in customers:
+            receipt_file = customers[form["receipt_other"]]["receipt_file"] or None
+        if customer is None:
+            return return_form("Please choose one of the sample customers.", form, 400)
+        if form["receipt"] != "none" and not receipt_file:
+            return return_form("Please choose a receipt from the list, or No receipt.", form, 400)
+        if not 1 <= len(message) <= store.MAX_MESSAGE:
+            return return_form(f"Please write a message (1 to {store.MAX_MESSAGE} characters).", form, 400)
+        if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", form["form_token"]):
+            return return_form("This form has expired. Please try again.", None, 400)
+        conn = db()
+        try:
+            rid, created = store.add_customer_request(conn, customer["order_id"], customer["request_date"], message,
+                                                      receipt_file, form["form_token"])
+        except store.DemoFull:
+            return return_form("The demo is full. Please ask the team to reset it.", form, 503)
+        finally:
+            conn.close()
+        log.info("customer request saved request=%s order=%s new=%s", rid, customer["order_id"], created)
+        return redirect(url_for("return_sent", rid=rid))
+
+    @app.get("/return/sent/<rid>")
+    def return_sent(rid):
+        c = current_ctx()
+        r = c.requests.get(rid)
+        if r is None or r.get("source") != CUSTOMER_FORM:
+            abort(404)
+        first = c.orders[r["order_id"]].customer_name.split()[0] if r["order_id"] in c.orders else ""
+        return render_template("return_sent.html", rid=rid, first_name=first, order_id=r["order_id"])
+
     @app.get("/leads")
     def leads():
         tier = request.args.get("tier", "")
         tier = tier if tier in ("hot", "warm", "cold") else ""
         conn = leads_db()
         live = live_leads_db()
-        view = lead_views.overview(current_ctx().data_dir, conn, tier, live)
+        view = lead_views.overview(file_ctx().data_dir, conn, tier, live)
         conn.close()
         if live:
             live.close()
@@ -294,7 +375,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
     def lead(sid):
         conn = leads_db()
         live = live_leads_db()
-        d = lead_views.detail(current_ctx().data_dir, conn, sid, live)
+        d = lead_views.detail(file_ctx().data_dir, conn, sid, live)
         conn.close()
         if live:
             live.close()
@@ -306,7 +387,7 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
     def run_alerts():
         """The dry-run alert check only: nothing is ever sent from the page."""
         check_csrf()
-        data = lead_views.load(current_ctx().data_dir)
+        data = lead_views.load(file_ctx().data_dir)
         settings = whatsapp_360.Settings.from_env()
         conn = leads_db()
         results = process_leads(conn, data["leads"], data["readings"], "dry_run",

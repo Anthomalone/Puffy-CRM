@@ -19,7 +19,7 @@
   {% for r in rows %}
     {% set d = decisions.get(r.request_id) %}
     <tr>
-      <td><a href="{{ url_for('case', rid=r.request_id) }}">{{ r.request_id }}</a></td>
+      <td><a href="{{ url_for('case', rid=r.request_id) }}">{{ r.request_id }}</a>{% if r.from_form %} <span class="new-tag">New · from the form</span>{% endif %}</td>
       <td>{{ r.first_name }}</td>
       <td>{{ r.product }}</td>
       <td><span class="badge {{ r.status }}">{{ r.status_label }}</span></td>

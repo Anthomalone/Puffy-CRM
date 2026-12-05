@@ -92,6 +92,7 @@
           </div>
         </form>
       {% elif v.draft %}
+        {% if v.draft.source == 'template' %}<p class="hint">Fixed template (no AI call): this request came from the customer form.</p>{% endif %}
         <p class="subject"><b>{{ v.draft.subject }}</b></p>
         <p class="email">{{ v.draft.body }}</p>
       {% else %}
