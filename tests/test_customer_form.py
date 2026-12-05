@@ -263,3 +263,9 @@ def test_codex_r3_4_the_audit_page_shows_the_received_row(client):
     send(client)
     html = client.get("/log").get_data(as_text=True)
     assert "Request received from the form" in html and "REQ-101" in html
+
+
+def test_codex_r3_5_an_expired_form_logs_the_route_pattern_only(client, caplog):
+    client.get("/case/REQ-020")
+    client.post("/case/REQ-020/approve", data={"csrf": "forged", "approver": "Tester"})
+    assert "route=/case/<rid>/approve" in caplog.text and "REQ-020" not in caplog.text

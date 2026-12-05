@@ -115,7 +115,8 @@ def create_app(data_dir=None, db_path=None, ctx=None, secret=None, leads_db_path
     def check_csrf():
         sent, good = request.form.get("csrf", ""), session.get("csrf")
         if not good or not hmac.compare_digest(sent.encode("utf-8"), good.encode("utf-8")):
-            log.warning("refused form: bad or missing token route=%s", request.path)  # never the token or form
+            log.warning("refused form: bad or missing token route=%s",  # round 3 #5: route pattern only
+                        request.url_rule.rule if request.url_rule else "unknown page")
             abort(400)
 
     def remembered_name() -> str:
